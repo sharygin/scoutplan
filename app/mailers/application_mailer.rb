@@ -2,7 +2,7 @@
 
 # base Mailer
 class ApplicationMailer < ActionMailer::Base
-  default from: "info@scoutplan.org"
+  default from: ENV.fetch("MAIL_FROM", "info@scoutplan.org")
   layout "mailer"
   before_action :set_time_zone
 

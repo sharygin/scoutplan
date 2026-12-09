@@ -10,7 +10,7 @@ class UserMailer < ApplicationMailer
     @user = @magic_link.user
     @target_path = params[:target_path] || root_url
     mail(to:      email_address_with_name(@user.email, @user.full_display_name),
-         from:    email_address_with_name("help@scoutplan.org", "Scoutplan"),
+         from:    email_address_with_name(ENV.fetch("SUPPORT_MAIL_FROM", "help@scoutplan.org"), "Scoutplan"),
          subject: subject)
   end
 
@@ -18,7 +18,7 @@ class UserMailer < ApplicationMailer
     @code = params[:code]
     @email = params[:email]
     mail(to:      @email,
-         from:    email_address_with_name("help@scoutplan.org", "Scoutplan"),
+         from:    email_address_with_name(ENV.fetch("SUPPORT_MAIL_FROM", "help@scoutplan.org"), "Scoutplan"),
          subject: "Scoutplan verification code: #{@code}")
   end
 
