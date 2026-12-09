@@ -137,8 +137,11 @@ At fontawesome.com → Kits → create a kit, then in its **Settings**:
 Upstream pays for a Pro kit. `app/javascript/controllers/fontawesome_free_controller.js` makes its
 views work on the free one without editing them: Pro styles (light, thin, duotone) show the free
 regular or solid icon, and Pro-only icons show the closest free icon from the `PRO_SUBSTITUTES`
-list at the top of that file. If upstream later adds a Pro-only icon, it shows as Font Awesome's
-dotted "missing" circle until a line is added to that list.
+list at the top of that file. It only fills in what the loaded kit lacks, so there's no setting to
+switch: point `FONT_AWESOME_KIT_ID` at a Pro kit and the Pro icons show instead. The kit ID has to
+be valid either way, because the free icons come from the kit too; without one, no icons load. If
+upstream later adds a Pro-only icon, it shows as a question mark (hover for its name, and the
+browser console logs a warning) until a line is added to that list.
 
 ### 7. GitHub settings on your fork
 
