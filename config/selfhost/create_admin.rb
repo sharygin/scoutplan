@@ -19,6 +19,13 @@ user.assign_attributes(first_name: params["first_name"], last_name: params["last
 user.save!
 puts "User #{user.email}: #{user.previously_new_record? ? "created" : "updated, password reset"}"
 
+# New units copy their event categories from the shared defaults (EventCategory.seeds). A fresh
+# database has none, since db:prepare doesn't load db/seeds/, so load them first.
+if EventCategory.seeds.none?
+  load Rails.root.join("db/seeds/event_categories.seeds.rb").to_s
+  puts "Loaded #{EventCategory.seeds.count} default event categories"
+end
+
 unit = user.units.find_by(name: params["unit_name"])
 if unit
   puts "Unit #{unit.name} already exists (slug #{unit.slug}); left as is"

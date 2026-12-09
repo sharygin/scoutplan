@@ -30,7 +30,8 @@ any of the files below show up, the branch was started from `selfhost` by mistak
 
 Self-hosting only: never send upstream
 - `config/deploy.selfhost.yml`
-- `config/selfhost/` (backup and restore scripts)
+- `config/selfhost/` (backup, restore and create-admin scripts)
+- `app/javascript/controllers/fontawesome_free_controller.js` (free substitutes for Pro icons)
 - `.github/workflows/selfhost-deploy.yml`
 - `config/credentials/production.yml.enc`
 - `SELFHOST.md`
@@ -126,8 +127,18 @@ the region is its middle part (`us-west-004`).
 
 ### 6. Font Awesome
 
-At fontawesome.com create a free Kit, add your app's hostname to its allowed domains, and note
-the kit code (the part before `.js` in its embed URL).
+At fontawesome.com → Kits → create a kit, then in its **Settings**:
+
+- **Icons:** Free. **Technology:** SVG (upstream's views rely on SVG-only features such as
+  `data-fa-transform`). **Version:** the latest 6.x, matching upstream's icon names.
+- **Domains:** your app's hostname (the sslip.io one while testing; add the real domain later).
+- The kit code is the part before `.js` in its embed URL, `https://kit.fontawesome.com/<code>.js`.
+
+Upstream pays for a Pro kit. `app/javascript/controllers/fontawesome_free_controller.js` makes its
+views work on the free one without editing them: Pro styles (light, thin, duotone) show the free
+regular or solid icon, and Pro-only icons show the closest free icon from the `PRO_SUBSTITUTES`
+list at the top of that file. If upstream later adds a Pro-only icon, it shows as Font Awesome's
+dotted "missing" circle until a line is added to that list.
 
 ### 7. GitHub settings on your fork
 
