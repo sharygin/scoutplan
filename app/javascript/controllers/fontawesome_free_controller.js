@@ -22,7 +22,7 @@ const PRO_SUBSTITUTES = {
   "arrow-right-to-line": "arrow-right-to-bracket",
   "arrow-to-left": "angles-left",
   "arrow-to-right": "angles-right",
-  "backpack": "suitcase",
+  "backpack": "box-open",
   "books": "book",
   "calendar-arrow-down": "calendar-week",
   "calendar-arrow-up": "clock-rotate-left",
@@ -48,7 +48,7 @@ const PRO_SUBSTITUTES = {
   "snooze": "bed",
   "text-size": "text-height",
   "times-hexagon": "calendar-xmark",
-  "user-crown": "person-rays",
+  "user-crown": "user-nurse",
   "users-class": "chalkboard-user",
   "wave-pulse": "heart-pulse",
 }
