@@ -1,0 +1,151 @@
+# Deploys this fork to its own server with Kamal, so nothing needs installing on your computer.
+# Run it from GitHub: Actions → "Self-hosted deploy" → Run workflow. See SELFHOST.md.
+name: Self-hosted deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "'prepare-oracle' once on a new server, then 'setup', then 'deploy'. Any Kamal command works, e.g. 'app logs --lines 200'"
+        required: true
+        default: deploy
+
+concurrency:
+  group: selfhost-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write # push the app image to ghcr.io
+
+jobs:
+  kamal:
+    runs-on: ubuntu-latest
+    env:
+      # Non-secret settings: repository Settings → Secrets and variables → Actions → Variables
+      SERVER_IP: ${{ vars.SERVER_IP }}
+      APP_HOST: ${{ vars.APP_HOST }}
+      EMAIL_DOMAIN: ${{ vars.EMAIL_DOMAIN }}
+      MAIL_FROM: ${{ vars.MAIL_FROM }}
+      SCOUTPLAN_ADMINS: ${{ vars.SCOUTPLAN_ADMINS }}
+      SITES_DOMAIN: ${{ vars.SITES_DOMAIN }}
+      FONT_AWESOME_KIT_ID: ${{ vars.FONT_AWESOME_KIT_ID }}
+      ADOBE_FONT_KIT_ID: ${{ vars.ADOBE_FONT_KIT_ID }}
+      STORAGE_ENDPOINT: ${{ vars.STORAGE_ENDPOINT }}
+      STORAGE_REGION: ${{ vars.STORAGE_REGION }}
+      STORAGE_BUCKET: ${{ vars.STORAGE_BUCKET }}
+      BACKUP_ENDPOINT: ${{ vars.BACKUP_ENDPOINT }}
+      BACKUP_REGION: ${{ vars.BACKUP_REGION }}
+      BACKUP_BUCKET: ${{ vars.BACKUP_BUCKET }}
+      # Secrets: same page → Secrets
+      KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+      RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+      SECRET_KEY_BASE: ${{ secrets.SECRET_KEY_BASE }}
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      POSTMARK_API_TOKEN: ${{ secrets.POSTMARK_API_TOKEN }}
+      DO_STORAGE_KEY_ID: ${{ secrets.STORAGE_KEY_ID }}
+      DO_STORAGE_SECRET: ${{ secrets.STORAGE_SECRET }}
+      BACKUP_KEY_ID: ${{ secrets.BACKUP_KEY_ID }}
+      BACKUP_KEY_SECRET: ${{ secrets.BACKUP_KEY_SECRET }}
+      GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
+      GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+      TWILIO_SID: ${{ secrets.TWILIO_SID }}
+      TWILIO_TOKEN: ${{ secrets.TWILIO_TOKEN }}
+      TWILIO_NUMBER: ${{ secrets.TWILIO_NUMBER }}
+      SMS_BASIC_USERNAME: ${{ secrets.SMS_BASIC_USERNAME }}
+      SMS_BASIC_PASSWORD: ${{ secrets.SMS_BASIC_PASSWORD }}
+      MAILGUN_INGRESS_SIGNING_KEY: ${{ secrets.MAILGUN_INGRESS_SIGNING_KEY }}
+      STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+      STRIPE_WEBHOOK_SIGNING_SECRET: ${{ secrets.STRIPE_WEBHOOK_SIGNING_SECRET }}
+      OPENAI_ACCESS_TOKEN: ${{ secrets.OPENAI_ACCESS_TOKEN }}
+      OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
+      CONVERTAPI_SECRET: ${{ secrets.CONVERTAPI_SECRET }}
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+      KAMAL_COMMAND: ${{ inputs.command }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+
+      - name: Install Kamal
+        run: gem install kamal -v "~> 2.0" --no-document
+
+      - name: Load the server's SSH key
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Trust the server's host key
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H "$SERVER_IP" >> ~/.ssh/known_hosts
+
+      # Kamal reads secrets from this file. It holds only $VARIABLE references, which Kamal
+      # fills from the job environment above, so no secret value is ever written to disk.
+      - name: Write Kamal secrets file
+        run: |
+          cat > .kamal/secrets.selfhost <<'EOF'
+          KAMAL_REGISTRY_PASSWORD=$KAMAL_REGISTRY_PASSWORD
+          RAILS_MASTER_KEY=$RAILS_MASTER_KEY
+          SECRET_KEY_BASE=$SECRET_KEY_BASE
+          POSTGRES_PASSWORD=$POSTGRES_PASSWORD
+          DATABASE_URL=postgres://scoutplan:$POSTGRES_PASSWORD@scoutplan-db:5432/scoutplan_production
+          REDIS_URL=redis://scoutplan-redis:6379/0
+          POSTMARK_API_TOKEN=$POSTMARK_API_TOKEN
+          DO_STORAGE_KEY_ID=$DO_STORAGE_KEY_ID
+          DO_STORAGE_SECRET=$DO_STORAGE_SECRET
+          GOOGLE_OAUTH_CLIENT_ID=$GOOGLE_OAUTH_CLIENT_ID
+          GOOGLE_OAUTH_CLIENT_SECRET=$GOOGLE_OAUTH_CLIENT_SECRET
+          GOOGLE_API_KEY=$GOOGLE_API_KEY
+          TWILIO_SID=$TWILIO_SID
+          TWILIO_TOKEN=$TWILIO_TOKEN
+          TWILIO_NUMBER=$TWILIO_NUMBER
+          SMS_BASIC_USERNAME=$SMS_BASIC_USERNAME
+          SMS_BASIC_PASSWORD=$SMS_BASIC_PASSWORD
+          MAILGUN_INGRESS_SIGNING_KEY=$MAILGUN_INGRESS_SIGNING_KEY
+          STRIPE_SECRET_KEY=$STRIPE_SECRET_KEY
+          STRIPE_WEBHOOK_SIGNING_SECRET=$STRIPE_WEBHOOK_SIGNING_SECRET
+          OPENAI_ACCESS_TOKEN=$OPENAI_ACCESS_TOKEN
+          OPENWEATHER_API_KEY=$OPENWEATHER_API_KEY
+          CONVERTAPI_SECRET=$CONVERTAPI_SECRET
+          SENTRY_DSN=$SENTRY_DSN
+          PGPASSWORD=$POSTGRES_PASSWORD
+          AWS_ACCESS_KEY_ID=$BACKUP_KEY_ID
+          AWS_SECRET_ACCESS_KEY=$BACKUP_KEY_SECRET
+          EOF
+
+      # Oracle's Ubuntu images only allow SSH as `ubuntu` and firewall everything but SSH.
+      # This lets the deploy key log in as root (Kamal installs Docker as root) and opens
+      # ports 80 and 443 on the server. The cloud-side firewall is opened in Oracle's console.
+      - name: Prepare an Oracle Cloud server
+        if: inputs.command == 'prepare-oracle'
+        run: |
+          ssh "ubuntu@$SERVER_IP" 'sudo sh -s' <<'EOF'
+          set -eu
+          install -d -m 700 /root/.ssh
+          install -m 600 /home/ubuntu/.ssh/authorized_keys /root/.ssh/authorized_keys
+          for port in 80 443; do
+            iptables -C INPUT -p tcp --dport $port -m state --state NEW -j ACCEPT 2>/dev/null ||
+              iptables -I INPUT 5 -p tcp --dport $port -m state --state NEW -j ACCEPT
+          done
+          netfilter-persistent save
+          echo "Server prepared: root SSH enabled for the deploy key; ports 80/443 open."
+          EOF
+          ssh "root@$SERVER_IP" true && echo "Root login works."
+
+      - name: kamal ${{ inputs.command }}
+        if: inputs.command != 'prepare-oracle'
+        # The command comes from whoever starts the run, which only people with write access
+        # to this repository can do. Kamal's hooks are skipped (-H): upstream's post-deploy hook
+        # migrates without a destination, i.e. upstream's own servers. The next step migrates ours.
+        run: eval "kamal $KAMAL_COMMAND -H -d selfhost"
+
+      # After a deploy, bring the database schema up to date. db:prepare loads schema.rb into an
+      # empty database (the first setup) and runs pending migrations otherwise.
+      - name: Update the database
+        if: startsWith(inputs.command, 'setup') || startsWith(inputs.command, 'deploy')
+        run: kamal app exec -p -H -d selfhost "bin/rails db:prepare"

@@ -1,0 +1,130 @@
+# Self-hosted deployment, run by .github/workflows/selfhost-deploy.yml.
+#
+# Kamal layers this file over config/deploy.yml when run with `-d selfhost`: hashes merge,
+# while lists (hosts, env.secret) replace upstream's. Every value here comes from the
+# environment, which the workflow fills from the repository's Actions variables and secrets,
+# so nothing about this deployment is hardcoded. See SELFHOST.md.
+
+<% owner = ENV.fetch("GITHUB_REPOSITORY_OWNER", "selfhost").downcase %>
+<% server = ENV.fetch("SERVER_IP") %>
+<% app_host = ENV.fetch("APP_HOST") %>
+
+image: <%= owner %>/scoutplan
+
+servers:
+  web:
+    hosts:
+      - "<%= server %>"
+  worker:
+    hosts:
+      - "<%= server %>"
+
+proxy:
+  hosts:
+    - "<%= app_host %>"
+
+# GitHub's container registry: no extra account, and the workflow's own token can push to it.
+registry:
+  server: ghcr.io
+  username: "<%= owner %>"
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+# Builds on the server itself. Oracle's free-tier servers are ARM (Ampere), so build for arm64.
+builder:
+  remote: ssh://root@<%= server %>
+  arch: arm64
+
+accessories:
+  db:
+    image: postgres:16
+    host: "<%= server %>"
+    env:
+      clear:
+        POSTGRES_USER: scoutplan
+        POSTGRES_DB: scoutplan_production
+      secret:
+        - POSTGRES_PASSWORD
+    directories:
+      - data:/var/lib/postgresql/data
+  redis:
+    image: redis:7-alpine
+    host: "<%= server %>"
+    directories:
+      - data:/data
+  # Nightly database dump to the backups bucket, under db-backups/. The first runs an hour after
+  # this container starts, then every 24 hours. Scripts: config/selfhost/db-backup.sh, db-restore.sh.
+  backup:
+    image: postgres:16-alpine
+    host: "<%= server %>"
+    files:
+      - config/selfhost/db-backup.sh:/db-backup.sh
+      - config/selfhost/db-restore.sh:/db-restore.sh
+    cmd: >-
+      sh -c "apk add --no-cache aws-cli >/dev/null &&
+      while true; do sleep 3600; sh /db-backup.sh || echo '[backup] FAILED'; sleep 82800; done"
+    env:
+      clear:
+        PGHOST: scoutplan-db
+        PGUSER: scoutplan
+        PGDATABASE: scoutplan_production
+        BACKUP_BUCKET: "<%= ENV.fetch("BACKUP_BUCKET") %>"
+        BACKUP_ENDPOINT: "<%= ENV.fetch("BACKUP_ENDPOINT") %>"
+        AWS_DEFAULT_REGION: "<%= ENV.fetch("BACKUP_REGION") %>"
+        AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+        AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      secret:
+        - PGPASSWORD
+        - AWS_ACCESS_KEY_ID
+        - AWS_SECRET_ACCESS_KEY
+
+env:
+  secret:
+    - RAILS_MASTER_KEY
+    - SECRET_KEY_BASE
+    - DATABASE_URL
+    - REDIS_URL
+    - POSTMARK_API_TOKEN
+    - DO_STORAGE_KEY_ID
+    - DO_STORAGE_SECRET
+    # Optional: left blank until you add the matching repository secret.
+    - GOOGLE_OAUTH_CLIENT_ID
+    - GOOGLE_OAUTH_CLIENT_SECRET
+    - GOOGLE_API_KEY
+    - TWILIO_SID
+    - TWILIO_TOKEN
+    - TWILIO_NUMBER
+    - SMS_BASIC_USERNAME
+    - SMS_BASIC_PASSWORD
+    - MAILGUN_INGRESS_SIGNING_KEY
+    - STRIPE_SECRET_KEY
+    - STRIPE_WEBHOOK_SIGNING_SECRET
+    - OPENAI_ACCESS_TOKEN
+    - OPENWEATHER_API_KEY
+    - CONVERTAPI_SECRET
+    - SENTRY_DSN
+  clear:
+    SCOUTPLAN_HOST: "<%= app_host %>"
+    APP_HOST: "<%= app_host %>"
+    RAILS_PRODUCTION_HOSTS: "<%= app_host %>"
+    SCOUTPLAN_ADMINS: "<%= ENV.fetch("SCOUTPLAN_ADMINS") %>"
+    EMAIL_DOMAIN: "<%= ENV.fetch("EMAIL_DOMAIN") %>"
+    MAIL_FROM: "<%= ENV.fetch("MAIL_FROM") %>"
+    SUPPORT_MAIL_FROM: "<%= ENV.fetch("MAIL_FROM") %>"
+    FONT_AWESOME_KIT_ID: "<%= ENV.fetch("FONT_AWESOME_KIT_ID", "") %>"
+    ADOBE_FONT_KIT_ID: "<%= ENV.fetch("ADOBE_FONT_KIT_ID", "") %>"
+    # Uploaded files: production uses the "digitalocean" service in config/storage.yml, which is
+    # plain S3 configured by these variables, so it works with the files bucket on Backblaze B2.
+    DO_STORAGE_ENDPOINT: "<%= ENV.fetch("STORAGE_ENDPOINT") %>"
+    DO_STORAGE_REGION: "<%= ENV.fetch("STORAGE_REGION") %>"
+    DO_BUCKET: "<%= ENV.fetch("STORAGE_BUCKET") %>"
+    # B2 rejects the optional checksums newer AWS SDKs send on every request.
+    AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+    AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+    # Upstream's monitoring and log shipping, off here. Honeybadger reads these ahead of
+    # config/honeybadger.yml, so the blank key replaces upstream's and nothing is reported.
+    HONEYBADGER_API_KEY: ""
+    HONEYBADGER_REPORT_DATA: "false"
+    LOGGER_HOST: ""
+    LOGGER_PORT: ""
+    SKYLIGHT_ENABLED: "false"

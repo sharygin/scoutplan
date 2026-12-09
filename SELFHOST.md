@@ -1,0 +1,229 @@
+# Self-hosting this fork
+
+This file exists only on the `selfhost` branch. It covers two things: how the branches are
+arranged so fixes can go back to upstream cleanly, and how to stand up and deploy your own
+instance using nothing but a browser.
+
+## Branches
+
+| Branch | What it holds | Deployed? | PRs to upstream? |
+|---|---|---|---|
+| `main` | Mirror of `scoutplan/scoutplan` `main`. Never commit here. | No | — |
+| `selfhost` | Upstream + your self-hosting setup + your fixes. | **Yes** | **Never** |
+| `fix/<topic>` | One fix each, branched from upstream `main`. | Via merge into `selfhost` | Yes |
+
+**Making a fix:**
+
+1. Branch from upstream: `git fetch upstream && git switch -c fix/<topic> upstream/main`
+2. Commit the fix and push the branch to your fork.
+3. Merge it into `selfhost` (`git switch selfhost && git merge fix/<topic>`) and deploy to try it.
+4. Open the PR from `fix/<topic>` to `scoutplan/scoutplan:main`. It contains only the fix.
+5. If you started a fix on `selfhost` by mistake, keep it in its own commit and
+   `git cherry-pick <sha>` it onto a fresh `fix/<topic>` branch.
+
+**Picking up upstream changes:** `git fetch upstream && git switch selfhost && git merge upstream/main`.
+Conflicts should be rare. Apart from the mail-sender change below, the self-hosting setup only adds
+new files and changes none of upstream's.
+
+**Before opening a PR**, compare against upstream (`git diff upstream/main...fix/<topic> --stat`). If
+any of the files below show up, the branch was started from `selfhost` by mistake.
+
+Self-hosting only: never send upstream
+- `config/deploy.selfhost.yml`
+- `config/selfhost/` (backup and restore scripts)
+- `.github/workflows/selfhost-deploy.yml`
+- `config/credentials/production.yml.enc`
+- `SELFHOST.md`
+
+The one change to upstream's code is `MAIL_FROM` / `SUPPORT_MAIL_FROM` in the mailers and Devise:
+Postmark only sends from a domain you've verified. It defaults to upstream's addresses, so it can be
+offered to them as its own PR.
+
+## What you need
+
+| Thing | Used for | Rough cost |
+|---|---|---|
+| Oracle Cloud Always Free ARM server | Runs the app, jobs, Postgres and Redis | free |
+| A domain (Namecheap) | The app's address and email | existing |
+| Backblaze B2, two buckets | Uploaded files; nightly database backups | pennies |
+| Postmark | Sign-in links and all outbound email | free up to 100/mo, then $15/mo |
+| Font Awesome kit (free) | Icons | free |
+| GitHub Actions on your fork | Builds and deploys | free |
+
+Optional, add any time by adding the secret and re-running **deploy**: Google sign-in / maps,
+Twilio texting, Mailgun inbound email, Stripe, OpenAI, OpenWeather or Sentry.
+
+## One-time setup
+
+### 1. SSH key for deploys (Windows PowerShell)
+
+Windows 10 and 11 include OpenSSH, so this works without WSL:
+
+```powershell
+ssh-keygen -t ed25519 -f $HOME\.ssh\scoutplan_deploy -N '""'
+```
+
+This makes `scoutplan_deploy` (private) and `scoutplan_deploy.pub` (public) in `C:\Users\<you>\.ssh\`.
+
+### 2. Server (Oracle Cloud Always Free)
+
+1. Sign up at cloud.oracle.com. A card is required for verification but isn't charged for
+   Always Free resources. Your **home region** is permanent and free servers can only be made
+   there, so pick one near you.
+2. **Recommended:** upgrade the account to *Pay As You Go* (Billing → Upgrade). Always Free
+   resources stay free, but Oracle stops reclaiming "idle" free servers, and free ARM capacity
+   is much easier to get. Optionally set a budget alert at $1 so any charge is visible at once.
+3. Compute → Instances → Create instance:
+   - **Image:** Canonical Ubuntu 24.04 (not the "Minimal" variant).
+   - **Shape:** Ampere → `VM.Standard.A1.Flex`, 2 OCPUs and 12 GB is plenty (free up to 4 and 24).
+   - **Networking:** create a new public subnet; assign a public IPv4 address.
+   - **SSH keys:** paste the contents of `scoutplan_deploy.pub`.
+   - **Boot volume:** 100 GB is fine (200 GB total is free).
+   - "Out of capacity" means try another availability domain or try again later; Pay As You Go
+     mostly avoids it.
+4. Make the IP permanent: instance → Attached VNICs → the VNIC → IPv4 Addresses → edit →
+   *Reserved public IP* (one is free). Otherwise it changes if the server is ever stopped.
+5. Open the web ports in Oracle's cloud firewall: instance → the subnet → its Security List →
+   Add Ingress Rules: source `0.0.0.0/0`, TCP, destination port `80`; repeat for `443`.
+
+The server also has its own firewall, and Oracle only allows SSH as `ubuntu`; the workflow's
+`prepare-oracle` command fixes both in step 8.
+
+### 3. DNS (Namecheap → Domain List → Manage → Advanced DNS)
+
+Pick the app's hostname, for example `plan.example.org`:
+
+- `A` record: host `plan` → the server's IP.
+
+The A record must resolve before the first run, because that run requests the HTTPS certificate.
+
+### 4. Backblaze B2
+
+Two private buckets, each with its own key, so a leaked app key can't delete the backups. For each:
+Buckets → Create a Bucket, a unique name, **Private**, Default Encryption **Enable**, Object Lock
+**Disable**. Both show the same **Endpoint** on their card (e.g. `s3.us-west-004.backblazeb2.com`);
+the region is its middle part (`us-west-004`).
+
+1. **Files bucket** (e.g. `yourname-scoutplan-files`): uploaded files, written the moment they're
+   uploaded. Lifecycle Settings → *Use custom lifecycle rules* → File Path blank, days till hide
+   blank, days till delete `30`. Files the app deletes stay recoverable for 30 days, matching the
+   database backups, so restoring an older database doesn't point at files already gone.
+2. **Backups bucket** (e.g. `yourname-scoutplan-backups`): Lifecycle Settings → custom rule, File
+   Path `db-backups/`, days till hide `30`, days till delete `1`. A month of nightly dumps.
+3. Application Keys → Add a New Application Key, once per bucket: access to that one bucket only,
+   Read and Write. Copy the `keyID` and `applicationKey` at once; the latter is shown once. Don't
+   use the Master Application Key.
+
+### 5. Postmark
+
+1. Create a server (any name) and copy its **Server API token**.
+2. Sender Signatures → add your domain, then add the DKIM and Return-Path records it shows in
+   Namecheap's Advanced DNS.
+3. New accounts can only email addresses on your own domain until you request approval in
+   Postmark. Ask for it once DNS verifies.
+
+### 6. Font Awesome
+
+At fontawesome.com create a free Kit, add your app's hostname to its allowed domains, and note
+the kit code (the part before `.js` in its embed URL).
+
+### 7. GitHub settings on your fork
+
+**Default branch:** Settings → General → Default branch → switch to `selfhost`. GitHub only offers
+"Run workflow" for workflows on the default branch, and `main` is just a mirror of upstream.
+
+**Enable Actions:** Actions tab → "I understand my workflows, go ahead and enable them".
+(Upstream's own `CI` workflow is also listed. It only runs when you publish a release or start it by
+hand, and it would fail without their DigitalOcean token, so leave it alone.)
+
+**Variables** (Settings → Secrets and variables → Actions → Variables tab):
+
+| Name | Example |
+|---|---|
+| `SERVER_IP` | `203.0.113.10` |
+| `APP_HOST` | `plan.example.org` |
+| `SCOUTPLAN_ADMINS` | your login email (comma-separate several) |
+| `MAIL_FROM` | `info@example.org`, on the domain verified in Postmark |
+| `EMAIL_DOMAIN` | `mail.example.org`, for inbound mail later; any subdomain for now |
+| `STORAGE_ENDPOINT` | `https://s3.us-west-004.backblazeb2.com` (include `https://`) |
+| `STORAGE_REGION` | `us-west-004` |
+| `STORAGE_BUCKET` | the files bucket's name |
+| `BACKUP_ENDPOINT` | same as `STORAGE_ENDPOINT` |
+| `BACKUP_REGION` | same as `STORAGE_REGION` |
+| `BACKUP_BUCKET` | the backups bucket's name |
+| `FONT_AWESOME_KIT_ID` | your kit code |
+| `ADOBE_FONT_KIT_ID` | optional (needs an Adobe Fonts subscription; fonts fall back without it) |
+
+**Secrets** (same page, Secrets tab):
+
+| Name | Value |
+|---|---|
+| `SSH_PRIVATE_KEY` | the whole contents of `scoutplan_deploy` (the file without `.pub`) |
+| `RAILS_MASTER_KEY` | provided separately; decrypts `config/credentials/production.yml.enc` |
+| `SECRET_KEY_BASE` | provided separately, or any 128 random hex characters |
+| `POSTGRES_PASSWORD` | provided separately, or any long random string; **never change it after the first run** |
+| `POSTMARK_API_TOKEN` | from step 5 |
+| `STORAGE_KEY_ID` | files key's `keyID` |
+| `STORAGE_SECRET` | files key's `applicationKey` |
+| `BACKUP_KEY_ID` | backups key's `keyID` |
+| `BACKUP_KEY_SECRET` | backups key's `applicationKey` |
+
+### 8. First run
+
+Actions → **Self-hosted deploy** → Run workflow → branch `selfhost`:
+
+1. Command `prepare-oracle` (once per new server, about a minute): lets the deploy key log in
+   as root and opens ports 80/443 on the server's own firewall.
+2. Command `setup`.
+
+That installs Docker on the server, starts Postgres, Redis and the backup job, builds the app on the server,
+starts it behind HTTPS, and loads the database schema. Expect 10–20 minutes the first time.
+Then open `https://<APP_HOST>` and sign in with an email listed in `SCOUTPLAN_ADMINS`.
+
+## Day to day
+
+Run the same workflow with a different command:
+
+| Command | Does |
+|---|---|
+| `deploy` | Build and roll out whatever is on `selfhost` now |
+| `app logs --lines 200` | Recent app logs |
+| `rollback <version>` | Go back to an earlier image (the version is a commit SHA) |
+| `app exec "bin/rails runner 'puts User.count'"` | One-off Rails command |
+| `accessory reboot db` | Restart Postgres |
+| `accessory exec backup --reuse "sh /db-backup.sh"` | Back up the database now |
+| `accessory exec backup --reuse "sh /db-restore.sh"` | List database backups |
+
+Feature flags are switched on at `https://<APP_HOST>/flipper` (admins only). Most features start
+off; see the list in `CLAUDE.md`.
+
+## Backups
+
+Uploaded files go straight to the files bucket, so they survive losing the server. The database
+lives on the server; the `backup` container dumps it to the backups bucket under `db-backups/` an
+hour after it starts and every 24 hours after that (`config/selfhost/db-backup.sh`). At worst, a
+lost server costs the last day's database changes.
+
+Check it worked: after the first day, `db-backups/` should have a file in the B2 console, or run
+`accessory logs backup`. **Do a test restore once** so you know it works before you need it.
+
+**Restoring** (replaces the current database), as three workflow runs:
+
+1. `app stop`
+2. `accessory exec backup --reuse "sh /db-restore.sh scoutplan-<time>.dump"` (name from the list command)
+3. `app boot`
+
+**If the server is lost** (for example, Oracle reclaims it):
+
+1. Create a new server (step 2). If its IP changed, update `SERVER_IP` and the DNS A record.
+2. Run `prepare-oracle`, then `setup`. The site comes up with an empty database.
+3. Restore as above. Uploaded files are already in place in B2.
+
+After changing `config/selfhost/*.sh`, run `accessory reboot backup` so the server gets the new
+copy.
+
+## Turned off on purpose
+
+Upstream's Honeybadger error reporting, Papertrail log shipping and Skylight are switched off in
+`config/deploy.selfhost.yml` through environment variables; their config files are untouched.
+Sentry stays off unless you add a `SENTRY_DSN` secret.
