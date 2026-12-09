@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       command:
-        description: "'prepare-oracle' once on a new server, then 'setup', then 'deploy'. Any Kamal command works, e.g. 'app logs --lines 200'"
+        description: "'prepare-oracle' once on a new server, then 'setup', 'create-admin', then 'deploy'. Any Kamal command works, e.g. 'app logs --lines 200'"
         required: true
         default: deploy
 
@@ -137,8 +137,29 @@ jobs:
           EOF
           ssh "root@$SERVER_IP" true && echo "Root login works."
 
+      # Makes a password-login admin and their unit, for using the site before email works.
+      # Reads ADMIN_* / UNIT_* variables, the ADMIN_PASSWORD secret and the first SCOUTPLAN_ADMINS
+      # address. Safe to re-run: it resets that admin's password and leaves an existing unit alone.
+      - name: Create the first admin and unit
+        if: inputs.command == 'create-admin'
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          ADMIN_FIRST_NAME: ${{ vars.ADMIN_FIRST_NAME }}
+          ADMIN_LAST_NAME: ${{ vars.ADMIN_LAST_NAME }}
+          UNIT_NAME: ${{ vars.UNIT_NAME }}
+          UNIT_LOCATION: ${{ vars.UNIT_LOCATION }}
+        run: |
+          payload=$(jq -cn \
+            --arg email "${SCOUTPLAN_ADMINS%%,*}" --arg password "$ADMIN_PASSWORD" \
+            --arg first_name "$ADMIN_FIRST_NAME" --arg last_name "$ADMIN_LAST_NAME" \
+            --arg unit_name "$UNIT_NAME" --arg unit_location "$UNIT_LOCATION" \
+            '$ARGS.named' | base64 -w0)
+          # The payload carries the password; keep it out of the log.
+          echo "::add-mask::$payload"
+          kamal app exec -p -H -d selfhost "bin/rails runner config/selfhost/create_admin.rb $payload"
+
       - name: kamal ${{ inputs.command }}
-        if: inputs.command != 'prepare-oracle'
+        if: inputs.command != 'prepare-oracle' && inputs.command != 'create-admin'
         # The command comes from whoever starts the run, which only people with write access
         # to this repository can do. Kamal's hooks are skipped (-H): upstream's post-deploy hook
         # migrates without a destination, i.e. upstream's own servers. The next step migrates ours.

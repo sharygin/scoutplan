@@ -1,0 +1,29 @@
+# frozen_string_literal: true
+
+# Creates (or updates) a password-login admin and their unit, so a new instance can be used before
+# outbound email works. Run by the `create-admin` command of .github/workflows/selfhost-deploy.yml:
+#
+#   bin/rails runner config/selfhost/create_admin.rb <base64 of a JSON object>
+#
+# The JSON has email, password, first_name, last_name, unit_name, unit_location. It arrives
+# base64-encoded so names with spaces survive the trip through Kamal and SSH unchanged.
+require "base64"
+require "json"
+
+params = JSON.parse(Base64.strict_decode64(ARGV.fetch(0)))
+missing = %w[email password first_name last_name unit_name unit_location].select { |k| params[k].to_s.strip.empty? }
+abort "create_admin: missing #{missing.join(", ")}" if missing.any?
+
+user = User.find_or_initialize_by(email: params["email"].strip.downcase)
+user.assign_attributes(first_name: params["first_name"], last_name: params["last_name"], password: params["password"])
+user.save!
+puts "User #{user.email}: #{user.previously_new_record? ? "created" : "updated, password reset"}"
+
+unit = user.units.find_by(name: params["unit_name"])
+if unit
+  puts "Unit #{unit.name} already exists (slug #{unit.slug}); left as is"
+else
+  unit = NewUnitService.new(user).create(params["unit_name"], params["unit_location"])
+  abort "create_admin: couldn't create the unit (is the name/location already taken?)" unless unit
+  puts "Unit #{unit.name} created (slug #{unit.slug}), #{user.email} is its admin"
+end

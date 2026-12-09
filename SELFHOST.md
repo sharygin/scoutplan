@@ -91,6 +91,8 @@ The server also has its own firewall, and Oracle only allows SSH as `ubuntu`; th
 
 ### 3. DNS (Namecheap → Domain List → Manage → Advanced DNS)
 
+*Testing first without a domain? Skip this and step 5; see "Testing without a domain" below.*
+
 Pick the app's hostname, for example `plan.example.org`:
 
 - `A` record: host `plan` → the server's IP.
@@ -180,6 +182,33 @@ That installs Docker on the server, starts Postgres, Redis and the backup job, b
 starts it behind HTTPS, and loads the database schema. Expect 10–20 minutes the first time.
 Then open `https://<APP_HOST>` and sign in with an email listed in `SCOUTPLAN_ADMINS`.
 
+## Testing without a domain
+
+You can try the instance on its IP before setting up DNS or Postmark:
+
+- **Address:** set `APP_HOST` to `<ip-with-dashes>.sslip.io`, e.g. `203-0-113-10.sslip.io` for
+  `203.0.113.10`. sslip.io is a free public service whose names resolve to the IP written in them,
+  so HTTPS certificates work with no DNS of your own. (A bare IP can't get a certificate, and the
+  app insists on HTTPS.)
+- **Email:** leave `POSTMARK_API_TOKEN` unset; give `MAIL_FROM` and `EMAIL_DOMAIN` placeholders such
+  as `test@example.com` and `example.com`. Outbound mail is also off until the `deliver_email`
+  flag is enabled at `/flipper`, so nothing tries to send.
+- **Signing in:** the site's own sign-up emails a code, so instead run the workflow command
+  `create-admin` after `setup`. It makes a password login for the first `SCOUTPLAN_ADMINS`
+  address and a unit with you as admin, from these settings:
+
+  | Where | Name | Example |
+  |---|---|---|
+  | Variables | `ADMIN_FIRST_NAME`, `ADMIN_LAST_NAME` | your name |
+  | Variables | `UNIT_NAME`, `UNIT_LOCATION` | `Troop 2`, `Portland, OR` |
+  | Secrets | `ADMIN_PASSWORD` | at least 6 characters |
+
+  On the sign-in page choose "sign in with a password". Re-running `create-admin` resets that
+  password.
+
+When you move to a real domain: point it at the server, change `APP_HOST`, add Postmark (steps 3
+and 5), and run `deploy`. Uploaded files and data carry over.
+
 ## Day to day
 
 Run the same workflow with a different command:
@@ -187,6 +216,7 @@ Run the same workflow with a different command:
 | Command | Does |
 |---|---|
 | `deploy` | Build and roll out whatever is on `selfhost` now |
+| `create-admin` | Create or reset the password-login admin (see "Testing without a domain") |
 | `app logs --lines 200` | Recent app logs |
 | `rollback <version>` | Go back to an earlier image (the version is a commit SHA) |
 | `app exec "bin/rails runner 'puts User.count'"` | One-off Rails command |
