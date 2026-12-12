@@ -78,10 +78,19 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
+      # Record only the server's ed25519 host key. With every key type listed, Kamal's SSH library
+      # (Net::SSH) rejected the server as a mismatch where OpenSSH accepted the same file; with one
+      # type there's only one key to negotiate. The fingerprints of all the server's keys are
+      # printed so a mismatch can be compared against them.
       - name: Trust the server's host key
         run: |
           mkdir -p ~/.ssh
-          ssh-keyscan -H "$SERVER_IP" >> ~/.ssh/known_hosts
+          ssh-keyscan "$SERVER_IP" 2>/dev/null | ssh-keygen -lf - || true
+          ssh-keyscan -t ed25519 "$SERVER_IP" 2>/dev/null > /tmp/host_key
+          test -s /tmp/host_key || { echo "::error::No ed25519 host key from $SERVER_IP"; exit 1; }
+          printf '\n' >> ~/.ssh/known_hosts
+          cat /tmp/host_key >> ~/.ssh/known_hosts
+          echo "Trusted: $(ssh-keygen -lf /tmp/host_key)"
 
       # Kamal reads secrets from this file. It holds only $VARIABLE references, which Kamal
       # fills from the job environment above, so no secret value is ever written to disk.
