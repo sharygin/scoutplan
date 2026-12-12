@@ -168,7 +168,7 @@ jobs:
             '$ARGS.named' | base64 -w0)
           # The payload carries the password; keep it out of the log.
           echo "::add-mask::$payload"
-          kamal app exec -p -H -d selfhost "bin/rails runner config/selfhost/create_admin.rb $payload"
+          kamal app exec -p -r web -H -d selfhost "bin/rails runner config/selfhost/create_admin.rb $payload"
 
       # The image is built on the server, so its push to ghcr.io uses the server's registry login,
       # but Kamal only logs the server in when it pulls, after the push. Log in first. The token is

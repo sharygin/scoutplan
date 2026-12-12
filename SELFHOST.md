@@ -257,7 +257,7 @@ Run the same workflow with a different command:
 | `create-admin` | Create or reset the password-login admin (see "Testing without a domain") |
 | `app logs --lines 200` | Recent app logs |
 | `rollback <version>` | Go back to an earlier image (the version is a commit SHA) |
-| `app exec "bin/rails runner 'puts User.count'"` | One-off Rails command |
+| `app exec -p -r web "bin/rails runner 'puts User.count'"` | One-off Rails command (`-r web` runs it once, not once per role) |
 | `accessory reboot db` | Restart Postgres |
 | `accessory exec backup --reuse "sh /db-backup.sh"` | Back up the database now |
 | `accessory exec backup --reuse "sh /db-restore.sh"` | List database backups |
