@@ -247,7 +247,9 @@ You can try the instance on its IP before setting up DNS or Postmark:
   | Secrets | `ADMIN_PASSWORD` | at least 6 characters |
 
   On the sign-in page choose "sign in with a password". Re-running `create-admin` resets that
-  password.
+  password. It also lists all of upstream's feature switches at `/flipper`, switched off (see
+  `FEATURE_SWITCHES` in `config/selfhost/create_admin.rb`); turn on `deliver_email` there once
+  Postmark is verified.
 
 When you move to a real domain: point it at the server, change `APP_HOST`, add Postmark (steps 3
 and 5), and run `deploy`. Uploaded files and data carry over.

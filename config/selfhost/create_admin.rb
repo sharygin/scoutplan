@@ -46,3 +46,15 @@ if slug.present? && unit.slug != slug
     puts "Unit #{unit.name} now sends from #{unit.from_address}"
   end
 end
+
+# List every feature switch upstream's code checks in /flipper, switched off, so they can be
+# enabled from there. Flipper.add creates a switch without enabling it, and leaves an existing one
+# (and its setting) alone. Add new switches here as features need them.
+FEATURE_SWITCHES = %i[
+  deliver_email ai_event_parsing chat digest email_invitations event_brief headcount_limit
+  inbox integrations messages payments planner timezone_diagnostics
+].freeze
+added = FEATURE_SWITCHES.reject { |name| Flipper.exist?(name) }
+added.each { |name| Flipper.add(name) }
+puts "Feature switches: #{added.any? ? "added #{added.join(", ")} (off)" : "all present"}; " \
+     "enabled: #{FEATURE_SWITCHES.select { |name| Flipper.enabled?(name) }.join(", ").presence || "none fully"}"
