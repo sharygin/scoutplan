@@ -101,6 +101,17 @@ describe "unit settings", type: :feature do
         expect(@unit.settings(:communication).digest).to be_truthy
       end
 
+      it "saves how far ahead the digest looks and how many events it lists" do
+        visit unit_automated_messages_path(@member.unit)
+        select "45 days", from: "settings_communication_digest_horizon_days", visible: false
+        select "10 events", from: "settings_communication_digest_max_events", visible: false
+        click_button I18n.t("settings.buttons.save")
+
+        @unit.reload
+        expect(@unit.digest_horizon_days).to eq(45)
+        expect(@unit.digest_max_events).to eq(10)
+      end
+
       it "saves all the settings" do
         expect(@unit.settings(:communication).digest).to be_falsey
         expect(@unit.tasks.count).to eq(0)

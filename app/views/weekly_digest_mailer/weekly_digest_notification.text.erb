@@ -1,12 +1,11 @@
-
-<% rsvp_service = RsvpService.new(@recipient) %>This week at <%= @unit.name %>:
-<% if @digest_note_html.present? %>
+<% rsvp_service = RsvpService.new(@recipient) %><% if @digest_note_html.present? %><%= t("weekly_digest_mailer.announcements").upcase %>
 <% if @digest_note_draft %>[<%= t("settings.labels.digest_note_draft") %>]
 <% end %><%= raw ActionText::Content.new(@digest_note_html).to_plain_text %>
 
-<% end %>
-<% @this_week_events.each do |event| rsvp_service.event = event %>
-* <%= event.title %> on <%= event.starts_at.strftime("%A") %><% if event.requires_rsvp? && !rsvp_service.family_fully_responded? %>(Your RSVP is needed)<% end %>
+<% end %><%= t("weekly_digest_mailer.upcoming_events").upcase %>
+<% if @upcoming_events.any? %><% @upcoming_events.each do |event| rsvp_service.event = event -%>
+* <%= event.title %>, <%= event.starts_at.strftime("%a, %b %-d") %><% if event.requires_rsvp? && event.rsvp_open? && !rsvp_service.family_fully_responded? %> (Your RSVP is needed)<% end %>
+<% end -%><% else %><%= t("weekly_digest_mailer.no_upcoming_events", count: @unit.digest_horizon_days) %>
 <% end %>
 
 You're receiving this because you're an active member of <%= @unit.name %>. The links in this email are personalized to you. Please don't forward this email or share the links with others. Visit <%= magic_url_for(@recipient, unit_events_url(@unit)) %> to view the full schedule and RSVPs.
