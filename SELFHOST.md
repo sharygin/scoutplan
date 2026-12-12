@@ -120,8 +120,14 @@ the region is its middle part (`us-west-004`).
 ### 5. Postmark
 
 1. Create a server (any name) and copy its **Server API token**.
-2. Sender Signatures → add your domain, then add the DKIM and Return-Path records it shows in
-   Namecheap's Advanced DNS.
+2. Sender Signatures → Domains → add **two** domains and put the DKIM (TXT) and Return-Path (CNAME)
+   records each one shows at your DNS host:
+   - the domain of `MAIL_FROM` (e.g. `example.org`): sign-in links and help mail;
+   - `EMAIL_DOMAIN` (e.g. `mail.example.org`): everything a unit sends (reminders, RSVPs, digests,
+     messages) goes out as `"<Unit name>" <unit-slug@EMAIL_DOMAIN>`, and Postmark refuses a From
+     on a domain it hasn't verified. The subdomain needs no website, A record or mailbox: its
+     records are just added with host names ending in `.mail`. Replies go to the event's organizers
+     or the unit's admins, not to this address.
 3. New accounts can only email addresses on your own domain until you request approval in
    Postmark. Ask for it once DNS verifies.
 
@@ -160,7 +166,7 @@ hand, and it would fail without their DigitalOcean token, so leave it alone.)
 | `APP_HOST` | `plan.example.org` |
 | `SCOUTPLAN_ADMINS` | your login email (comma-separate several) |
 | `MAIL_FROM` | `info@example.org`, on the domain verified in Postmark |
-| `EMAIL_DOMAIN` | `mail.example.org`, for inbound mail later; any subdomain for now |
+| `EMAIL_DOMAIN` | `mail.example.org`: the unit's sending domain, verified in Postmark (step 5) |
 | `STORAGE_ENDPOINT` | `https://s3.us-west-004.backblazeb2.com` (include `https://`) |
 | `STORAGE_REGION` | `us-west-004` |
 | `STORAGE_BUCKET` | the files bucket's name |
