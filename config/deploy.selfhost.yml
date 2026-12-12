@@ -14,6 +14,11 @@
     value
   end
   raise "MAIL_FROM must be an email address" unless required.("MAIL_FROM").include?("@")
+  # The S3 clients (the app's and the backup's aws-cli) need a URL; Backblaze shows a bare host.
+  endpoint = lambda do |name|
+    value = required.(name)
+    value.match?(%r{\Ahttps?://}) ? value : "https://#{value}"
+  end
 %>
 <% owner = ENV.fetch("GITHUB_REPOSITORY_OWNER", "selfhost").downcase %>
 <% server = required.("SERVER_IP") %>
@@ -25,6 +30,11 @@ servers:
   web:
     hosts:
       - "<%= server %>"
+    # Bring the database up to date before serving, as Rails 8's own docker-entrypoint does:
+    # db:prepare loads the schema into an empty database (the first setup) and otherwise runs
+    # pending migrations. The web role boots before the worker, whose Solid Queue tables this
+    # creates. Then the image's own command (Dockerfile CMD).
+    cmd: sh -c "bin/rails db:prepare && exec bundle exec puma -C config/puma.rb"
   worker:
     hosts:
       - "<%= server %>"
@@ -82,7 +92,7 @@ accessories:
         PGUSER: scoutplan
         PGDATABASE: scoutplan_production
         BACKUP_BUCKET: "<%= required.("BACKUP_BUCKET") %>"
-        BACKUP_ENDPOINT: "<%= required.("BACKUP_ENDPOINT") %>"
+        BACKUP_ENDPOINT: "<%= endpoint.("BACKUP_ENDPOINT") %>"
         AWS_DEFAULT_REGION: "<%= required.("BACKUP_REGION") %>"
         AWS_REQUEST_CHECKSUM_CALCULATION: when_required
         AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
@@ -127,7 +137,7 @@ env:
     FONT_AWESOME_KIT_ID: "<%= ENV.fetch("FONT_AWESOME_KIT_ID", "") %>"
     # Uploaded files: production uses the "digitalocean" service in config/storage.yml, which is
     # plain S3 configured by these variables, so it works with the files bucket on Backblaze B2.
-    DO_STORAGE_ENDPOINT: "<%= required.("STORAGE_ENDPOINT") %>"
+    DO_STORAGE_ENDPOINT: "<%= endpoint.("STORAGE_ENDPOINT") %>"
     DO_STORAGE_REGION: "<%= required.("STORAGE_REGION") %>"
     DO_BUCKET: "<%= required.("STORAGE_BUCKET") %>"
     # B2 rejects the optional checksums newer AWS SDKs send on every request.

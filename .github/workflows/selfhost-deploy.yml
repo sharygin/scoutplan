@@ -183,11 +183,6 @@ jobs:
         if: inputs.command != 'prepare-oracle' && inputs.command != 'create-admin'
         # The command comes from whoever starts the run, which only people with write access
         # to this repository can do. Kamal's hooks are skipped (-H): upstream's post-deploy hook
-        # migrates without a destination, i.e. upstream's own servers. The next step migrates ours.
+        # migrates without a destination, i.e. upstream's own servers. Ours migrates as the web
+        # container starts (servers.web.cmd in config/deploy.selfhost.yml).
         run: eval "kamal $KAMAL_COMMAND -H -d selfhost"
-
-      # After a deploy, bring the database schema up to date. db:prepare loads schema.rb into an
-      # empty database (the first setup) and runs pending migrations otherwise.
-      - name: Update the database
-        if: startsWith(inputs.command, 'setup') || startsWith(inputs.command, 'deploy')
-        run: kamal app exec -p -H -d selfhost "bin/rails db:prepare"

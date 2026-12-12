@@ -186,7 +186,7 @@ hand, and it would fail without their DigitalOcean token, so leave it alone.)
 | `SCOUTPLAN_ADMINS` | your login email (comma-separate several) |
 | `MAIL_FROM` | `scoutplan@example.org`: a real address on the domain verified in Postmark (step 5) |
 | `EMAIL_DOMAIN` | `example.org`, the domain of `MAIL_FROM` (step 5) |
-| `STORAGE_ENDPOINT` | `https://s3.us-west-004.backblazeb2.com` (include `https://`) |
+| `STORAGE_ENDPOINT` | `s3.us-west-004.backblazeb2.com`, as the bucket shows it (`https://` is added if missing) |
 | `STORAGE_REGION` | `us-west-004` |
 | `STORAGE_BUCKET` | the files bucket's name |
 | `BACKUP_ENDPOINT` | same as `STORAGE_ENDPOINT` |
