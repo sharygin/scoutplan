@@ -5,9 +5,19 @@
 # environment, which the workflow fills from the repository's Actions variables and secrets,
 # so nothing about this deployment is hardcoded. See SELFHOST.md.
 
+<%
+  # A GitHub variable that's unset arrives as an empty string, not a missing one, so ENV.fetch
+  # alone would deploy blanks (an empty MAIL_FROM sends mail with no From address). Stop instead.
+  required = lambda do |name|
+    value = ENV[name].to_s.strip
+    raise "The #{name} Actions variable or secret is empty; set it before deploying" if value.empty?
+    value
+  end
+  raise "MAIL_FROM must be an email address" unless required.("MAIL_FROM").include?("@")
+%>
 <% owner = ENV.fetch("GITHUB_REPOSITORY_OWNER", "selfhost").downcase %>
-<% server = ENV.fetch("SERVER_IP") %>
-<% app_host = ENV.fetch("APP_HOST") %>
+<% server = required.("SERVER_IP") %>
+<% app_host = required.("APP_HOST") %>
 
 image: <%= owner %>/scoutplan
 
@@ -71,9 +81,9 @@ accessories:
         PGHOST: scoutplan-db
         PGUSER: scoutplan
         PGDATABASE: scoutplan_production
-        BACKUP_BUCKET: "<%= ENV.fetch("BACKUP_BUCKET") %>"
-        BACKUP_ENDPOINT: "<%= ENV.fetch("BACKUP_ENDPOINT") %>"
-        AWS_DEFAULT_REGION: "<%= ENV.fetch("BACKUP_REGION") %>"
+        BACKUP_BUCKET: "<%= required.("BACKUP_BUCKET") %>"
+        BACKUP_ENDPOINT: "<%= required.("BACKUP_ENDPOINT") %>"
+        AWS_DEFAULT_REGION: "<%= required.("BACKUP_REGION") %>"
         AWS_REQUEST_CHECKSUM_CALCULATION: when_required
         AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
       secret:
@@ -110,16 +120,16 @@ env:
     SCOUTPLAN_HOST: "<%= app_host %>"
     APP_HOST: "<%= app_host %>"
     RAILS_PRODUCTION_HOSTS: "<%= app_host %>"
-    SCOUTPLAN_ADMINS: "<%= ENV.fetch("SCOUTPLAN_ADMINS") %>"
-    EMAIL_DOMAIN: "<%= ENV.fetch("EMAIL_DOMAIN") %>"
-    MAIL_FROM: "<%= ENV.fetch("MAIL_FROM") %>"
-    SUPPORT_MAIL_FROM: "<%= ENV.fetch("MAIL_FROM") %>"
+    SCOUTPLAN_ADMINS: "<%= required.("SCOUTPLAN_ADMINS") %>"
+    EMAIL_DOMAIN: "<%= required.("EMAIL_DOMAIN") %>"
+    MAIL_FROM: "<%= required.("MAIL_FROM") %>"
+    SUPPORT_MAIL_FROM: "<%= required.("MAIL_FROM") %>"
     FONT_AWESOME_KIT_ID: "<%= ENV.fetch("FONT_AWESOME_KIT_ID", "") %>"
     # Uploaded files: production uses the "digitalocean" service in config/storage.yml, which is
     # plain S3 configured by these variables, so it works with the files bucket on Backblaze B2.
-    DO_STORAGE_ENDPOINT: "<%= ENV.fetch("STORAGE_ENDPOINT") %>"
-    DO_STORAGE_REGION: "<%= ENV.fetch("STORAGE_REGION") %>"
-    DO_BUCKET: "<%= ENV.fetch("STORAGE_BUCKET") %>"
+    DO_STORAGE_ENDPOINT: "<%= required.("STORAGE_ENDPOINT") %>"
+    DO_STORAGE_REGION: "<%= required.("STORAGE_REGION") %>"
+    DO_BUCKET: "<%= required.("STORAGE_BUCKET") %>"
     # B2 rejects the optional checksums newer AWS SDKs send on every request.
     AWS_REQUEST_CHECKSUM_CALCULATION: when_required
     AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
