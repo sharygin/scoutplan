@@ -32,6 +32,8 @@ Self-hosting only: never send upstream
 - `config/deploy.selfhost.yml`
 - `config/selfhost/` (backup, restore and create-admin scripts)
 - `app/javascript/controllers/fontawesome_free_controller.js` (free substitutes for Pro icons)
+- `app/javascript/controllers/google_fonts_controller.js` (Google's Besley and Montserrat in place of
+  upstream's Adobe Fonts)
 - `.github/workflows/selfhost-deploy.yml`
 - `config/credentials/production.yml.enc`
 - `SELFHOST.md`
@@ -157,6 +159,12 @@ be valid either way, because the free icons come from the kit too; without one, 
 upstream later adds a Pro-only icon, it shows as a question mark (hover for its name, and the
 browser console logs a warning) until a line is added to that list.
 
+Upstream's serif headings (Clarendon Text Pro) and wide type (Proxima Nova Wide) come from its
+Adobe Fonts kit, which only serves upstream's domains. `google_fonts_controller.js` loads Besley and
+Montserrat from Google Fonts instead and points the theme's `--font-serif` and `--font-wide` at
+them; no account or key is needed. Upstream's layouts still request the Adobe kit, which fails
+harmlessly. Body text is Inter, unchanged.
+
 ### 7. GitHub settings on your fork
 
 **Default branch:** Settings → General → Default branch → switch to `selfhost`. GitHub only offers
@@ -182,7 +190,6 @@ hand, and it would fail without their DigitalOcean token, so leave it alone.)
 | `BACKUP_REGION` | same as `STORAGE_REGION` |
 | `BACKUP_BUCKET` | the backups bucket's name |
 | `FONT_AWESOME_KIT_ID` | your kit code |
-| `ADOBE_FONT_KIT_ID` | optional (needs an Adobe Fonts subscription; fonts fall back without it) |
 
 **Secrets** (same page, Secrets tab):
 

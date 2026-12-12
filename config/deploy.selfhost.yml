@@ -112,7 +112,6 @@ env:
     MAIL_FROM: "<%= ENV.fetch("MAIL_FROM") %>"
     SUPPORT_MAIL_FROM: "<%= ENV.fetch("MAIL_FROM") %>"
     FONT_AWESOME_KIT_ID: "<%= ENV.fetch("FONT_AWESOME_KIT_ID", "") %>"
-    ADOBE_FONT_KIT_ID: "<%= ENV.fetch("ADOBE_FONT_KIT_ID", "") %>"
     # Uploaded files: production uses the "digitalocean" service in config/storage.yml, which is
     # plain S3 configured by these variables, so it works with the files bucket on Backblaze B2.
     DO_STORAGE_ENDPOINT: "<%= ENV.fetch("STORAGE_ENDPOINT") %>"
