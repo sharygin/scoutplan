@@ -13,7 +13,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Bump the version when the files in public/selfhost-fonts change, so browsers fetch them again.
-const STYLESHEET = "/selfhost-fonts/fonts.css?v=1"
+const STYLESHEET = "/selfhost-fonts/fonts.css?v=2"
 
 function install() {
   if (document.getElementById("selfhost-fonts")) return
