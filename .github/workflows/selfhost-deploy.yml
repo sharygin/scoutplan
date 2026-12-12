@@ -145,6 +145,25 @@ jobs:
           EOF
           ssh "root@$SERVER_IP" true && echo "Root login works."
 
+          # Oracle's cloud firewall (the subnet's Security List) is outside the server, so check it
+          # from here: a refused connection got through (nothing may be listening yet), while a
+          # timeout means Oracle dropped it. Safe to re-run this command just to check.
+          blocked=""
+          for port in 80 443; do
+            if timeout 8 bash -c "exec 3<>/dev/tcp/$SERVER_IP/$port" 2>/dev/null; then
+              echo "Port $port: open (something is answering)."
+            elif [ $? -eq 124 ]; then
+              blocked="$blocked $port"
+              echo "Port $port: timed out, blocked by Oracle's firewall."
+            else
+              echo "Port $port: open (reached the server; nothing is listening yet)."
+            fi
+          done
+          if [ -n "$blocked" ]; then
+            echo "::error::Ports$blocked are blocked by Oracle Cloud. In the console: the instance's subnet → its Security List → Add Ingress Rules: source 0.0.0.0/0, TCP, source port blank, destination port 80,443 (and the same on any Network Security Group on the VNIC). See SELFHOST.md step 2."
+            exit 1
+          fi
+
       # Makes a password-login admin and their unit, for using the site before email works.
       # Reads ADMIN_* / UNIT_* variables, the ADMIN_PASSWORD secret and the first SCOUTPLAN_ADMINS
       # address. Safe to re-run: it resets that admin's password and leaves an existing unit alone,

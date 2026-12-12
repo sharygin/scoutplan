@@ -86,8 +86,11 @@ This makes `scoutplan_deploy` (private) and `scoutplan_deploy.pub` (public) in `
      mostly avoids it.
 4. Make the IP permanent: instance → Attached VNICs → the VNIC → IPv4 Addresses → edit →
    *Reserved public IP* (one is free). Otherwise it changes if the server is ever stopped.
-5. Open the web ports in Oracle's cloud firewall: instance → the subnet → its Security List →
-   Add Ingress Rules: source `0.0.0.0/0`, TCP, destination port `80`; repeat for `443`.
+5. Open the web ports in Oracle's cloud firewall (a new subnet only allows SSH, port 22):
+   instance → Primary VNIC → the subnet → its Security List → Add Ingress Rules: Stateless off,
+   source CIDR `0.0.0.0/0`, IP protocol TCP, source port range blank, destination port range
+   `80,443`. If the VNIC has a Network Security Group, add the same rule there. Without this the
+   site times out; `prepare-oracle` checks it and says so.
 
 The server also has its own firewall, and Oracle only allows SSH as `ubuntu`; the workflow's
 `prepare-oracle` command fixes both in step 8.
@@ -213,7 +216,9 @@ hand, and it would fail without their DigitalOcean token, so leave it alone.)
 Actions → **Self-hosted deploy** → Run workflow → branch `selfhost`:
 
 1. Command `prepare-oracle` (once per new server, about a minute): lets the deploy key log in
-   as root and opens ports 80/443 on the server's own firewall.
+   as root, opens ports 80/443 on the server's own firewall, and checks from outside that
+   Oracle's cloud firewall lets them through (it fails naming the fix if not; re-run it any time
+   to check again).
 2. Command `setup`.
 
 That installs Docker on the server, starts Postgres, Redis and the backup job, builds the app on the server,
