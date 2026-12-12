@@ -64,4 +64,15 @@ RSpec.describe WeeklyDigestMailer, type: :mailer do
       expect(mail.html_part.body.decoded).not_to include("border-left: 4px solid")
     end
   end
+
+  describe "later sections" do
+    it "shows Coming up and Further out events" do
+      FactoryBot.create(:event, :published, unit: @unit, title: "Ten days out",
+                                            starts_at: 10.days.from_now, ends_at: 11.days.from_now)
+      FactoryBot.create(:event, :published, :requires_rsvp, unit: @unit, title: "Fifty days out",
+                                                            starts_at: 50.days.from_now, ends_at: 51.days.from_now)
+      html = WeeklyDigestMailer.with(recipient: @member, unit: @unit).weekly_digest_notification.html_part.body.decoded
+      expect(html).to include("Coming up", "Ten days out", "Further out", "Fifty days out")
+    end
+  end
 end
