@@ -120,14 +120,22 @@ the region is its middle part (`us-west-004`).
 ### 5. Postmark
 
 1. Create a server (any name) and copy its **Server API token**.
-2. Sender Signatures → Domains → add **two** domains and put the DKIM (TXT) and Return-Path (CNAME)
-   records each one shows at your DNS host:
-   - the domain of `MAIL_FROM` (e.g. `example.org`): sign-in links and help mail;
-   - `EMAIL_DOMAIN` (e.g. `mail.example.org`): everything a unit sends (reminders, RSVPs, digests,
-     messages) goes out as `"<Unit name>" <unit-slug@EMAIL_DOMAIN>`, and Postmark refuses a From
-     on a domain it hasn't verified. The subdomain needs no website, A record or mailbox: its
-     records are just added with host names ending in `.mail`. Replies go to the event's organizers
-     or the unit's admins, not to this address.
+2. Sender Signatures → Domains → add the domain of `MAIL_FROM` and put the DKIM (TXT) and
+   Return-Path (CNAME) records it shows at your DNS host. With `EMAIL_DOMAIN` set to the same
+   domain (recommended, below), that one domain covers everything:
+   - sign-in links, password resets and help mail come from `MAIL_FROM`;
+   - everything a unit sends (reminders, RSVP nags, digests, messages) comes from
+     `"<Unit name>" <unit-slug@EMAIL_DOMAIN>`. `create-admin` sets the unit's slug to `MAIL_FROM`'s
+     local part, so that's the same address under the unit's name.
+
+   Make `MAIL_FROM` a real address (an alias forwarding to whoever helps members), because replies
+   arrive there: replies to sign-in mail, reminders, nags, digests and event announcements all go
+   to the From address. Unit messages reply to their author, RSVP confirmations to the event's
+   organizers (or the unit's admins), and the email telling organizers about new RSVPs to the
+   unit's address. Nothing RSVPs by email reply: members RSVP with the links in each email.
+
+   If you prefer upstream's arrangement (`EMAIL_DOMAIN` = `mail.example.org`), add that domain in
+   Postmark too; its records go at host names ending in `.mail`, and mail to it isn't received.
 3. New accounts can only email addresses on your own domain until you request approval in
    Postmark. Ask for it once DNS verifies.
 
@@ -165,8 +173,8 @@ hand, and it would fail without their DigitalOcean token, so leave it alone.)
 | `SERVER_IP` | `203.0.113.10` |
 | `APP_HOST` | `plan.example.org` |
 | `SCOUTPLAN_ADMINS` | your login email (comma-separate several) |
-| `MAIL_FROM` | `info@example.org`, on the domain verified in Postmark |
-| `EMAIL_DOMAIN` | `mail.example.org`: the unit's sending domain, verified in Postmark (step 5) |
+| `MAIL_FROM` | `scoutplan@example.org`: a real address on the domain verified in Postmark (step 5) |
+| `EMAIL_DOMAIN` | `example.org`, the domain of `MAIL_FROM` (step 5) |
 | `STORAGE_ENDPOINT` | `https://s3.us-west-004.backblazeb2.com` (include `https://`) |
 | `STORAGE_REGION` | `us-west-004` |
 | `STORAGE_BUCKET` | the files bucket's name |
@@ -282,8 +290,8 @@ Left unset, as upstream's own `config/deploy.yml` also leaves them:
 
 - **Inbound email (Mailgun):** `config.action_mailbox.ingress = :mailgun` is in `production.rb`,
   but upstream doesn't pass `MAILGUN_INGRESS_SIGNING_KEY`, so mail sent *to* `EMAIL_DOMAIN`
-  addresses isn't received. Unit mail sets Reply-To to the event's organizers or the unit's admins,
-  so replies still reach people.
+  addresses isn't received. With `EMAIL_DOMAIN` on your own domain, replies to unit mail reach the
+  `MAIL_FROM` alias instead (step 5).
 - **OpenAI:** used only on that inbound path, behind the `ai_event_parsing` flag, and the code
   discards its answer.
 

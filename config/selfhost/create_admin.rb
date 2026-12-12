@@ -34,3 +34,15 @@ else
   abort "create_admin: couldn't create the unit (is the name/location already taken?)" unless unit
   puts "Unit #{unit.name} created (slug #{unit.slug}), #{user.email} is its admin"
 end
+
+# The unit's mail is sent from "<unit name>" <slug@EMAIL_DOMAIN> (Unit#from_address). The slug
+# isn't shown or editable in the app, so set it here: the workflow passes MAIL_FROM's local part.
+slug = params["unit_slug"].to_s.strip.downcase
+if slug.present? && unit.slug != slug
+  if Unit.where(slug: slug).where.not(id: unit.id).exists?
+    warn "create_admin: another unit already uses #{slug}@; #{unit.name} keeps #{unit.slug}@"
+  else
+    unit.update!(slug: slug)
+    puts "Unit #{unit.name} now sends from #{unit.from_address}"
+  end
+end

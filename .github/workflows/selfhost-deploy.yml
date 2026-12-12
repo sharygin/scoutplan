@@ -139,7 +139,10 @@ jobs:
 
       # Makes a password-login admin and their unit, for using the site before email works.
       # Reads ADMIN_* / UNIT_* variables, the ADMIN_PASSWORD secret and the first SCOUTPLAN_ADMINS
-      # address. Safe to re-run: it resets that admin's password and leaves an existing unit alone.
+      # address. Safe to re-run: it resets that admin's password and leaves an existing unit alone,
+      # apart from its email name. The unit's mail goes out from <unit slug>@EMAIL_DOMAIN, so the
+      # slug is set to MAIL_FROM's local part: with EMAIL_DOMAIN on MAIL_FROM's domain, all mail
+      # then comes from the one address.
       - name: Create the first admin and unit
         if: inputs.command == 'create-admin'
         env:
@@ -153,6 +156,7 @@ jobs:
             --arg email "${SCOUTPLAN_ADMINS%%,*}" --arg password "$ADMIN_PASSWORD" \
             --arg first_name "$ADMIN_FIRST_NAME" --arg last_name "$ADMIN_LAST_NAME" \
             --arg unit_name "$UNIT_NAME" --arg unit_location "$UNIT_LOCATION" \
+            --arg unit_slug "${MAIL_FROM%@*}" \
             '$ARGS.named' | base64 -w0)
           # The payload carries the password; keep it out of the log.
           echo "::add-mask::$payload"
