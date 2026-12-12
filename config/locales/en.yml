@@ -813,7 +813,7 @@ en:
       digest_note_kept:   "Appears in every newsletter until you change it."
       event_reminders: "Send an email and text message about 12 hours before an event starts"
       event_reminders_details: "Reminders are sent between 9 am and 6 pm on the day of or the day before an event starts, depending on start time."
-      digest:         "Send a weekly message with the coming week's schedule, news, and RSVPs."
+      digest:         "Send a weekly message with upcoming events, announcements, and RSVPs."
       rsvp_nag:       "Send a gentle nudge to members with outstanding RSVPs."
       rsvp_last_call: "Sends a reminder to non-respondents the day before RSVPs close for an event."
       event_organizer_digest: "Send a daily summary of new RSVPs to event organizers."
@@ -843,6 +843,15 @@ en:
       event_organizer_digest: "Send event organizer roundups"
       digest_day_of_week: "Send on"
       digest_hour_of_day: "Send at"
+      digest_horizon_days: "Include events in the next"
+      digest_max_events: "Up to"
+    digest_horizon_days:
+      one: "%{count} day"
+      other: "%{count} days"
+    digest_max_events:
+      zero: "No limit"
+      one: "%{count} event"
+      other: "%{count} events"
     
     policies:
       buttons:

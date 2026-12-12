@@ -16,17 +16,15 @@ class WeeklyDigestMailer < ApplicationMailer
 
   private
 
-  # rubocop:disable Metrics/AbcSize
   def setup
     @recipient = params[:recipient]
     @unit = params[:unit]
-    @this_week_events   = unit.events.published.this_week
-    @coming_up_events   = unit.events.published.coming_up
-    @further_out_events = unit.events.published.further_out.rsvp_required
-    @digest_note_html   = params[:digest_note_html]
-    @digest_note_draft  = params[:digest_note_draft]
+    # Show event times in the unit's zone, not ApplicationMailer's Eastern default
+    Time.zone = unit.time_zone
+    @upcoming_events   = unit.digest_events
+    @digest_note_html  = params[:digest_note_html]
+    @digest_note_draft = params[:digest_note_draft]
   end
-  # rubocop:enable Metrics/AbcSize
 
   def subject
     "[#{unit.name}] Weekly Digest"

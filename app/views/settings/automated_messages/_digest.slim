@@ -27,6 +27,22 @@ article#digest_settings.py-4.switch-toggle-container.border.border-stone-400.rou
                       ampm: true },
                     class: "w-full rounded text-stone-800 border-stone-400")
 
+    .grid.grid-cols-2.gap-2.mt-4
+      div
+        = label_tag "settings_communication_digest_horizon_days", t("settings.labels.digest_horizon_days"), class: "block font-bold mb-1"
+        = select_tag "settings[communication][digest_horizon_days]",
+                     options_for_select(Unit::DIGEST_HORIZON_DAYS.map { |days| [t("settings.digest_horizon_days", count: days), days] },
+                                        current_unit.digest_horizon_days),
+                     id: "settings_communication_digest_horizon_days",
+                     class: "w-full rounded text-stone-800 border-stone-400"
+      div
+        = label_tag "settings_communication_digest_max_events", t("settings.labels.digest_max_events"), class: "block font-bold mb-1"
+        = select_tag "settings[communication][digest_max_events]",
+                     options_for_select(Unit::DIGEST_MAX_EVENTS.map { |max| [t("settings.digest_max_events", count: max), max] },
+                                        current_unit.digest_max_events.to_i),
+                     id: "settings_communication_digest_max_events",
+                     class: "w-full rounded text-stone-800 border-stone-400"
+
     #digest_note_panel.mt-4
       .block.font-bold.mb-1 = t("settings.labels.digest_note")
       - if current_unit.digest_note.present?
