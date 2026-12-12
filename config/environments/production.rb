@@ -7,8 +7,10 @@ Rails.application.default_url_options = {
 
 # rubocop:disable Metrics/BlockLength
 Rails.application.configure do
-  # Use STDOUT logger for Docker/Kamal, with optional remote syslog
-  if ENV["RAILS_LOG_TO_STDOUT"].present?
+  # Use STDOUT logger for Docker/Kamal, with optional remote syslog. Also STDOUT when no syslog
+  # host is set, e.g. while assets precompile in the Dockerfile; otherwise every log line there
+  # fails to resolve an empty host.
+  if ENV["RAILS_LOG_TO_STDOUT"].present? || ENV["LOGGER_HOST"].blank?
     config.logger = ActiveSupport::Logger.new($stdout)
       .tap { |logger| logger.formatter = ::Logger::Formatter.new }
       .then { |logger| ActiveSupport::TaggedLogging.new(logger) }
