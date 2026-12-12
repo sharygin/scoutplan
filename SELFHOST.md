@@ -32,8 +32,8 @@ Self-hosting only: never send upstream
 - `config/deploy.selfhost.yml`
 - `config/selfhost/` (backup, restore and create-admin scripts)
 - `app/javascript/controllers/fontawesome_free_controller.js` (free substitutes for Pro icons)
-- `app/javascript/controllers/google_fonts_controller.js` (Google's Besley and Montserrat in place of
-  upstream's Adobe Fonts)
+- `app/javascript/controllers/selfhost_fonts_controller.js` and `public/selfhost-fonts/` (Inter,
+  Besley and Montserrat served from this site)
 - `.github/workflows/selfhost-deploy.yml`
 - `config/credentials/production.yml.enc`
 - `SELFHOST.md`
@@ -159,11 +159,14 @@ be valid either way, because the free icons come from the kit too; without one, 
 upstream later adds a Pro-only icon, it shows as a question mark (hover for its name, and the
 browser console logs a warning) until a line is added to that list.
 
-Upstream's serif headings (Clarendon Text Pro) and wide type (Proxima Nova Wide) come from its
-Adobe Fonts kit, which only serves upstream's domains. `google_fonts_controller.js` loads Besley and
-Montserrat from Google Fonts instead and points the theme's `--font-serif` and `--font-wide` at
-them; no account or key is needed. Upstream's layouts still request the Adobe kit, which fails
-harmlessly. Body text is Inter, unchanged.
+Upstream loads Inter from rsms.me, and its serif headings (Clarendon Text Pro) and wide type
+(Proxima Nova Wide) from an Adobe Fonts kit that only serves upstream's domains. This instance
+serves its own fonts instead: `public/selfhost-fonts/` holds Inter, Besley and Montserrat
+(variable weight, upright and italic, Latin and Latin Extended; SIL Open Font License, copied
+beside them), and `selfhost_fonts_controller.js` adds their stylesheet and points the theme's
+`--font-sans`, `--font-serif` and `--font-wide` at them. No third party sees your visitors, and
+no account or key is needed. Upstream's layouts still request the rsms.me and Adobe stylesheets;
+browsers download no fonts from either.
 
 ### 7. GitHub settings on your fork
 
