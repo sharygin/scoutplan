@@ -170,6 +170,15 @@ jobs:
           echo "::add-mask::$payload"
           kamal app exec -p -H -d selfhost "bin/rails runner config/selfhost/create_admin.rb $payload"
 
+      # The image is built on the server, so its push to ghcr.io uses the server's registry login,
+      # but Kamal only logs the server in when it pulls, after the push. Log in first. The token is
+      # this run's GITHUB_TOKEN, which stops working when the run ends.
+      - name: Log in to the image registry
+        if: >-
+          startsWith(inputs.command, 'setup') || startsWith(inputs.command, 'deploy') ||
+          startsWith(inputs.command, 'redeploy') || startsWith(inputs.command, 'build')
+        run: kamal registry login -H -d selfhost
+
       - name: kamal ${{ inputs.command }}
         if: inputs.command != 'prepare-oracle' && inputs.command != 'create-admin'
         # The command comes from whoever starts the run, which only people with write access
