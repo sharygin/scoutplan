@@ -277,3 +277,16 @@ copy.
 Upstream's Honeybadger error reporting, Papertrail log shipping and Skylight are switched off in
 `config/deploy.selfhost.yml` through environment variables; their config files are untouched.
 Sentry stays off unless you add a `SENTRY_DSN` secret.
+
+Left unset, as upstream's own `config/deploy.yml` also leaves them:
+
+- **Inbound email (Mailgun):** `config.action_mailbox.ingress = :mailgun` is in `production.rb`,
+  but upstream doesn't pass `MAILGUN_INGRESS_SIGNING_KEY`, so mail sent *to* `EMAIL_DOMAIN`
+  addresses isn't received. Unit mail sets Reply-To to the event's organizers or the unit's admins,
+  so replies still reach people.
+- **OpenAI:** used only on that inbound path, behind the `ai_event_parsing` flag, and the code
+  discards its answer.
+
+Upstream's `README.md` predates the Kamal setup (Kubernetes, DigitalOcean, SMTP, Mapbox, and Flipper
+flags that no longer exist in the code). `config/deploy.yml` is the current reference, and
+`config/deploy.selfhost.yml` layers on top of it.
