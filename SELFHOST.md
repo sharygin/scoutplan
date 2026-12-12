@@ -292,9 +292,10 @@ copy.
 
 ## Turned off on purpose
 
-Upstream's Honeybadger error reporting, Papertrail log shipping and Skylight are switched off in
-`config/deploy.selfhost.yml` through environment variables; their config files are untouched.
-Sentry stays off unless you add a `SENTRY_DSN` secret.
+Upstream's Honeybadger error reporting, Papertrail log shipping and Scout APM are switched off in
+`config/deploy.selfhost.yml` through environment variables; their config files and gems are
+untouched. Logs go to the containers' output: run `app logs` (add `--lines 200`, or `-r worker`
+for the background jobs). Sentry stays off unless you add a `SENTRY_DSN` secret.
 
 Left unset, as upstream's own `config/deploy.yml` also leaves them:
 

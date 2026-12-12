@@ -145,8 +145,11 @@ env:
     AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
     # Upstream's monitoring and log shipping, off here. Honeybadger reads these ahead of
     # config/honeybadger.yml, so the blank key replaces upstream's and nothing is reported.
+    # Blanking LOGGER_* keeps upstream's Papertrail host out; logs go to STDOUT (kamal app logs).
+    # Scout APM reads SCOUT_* ahead of config/scout_apm.yml. (Upstream's SKYLIGHT_ENABLED is left
+    # alone: the Skylight gem is no longer in the Gemfile.)
     HONEYBADGER_API_KEY: ""
     HONEYBADGER_REPORT_DATA: "false"
     LOGGER_HOST: ""
     LOGGER_PORT: ""
-    SKYLIGHT_ENABLED: "false"
+    SCOUT_MONITOR: "false"
