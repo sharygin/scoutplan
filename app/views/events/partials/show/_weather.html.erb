@@ -1,5 +1,5 @@
 <% return unless @event.category.show_weather? %>
-<% service = WeatherService.new(@event.primary_location) %>
+<% service = WeatherService.new(@event) %>
 <% return unless service.weather_available? %>
 <% conditions = service.current&.weather_conditions %>
 <% return unless conditions %>
@@ -31,12 +31,16 @@
   <div class="table w-full mt-4 ">
     <% count = 0 %>
     <% service.daily_forecast.each do |date, conditions| %>
-      <% next if date.today? %>
+      <% next if date == service.today %>
       <% count += 1 %>
+      <% event_day = service.event_day?(date) %>
 
-      <div class="table-row">
+      <div class="table-row<%= " event-day font-semibold text-brand-700" if event_day %>">
         <div class="table-cell border-t border-stone-400 dark:border-stone-500 py-2 grow-0">
           <%= date.strftime("%a") %>
+          <% if event_day %>
+            <i class="fa-solid fa-circle text-[6px] align-middle ml-1" title="Event day"></i>
+          <% end %>
         </div>
 
         <div class="table-cell border-t border-stone-400 dark:border-stone-500 px-2 text-center">
@@ -66,4 +70,10 @@
       </div>
     <% end %>
   </div>
+
+  <% if service.forecast_ends_before_event? %>
+    <p class="mt-2 text-xs text-paper-600">
+      The forecast only reaches <%= service.daily_forecast.keys.max.strftime("%A, %B %-d") %>.
+    </p>
+  <% end %>
 </article>
