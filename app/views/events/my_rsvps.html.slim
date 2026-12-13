@@ -4,6 +4,10 @@
       h1.md:text-4xl.font-bold
         = t("events.my_rsvps.title")
 
-    .flex.flex-col.divide-y
-      - @events.each do |event|
-        = render partial: "event_rsvp", locals: { event: event }
+    - if @events.empty?
+      p.text-center.text-paper-600
+        = t("events.my_rsvps.empty")
+    - else
+      .flex.flex-col.divide-y
+        - @events.each do |event|
+          = render partial: "event_rsvp", locals: { event: event }

@@ -2,7 +2,7 @@
 - presenter = EventPresenter.new(event, unit_membership)
 - time_format = "%-l:%M %p"
 - event_url = unit_event_url(event.unit, event)
-- rsvp_url = unit_event_family_rsvps_url(event.unit, event)
+- rsvp_url = unit_event_url(event.unit, event, variation: "rsvp")
 
 tr
   td(style="padding: 16px 0; border-top: 1px solid #d6d3d1;" valign="top")

@@ -403,6 +403,7 @@ en:
 
     my_rsvps:
       title: "My RSVPs"
+      empty: "Nothing to RSVP for right now."
 
     show:
       cancelled_banner:         "This event has been cancelled."
