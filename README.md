@@ -1,3 +1,7 @@
+> **This is the `selfhost` branch of a self-hosted fork.** To set up, deploy and run this
+> instance, and for how branches and fixes are handled, see [SELFHOST.md](SELFHOST.md). The rest
+> of this file is upstream's original README, which predates the current deployment setup.
+
 ![Build status](https://github.com/scoutplan/scoutplan/actions/workflows/main.yml/badge.svg)
 
 # Welcome to Scoutplan

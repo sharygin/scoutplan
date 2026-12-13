@@ -9,24 +9,42 @@ instance using nothing but a browser.
 | Branch | What it holds | Deployed? | PRs to upstream? |
 |---|---|---|---|
 | `main` | Mirror of `scoutplan/scoutplan` `main`. Never commit here. | No | — |
-| `selfhost` | Upstream + your self-hosting setup + your fixes. | **Yes** | **Never** |
-| `fix/<topic>` | One fix each, branched from upstream `main`. | Via merge into `selfhost` | Yes |
+| `selfhost` | Upstream + your self-hosting setup + your fixes and features. | **Yes** | **Never** |
+| `fix/<topic>`, `feature/<topic>` | One issue each, branched from upstream `main`. Short-lived. | Via merge into `selfhost` | If you choose |
 
-**Making a fix:**
+Long-lived branches are only `main`, `selfhost`, and any issue branch with an upstream PR open or
+planned. Everything else lives as tidy commits in `selfhost`'s history.
 
-1. Branch from upstream: `git fetch upstream && git switch -c fix/<topic> upstream/main`
-2. Commit the fix and push the branch to your fork.
-3. Merge it into `selfhost` (`git switch selfhost && git merge fix/<topic>`) and deploy to try it.
-4. Open the PR from `fix/<topic>` to `scoutplan/scoutplan:main`. It contains only the fix.
-5. If you started a fix on `selfhost` by mistake, keep it in its own commit and
-   `git cherry-pick <sha>` it onto a fresh `fix/<topic>` branch.
+**Working on an issue:**
+
+1. Branch from upstream, so the work stands on its own without the self-hosting setup:
+   `git fetch upstream && git switch -c fix/<topic> upstream/main` (or `feature/<topic>`).
+2. Work in as many small commits as you like. Keep them local while iterating.
+3. When the issue is done, tidy the branch into one commit, or a few that each make sense on
+   their own: `git rebase -i upstream/main`. Squash **before** the branch is first pushed;
+   squashing afterwards means force-pushing.
+   - Keep a bug fix in its own commit, separate from a feature built on it, because upstream may
+     take one and not the other.
+   - Write the commit message so you'll recognise it later: a subject naming the change and a
+     body explaining why. You'll find it again by its description, not its hash
+     (`git log selfhost --oneline --grep "<words>"`).
+4. Merge into `selfhost` (`git switch selfhost && git merge fix/<topic>`), push, and run
+   **deploy** to try it.
+5. Delete the issue branch, unless you're sending it upstream now. Its commits stay in `selfhost`.
+6. To send a change upstream later, rebuild a branch from the commit:
+   `git switch -c fix/<topic> upstream/main && git cherry-pick <sha>`, then open the PR from it to
+   `scoutplan/scoutplan:main`.
+7. If you started on `selfhost` by mistake, keep the work in its own commit and cherry-pick it
+   onto a fresh branch from `upstream/main` as in step 6.
 
 **Picking up upstream changes:** `git fetch upstream && git switch selfhost && git merge upstream/main`.
-Conflicts should be rare. Apart from the mail-sender change below, the self-hosting setup only adds
+Conflicts should be rare. Apart from the mail-sender change below and the note at the top of
+`README.md`, the self-hosting setup only adds
 new files and changes none of upstream's.
 
 **Before opening a PR**, compare against upstream (`git diff upstream/main...fix/<topic> --stat`). If
-any of the files below show up, the branch was started from `selfhost` by mistake.
+any of the files below show up, the branch was started from `selfhost` by mistake, or a cherry-pick
+brought in self-hosting changes.
 
 Self-hosting only: never send upstream
 - `config/deploy.selfhost.yml`
@@ -37,6 +55,7 @@ Self-hosting only: never send upstream
 - `.github/workflows/selfhost-deploy.yml`
 - `config/credentials/production.yml.enc`
 - `SELFHOST.md`
+- The note at the top of `README.md` pointing here
 
 The one change to upstream's code is `MAIL_FROM` / `SUPPORT_MAIL_FROM` in the mailers and Devise:
 Postmark only sends from a domain you've verified. It defaults to upstream's addresses, so it can be
@@ -313,6 +332,6 @@ Left unset, as upstream's own `config/deploy.yml` also leaves them:
 - **OpenAI:** used only on that inbound path, behind the `ai_event_parsing` flag, and the code
   discards its answer.
 
-Upstream's `README.md` predates the Kamal setup (Kubernetes, DigitalOcean, SMTP, Mapbox, and Flipper
+Upstream's `README.md` (below the note pointing here) predates the Kamal setup (Kubernetes, DigitalOcean, SMTP, Mapbox, and Flipper
 flags that no longer exist in the code). `config/deploy.yml` is the current reference, and
 `config/deploy.selfhost.yml` layers on top of it.
