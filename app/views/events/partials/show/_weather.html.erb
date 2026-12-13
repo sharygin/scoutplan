@@ -1,11 +1,7 @@
 <% return unless @event.category.show_weather? %>
 <% service = WeatherService.new(@event.primary_location) %>
 <% return unless service.weather_available? %>
-<% begin %>
-  <% conditions = service&.current&.weather_conditions %>
-<% rescue OpenSSL::SSL::SSLError %>
-  <% return %>
-<% end %>
+<% conditions = service.current&.weather_conditions %>
 <% return unless conditions %>
 
 <article class="py-4">
