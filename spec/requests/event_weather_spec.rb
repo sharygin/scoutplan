@@ -31,8 +31,7 @@ describe "event page weather", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Paris, KY Weather")
     expect(response.body).to include("Now")
-    expect(response.body).to include("Light rain") # day 2
-    expect(response.body).not_to include("fa-cloud-drizzle") # a Pro icon, off by default
+    expect(response.body).to include("fa-cloud-drizzle") # day 2: light rain
     expect(response.body).to include("3pm")              # the high's time
     expect(response.body).to include("1pm")              # peak UV
     expect(response.body).to include('title="Good">45<') # AQI

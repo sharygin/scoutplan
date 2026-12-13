@@ -24,30 +24,28 @@ class WeatherService
   # How many days before the event the forecast starts (from today at the earliest).
   DAYS_BEFORE_EVENT = 2
 
-  # A day's weather in a word or two, with a Font Awesome icon. `icon` is in Font Awesome Free;
-  # `pro_icon`, when there is one, is a more specific Pro icon (see WeatherHelper#weather_icon).
-  Summary = Struct.new(:label, :icon, :color, :pro_icon)
+  Summary = Struct.new(:label, :icon, :color)
   Current = Struct.new(:temperature, :summary)
   Day = Struct.new(:date, :summary, :temp_min, :temp_min_at, :temp_max, :temp_max_at,
                    :precipitation, :precipitation_chance, :uv_max, :uv_max_at, :aqi, keyword_init: true)
 
   SUNNY = Summary.new("Sunny", "fa-sun", "text-amber-500")
   CLEAR_NIGHT = Summary.new("Clear", "fa-moon", "text-paper-500")
-  MOSTLY_SUNNY = Summary.new("Mostly sunny", "fa-cloud-sun", "text-amber-500", "fa-sun-cloud")
+  MOSTLY_SUNNY = Summary.new("Mostly sunny", "fa-sun-cloud", "text-amber-500")
   PARTLY_SUNNY = Summary.new("Partly sunny", "fa-cloud-sun", "text-amber-500")
   CLOUDY = Summary.new("Cloudy", "fa-cloud", "text-paper-500")
-  FOG = Summary.new("Fog", "fa-smog", "text-paper-500", "fa-cloud-fog")
-  DRIZZLE = Summary.new("Drizzle", "fa-cloud-rain", "text-sky-600", "fa-cloud-drizzle")
-  LIGHT_RAIN = Summary.new("Light rain", "fa-cloud-rain", "text-sky-600", "fa-cloud-drizzle")
+  FOG = Summary.new("Fog", "fa-cloud-fog", "text-paper-500")
+  DRIZZLE = Summary.new("Drizzle", "fa-cloud-drizzle", "text-sky-600")
+  LIGHT_RAIN = Summary.new("Light rain", "fa-cloud-drizzle", "text-sky-600")
   SHOWERS = Summary.new("Showers", "fa-cloud-sun-rain", "text-sky-600")
   RAIN = Summary.new("Rain", "fa-cloud-rain", "text-sky-600")
   HEAVY_RAIN = Summary.new("Heavy rain", "fa-cloud-showers-heavy", "text-sky-700")
-  SLEET = Summary.new("Sleet", "fa-icicles", "text-sky-500", "fa-cloud-sleet")
-  LIGHT_SNOW = Summary.new("Light snow", "fa-snowflake", "text-sky-400", "fa-cloud-snow")
-  SNOW = Summary.new("Snow", "fa-snowflake", "text-sky-500", "fa-cloud-snow")
-  HEAVY_SNOW = Summary.new("Heavy snow", "fa-snowflake", "text-sky-600", "fa-snowflakes")
+  SLEET = Summary.new("Sleet", "fa-cloud-sleet", "text-sky-500")
+  LIGHT_SNOW = Summary.new("Light snow", "fa-cloud-snow", "text-sky-400")
+  SNOW = Summary.new("Snow", "fa-cloud-snow", "text-sky-500")
+  HEAVY_SNOW = Summary.new("Heavy snow", "fa-snowflakes", "text-sky-600")
   THUNDERSTORMS = Summary.new("Thunderstorms", "fa-cloud-bolt", "text-indigo-600")
-  HAIL = Summary.new("Thunderstorms, hail", "fa-cloud-meatball", "text-indigo-600", "fa-cloud-hail")
+  HAIL = Summary.new("Thunderstorms, hail", "fa-cloud-hail", "text-indigo-600")
 
   # WMO weather codes, as Open-Meteo reports them; a day's code is its most severe weather.
   SUMMARIES = {
