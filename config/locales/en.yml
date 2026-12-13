@@ -381,7 +381,6 @@ en:
         closed:            "RSVPs are closed"
         none_cta:          "Your response is needed"
         not_open:          "RSVPs aren't open yet"
-        show_details:      "See event details"
 
       tooltips:
         response_received: "Your family has fully responded. Thank you!"
@@ -403,7 +402,20 @@ en:
 
     my_rsvps:
       title: "My RSVPs"
+      subtitle: "Upcoming events that ask for an RSVP"
+      back: "Schedule"
       empty: "Nothing to RSVP for right now."
+      closed: "RSVPs are closed"
+      responses:
+        unknown: "No response"
+        accepted: "Going"
+        accepted_pending: "Going (pending approval)"
+        declined: "Not going"
+        declined_pending: "Not going (pending approval)"
+      actions:
+        respond: "Respond Now"
+        complete: "Complete"
+        change: "Change"
 
     show:
       cancelled_banner:         "This event has been cancelled."

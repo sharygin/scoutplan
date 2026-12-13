@@ -39,4 +39,44 @@ describe "My RSVPs", type: :feature do
     expect(page).to have_content(event.title)
     expect(page).to have_link(href: unit_event_path(@unit, event, variation: "rsvp"))
   end
+
+  describe "an event row" do
+    before do
+      @event = FactoryBot.create(:event, :requires_rsvp, :published, unit: @unit, title: "Spring Campout",
+                                 starts_at: 3.days.from_now, ends_at: 4.days.from_now)
+    end
+
+    it "links the title to the event and offers a way back to the Schedule" do
+      visit unit_my_rsvps_path(@unit)
+      expect(page).to have_link("Spring Campout", href: unit_event_path(@unit, @event))
+      expect(page).to have_link("Schedule", href: list_unit_events_path(@unit))
+    end
+
+    it "asks for a response when the family hasn't answered" do
+      visit unit_my_rsvps_path(@unit)
+      within("##{ActionView::RecordIdentifier.dom_id(@event)}") do
+        expect(page).to have_content("No response")
+        expect(page).to have_link("Respond Now", href: unit_event_path(@unit, @event, variation: "rsvp"))
+      end
+    end
+
+    it "shows each answer and offers a change once everyone has answered" do
+      @event.rsvps.create!(unit_membership: @admin, respondent: @admin, response: "accepted")
+      visit unit_my_rsvps_path(@unit)
+      within("##{ActionView::RecordIdentifier.dom_id(@event)}") do
+        expect(page).to have_content("Going")
+        expect(page).to have_link("Change", href: unit_event_path(@unit, @event, variation: "rsvp"))
+        expect(page).not_to have_link("Respond Now")
+      end
+    end
+
+    it "says when RSVPs are closed" do
+      @event.update!(rsvp_closes_at: 1.day.ago)
+      visit unit_my_rsvps_path(@unit)
+      within("##{ActionView::RecordIdentifier.dom_id(@event)}") do
+        expect(page).to have_content("RSVPs are closed")
+        expect(page).not_to have_link("Respond Now")
+      end
+    end
+  end
 end
