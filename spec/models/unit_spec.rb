@@ -61,4 +61,27 @@ RSpec.describe Unit, type: :model do
       expect(@unit.short_name).to eq("T123")
     end
   end
+
+  describe "remove_logo" do
+    let(:unit) { FactoryBot.create(:unit) }
+    let(:logo) { { io: File.open(Rails.root.join("spec/fixtures/files/cover.png")), filename: "cover.png" } }
+
+    before { unit.logo.attach(**logo) }
+
+    it "removes the logo when saved with remove_logo" do
+      unit.update!(remove_logo: true)
+      expect(unit.reload.logo).not_to be_attached
+    end
+
+    it "keeps the logo otherwise" do
+      unit.update!(name: "Renamed")
+      expect(unit.reload.logo).to be_attached
+    end
+
+    it "keeps a newly chosen logo saved in the same update" do
+      new_logo = { io: File.open(Rails.root.join("spec/fixtures/files/cover.png")), filename: "new.png" }
+      unit.update!(logo: new_logo, remove_logo: true)
+      expect(unit.reload.logo.filename.to_s).to eq("new.png")
+    end
+  end
 end

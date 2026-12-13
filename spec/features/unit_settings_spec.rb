@@ -51,6 +51,25 @@ describe "unit settings", type: :feature do
       expect(page).to have_current_path(unit_settings_path(@member.unit))
     end
 
+    describe "unit logo" do
+      before do
+        @unit.logo.attach(io: File.open(Rails.root.join("spec/fixtures/files/cover.png")), filename: "cover.png")
+      end
+
+      it "removes the logo" do
+        visit "#{unit_settings_path(@unit)}/unit_profile"
+        click_button I18n.t("settings.unit_profile.remove_logo")
+        expect(page).to have_current_path(unit_settings_path(@unit))
+        expect(@unit.reload.logo).not_to be_attached
+      end
+
+      it "offers no Remove button without a logo" do
+        @unit.logo.purge
+        visit "#{unit_settings_path(@unit)}/unit_profile"
+        expect(page).not_to have_button(I18n.t("settings.unit_profile.remove_logo"))
+      end
+    end
+
     it "visits the communication settings page" do
       path = unit_automated_messages_path(@member.unit, category: "communications")
       visit path
