@@ -33,7 +33,7 @@ li.event-rsvp.px-6.py-4.border-l-5.flex.flex-col.md:flex-row.gap-4.justify-betwe
 
       - if presenter.location.present?
         p.text-xs.text-paper-700
-          i.fa-solid.fa-location-dot.fa-fw
+          i.fa-regular.fa-location-dot.fa-fw
           = " #{presenter.location}"
 
   / family responses and action
@@ -42,7 +42,7 @@ li.event-rsvp.px-6.py-4.border-l-5.flex.flex-col.md:flex-row.gap-4.justify-betwe
       - family_rsvps.each do |member, rsvp|
         li.family-member-rsvp
           - if rsvp.blank?
-            i.fa-solid.fa-ghost.fa-fw.mr-1.text-stone-400
+            i.fa-regular.fa-ghost.fa-fw.mr-1.text-stone-400
             span.font-medium = member.display_first_name
             span.text-paper-600 = " · #{t('events.my_rsvps.responses.unknown')}"
           - elsif rsvp.accepted? || rsvp.accepted_pending?
