@@ -1,13 +1,25 @@
 = turbo_frame_tag "main"
-  .max-w-2xl.mx-auto
-    header.text-center.mb-2.mt-8.mb-8
-      h1.md:text-4xl.font-bold
-        = t("events.my_rsvps.title")
+  header.sticky.top-0.bg-paper-50.z-10
+    .px-6.py-4.flex.flex-wrap.justify-between.items-center.gap-3.border-b.border-paper-300
+      div
+        p.uppercase.tracking-widest.text-xs.text-paper-700.font-medium.mb-1 Schedule
+        h1.md:text-3xl.font-semibold.font-serif
+          = t("events.my_rsvps.title")
+          span.block.font-sans.text-sm.text-paper-700
+            = t("events.my_rsvps.subtitle")
 
-    - if @events.empty?
-      p.text-center.text-paper-600
-        = t("events.my_rsvps.empty")
-    - else
-      .flex.flex-col.divide-y
-        - @events.each do |event|
-          = render partial: "event_rsvp", locals: { event: event }
+      = link_to list_unit_events_path(current_unit),
+                id: "back_to_schedule",
+                class: "inline-flex items-center gap-2 h-[36px] bg-paper-200 border border-paper-300 rounded-lg px-4 " \
+                       "text-sm font-medium text-paper-700 hover:bg-paper-300 hover:text-paper-800",
+                data: { turbo_action: "advance", turbo_frame: "main" } do
+        i.fa-regular.fa-arrow-left
+        = t("events.my_rsvps.back")
+
+  - if @events.empty?
+    p.rounded.bg-paper-100.text-paper-700.w-3/4.mx-auto.p-6.mt-8.text-center
+      = t("events.my_rsvps.empty")
+  - else
+    ol#my_rsvps.bg-white.divide-y.divide-paper-300.border-b.border-paper-300
+      - @events.each do |event|
+        = render partial: "event_rsvp", locals: { event: event }
