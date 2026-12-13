@@ -51,6 +51,13 @@ describe "unit settings", type: :feature do
       expect(page).to have_current_path(unit_settings_path(@member.unit))
     end
 
+    it "shows the unit logo in its own colours, even in dark mode" do
+      @unit.logo.attach(io: File.open(Rails.root.join("spec/fixtures/files/cover.png")), filename: "cover.png")
+      visit "#{unit_settings_path(@unit)}/unit_profile"
+      expect(page).to have_css("img[src*='cover.png']")
+      expect(page).not_to have_css("img.dark\\:invert")
+    end
+
     it "visits the communication settings page" do
       path = unit_automated_messages_path(@member.unit, category: "communications")
       visit path
