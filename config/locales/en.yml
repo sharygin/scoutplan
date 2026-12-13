@@ -870,6 +870,8 @@ en:
 
     unit_profile:
       submit: "Save Changes"
+      upload_logo: "Upload a logo"
+      remove_logo: "Remove logo"
   
   units:
     documents:
