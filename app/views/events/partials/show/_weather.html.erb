@@ -15,7 +15,7 @@
       <% if current %>
         <span id="current-conditions" title="<%= current.summary.label %>">
           Now <span class="text-sm font-medium text-paper-900"><%= weather_degrees(current.temperature) %></span>
-          <i class="fa-solid fa-fw <%= current.summary.icon %> <%= current.summary.color %>"></i>
+          <i class="fa-solid fa-fw <%= weather_icon(current.summary) %> <%= current.summary.color %>"></i>
         </span>
         &middot;
       <% end %>
@@ -53,7 +53,7 @@
             </td>
 
             <td class="py-1.5 px-1 sm:px-2 whitespace-nowrap" title="<%= day.summary.label %>">
-              <i class="fa-solid fa-fw <%= day.summary.icon %> <%= day.summary.color %>"></i>
+              <i class="fa-solid fa-fw <%= weather_icon(day.summary) %> <%= day.summary.color %>"></i>
               <span class="hidden md:inline text-xs font-normal text-paper-700"><%= day.summary.label %></span>
             </td>
 
