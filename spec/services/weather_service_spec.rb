@@ -15,6 +15,37 @@ RSpec.describe WeatherService, type: :model do
       .with(query: hash_including("q" => "Paris, KY, US"))
   end
 
+  describe "the city it asks about" do
+    def weather_for(address)
+      stub_openweather
+      WeatherService.new(FactoryBot.create(:location, address: address)).current
+    end
+
+    def expect_city(city)
+      expect(WebMock).to have_requested(:get, %r{/data/2\.5/weather}).with(query: hash_including("q" => city))
+    end
+
+    it "handles a full street address" do
+      weather_for("Route 35 & 121 South, Cross River, NY")
+      expect_city("Cross River, NY, US")
+    end
+
+    it "handles an address that is just a city and state" do
+      weather_for("Paris, KY")
+      expect_city("Paris, KY, US")
+    end
+
+    it "drops a ZIP code after the state" do
+      weather_for("Cloverdale, OR 97112")
+      expect_city("Cloverdale, OR, US")
+    end
+
+    it "skips the weather when there's no city and state to go on" do
+      expect(weather_for("Camp Meriwether")).to be_nil
+      expect(WebMock).not_to have_requested(:get, openweather_url)
+    end
+  end
+
   describe "current" do
     it "returns current conditions" do
       stub_openweather
