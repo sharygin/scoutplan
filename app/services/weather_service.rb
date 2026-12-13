@@ -19,18 +19,18 @@ class WeatherService
     @location = arg if arg.is_a?(Location)
     return unless @location.present?
 
-    @street_address = @location.street_address
-    return unless @street_address.present?
+    @city, @state = city_and_state
+    return if @city.blank? || @state.blank?
 
-    @weather_city = "#{@street_address.city}, #{@street_address.state}, US"
+    @weather_city = "#{@city}, #{@state}, US"
   end
 
   def weather_available?
-    @location.present? && @street_address.present? && @weather_city.present?
+    @weather_city.present?
   end
 
   def city_state
-    "#{@street_address.city}, #{@street_address.state}"
+    "#{@city}, #{@state}"
   end
 
   # Current conditions, or nil when the weather can't be had (see #fetch).
@@ -87,6 +87,17 @@ class WeatherService
   end
 
   private
+
+  # The address parser only finds a city and state in a full street address; for "Paris, KY"
+  # or "Cloverdale, OR 97112" it returns an address with neither, so fall back to splitting
+  # on commas and dropping a trailing ZIP code.
+  def city_and_state
+    address = @location.street_address
+    address = @location.street_address_from_string(@location.address) if address&.city.blank? || address&.state.blank?
+    return [] unless address
+
+    [address.city.to_s.strip, address.state.to_s.split.first]
+  end
 
   def parse(kind)
     body = fetch(kind)
