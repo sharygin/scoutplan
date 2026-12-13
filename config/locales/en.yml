@@ -870,6 +870,9 @@ en:
 
     unit_profile:
       submit: "Save Changes"
+      upload_logo: "Upload a logo"
+      remove_logo: "Remove logo"
+      remove_logo_confirm: "Remove the unit logo? It will no longer appear on the site or in emails."
   
   units:
     documents:
