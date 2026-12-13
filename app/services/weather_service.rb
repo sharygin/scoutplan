@@ -14,7 +14,14 @@ class WeatherService
   CACHE_TTL = 30.minutes
   FAILURE_TTL = 5.minutes
 
+  # OpenWeather's free forecast runs five days ahead in three-hour steps: today, plus the next
+  # five days (the last one partly).
+  FORECAST_DAYS = 5
+
+  # Given an Event, the forecast is limited to the days up to the event's end, and there's no
+  # weather at all (and no call to OpenWeather) when the event is outside the forecast's reach.
   def initialize(arg)
+    @event = arg if arg.is_a?(Event)
     @location = arg.primary_location if arg.is_a?(Event)
     @location = arg if arg.is_a?(Location)
     return unless @location.present?
@@ -26,7 +33,37 @@ class WeatherService
   end
 
   def weather_available?
-    @weather_city.present?
+    @weather_city.present? && event_in_forecast_range?
+  end
+
+  def today
+    Time.current.in_time_zone(time_zone).to_date
+  end
+
+  # The event's days, in its unit's time zone.
+  def event_dates
+    return unless @event
+
+    first = @event.starts_at.in_time_zone(time_zone).to_date
+    last = (@event.ends_at || @event.starts_at).in_time_zone(time_zone).to_date
+    first..[first, last].max
+  end
+
+  def event_in_forecast_range?
+    return true unless event_dates
+
+    event_dates.last >= today && event_dates.first <= today + FORECAST_DAYS
+  end
+
+  def event_day?(date)
+    event_dates&.cover?(date) || false
+  end
+
+  # True when the event runs past the last day the forecast covers.
+  def forecast_ends_before_event?
+    return false unless event_dates && daily_forecast.any?
+
+    event_dates.last > daily_forecast.keys.max
   end
 
   def city_state
@@ -43,20 +80,10 @@ class WeatherService
     parse(:forecast) { |body| OpenWeatherMap::Forecast.new(body).forecast }
   end
 
+  # A hash of date => conditions for each forecast day, through the event's last day when
+  # there's an event.
   def daily_forecast
-    result = {}
-    return result unless (forecast = self.forecast)
-
-    forecast_by_date = forecast.group_by { |conditions| conditions.time.to_date }
-    forecast_by_date.map do |date, conditions|
-      day_result = OpenStruct.new
-      day_result.main = conditions.map(&:main).tally.min.first
-      day_result.temp_min = conditions.map(&:temp_min).min
-      day_result.temp_max = conditions.map(&:temp_max).max
-      day_result.humidity = conditions.map(&:humidity).sum / conditions.size
-      result[date] = day_result
-    end
-    result
+    @daily_forecast ||= build_daily_forecast
   end
 
   def icon_class(description)
@@ -87,6 +114,23 @@ class WeatherService
   end
 
   private
+
+  def build_daily_forecast
+    result = {}
+    return result unless (forecast = self.forecast)
+
+    forecast_by_date = forecast.group_by { |conditions| conditions.time.in_time_zone(time_zone).to_date }
+    forecast_by_date.select! { |date, _conditions| date <= event_dates.last } if event_dates
+    forecast_by_date.map do |date, conditions|
+      day_result = OpenStruct.new
+      day_result.main = conditions.map(&:main).tally.min.first
+      day_result.temp_min = conditions.map(&:temp_min).min
+      day_result.temp_max = conditions.map(&:temp_max).max
+      day_result.humidity = conditions.map(&:humidity).sum / conditions.size
+      result[date] = day_result
+    end
+    result
+  end
 
   # The address parser only finds a city and state in a full street address; for "Paris, KY"
   # or "Cloverdale, OR 97112" it returns an address with neither, so fall back to splitting
@@ -136,6 +180,10 @@ class WeatherService
     raise "OpenWeather replied #{response.code}" unless response.is_a?(Net::HTTPSuccess)
 
     response.body
+  end
+
+  def time_zone
+    @event&.unit&.time_zone.presence || Time.zone.name
   end
 
   def api_key

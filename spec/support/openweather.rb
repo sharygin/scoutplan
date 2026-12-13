@@ -36,11 +36,11 @@ RSpec.shared_context "with OpenWeather stubbed" do
   end
 
   # Answers both endpoints the way OpenWeather does: current conditions, plus a forecast of
-  # three-hourly entries for the next five days.
-  def stub_openweather(city: "Paris")
+  # three-hourly entries for the next five days (or at the times given).
+  def stub_openweather(city: "Paris", forecast_times: nil)
     coord = { lon: -84.25, lat: 38.21 }
     current = openweather_conditions(Time.current).merge(name: city, coord: coord, sys: { country: "US" })
-    forecast_times = (1..40).map { |n| Time.current + (n * 3).hours }
+    forecast_times ||= (1..40).map { |n| Time.current + (n * 3).hours }
 
     stub_request(:get, %r{api\.openweathermap\.org/data/2\.5/weather})
       .to_return(status: 200, body: current.to_json)
