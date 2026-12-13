@@ -68,6 +68,12 @@ describe "unit settings", type: :feature do
         visit "#{unit_settings_path(@unit)}/unit_profile"
         expect(page).not_to have_button(I18n.t("settings.unit_profile.remove_logo"))
       end
+
+      it "shows the logo in its own colours, even in dark mode" do
+        visit "#{unit_settings_path(@unit)}/unit_profile"
+        expect(page).to have_css("img[src*='cover.png']")
+        expect(page).not_to have_css("img.dark\\:invert")
+      end
     end
 
     it "visits the communication settings page" do
