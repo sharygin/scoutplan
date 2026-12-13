@@ -117,11 +117,6 @@ spec:
                 secretKeyRef:
                   name: scoutplan-production
                   key: MIXPANEL_TOKEN
-            - name: OPENWEATHER_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: scoutplan-production
-                  key: OPENWEATHER_API_KEY
             - name: POSTMARK_API_TOKEN
               valueFrom:
                 secretKeyRef:
