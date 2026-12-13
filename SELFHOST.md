@@ -73,7 +73,8 @@ offered to them as its own PR.
 | GitHub Actions on your fork | Builds and deploys | free |
 
 Optional, add any time by adding the secret and re-running **deploy**: Google sign-in / maps,
-Twilio texting, Mailgun inbound email, Stripe, OpenAI, OpenWeather or Sentry.
+Twilio texting, Mailgun inbound email, Stripe, OpenAI or Sentry. Event weather comes from
+Open-Meteo and needs no key.
 
 ## One-time setup
 
