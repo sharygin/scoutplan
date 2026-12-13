@@ -1,11 +1,11 @@
 <header class="sticky top-0 bg-paper-50 z-10">
-  <div class="px-6 py-4 flex justify-between items-center border-b border-paper-300">
+  <div class="px-6 py-4 flex flex-wrap justify-between items-center gap-3 border-b border-paper-300">
     <div>
       <p class="uppercase tracking-widest text-xs text-paper-700 font-medium mb-1">Schedule</p>
       <%= yield :header_title %>
     </div>
 
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
       <%= yield :header_actions %>
 
       <% if action_name == "list" %>
@@ -35,6 +35,16 @@
       <% end %>
 
       <%= render "overflow_menu"%>
+
+      <%= link_to unit_my_rsvps_path(current_unit),
+            id: "my_rsvps_button",
+            title: t("events.my_rsvps.title"),
+            class: "inline-flex items-center gap-2 h-[36px] border border-brand-500 text-brand-600 bg-paper-50 " \
+                   "hover:bg-brand-100 hover:text-brand-700 rounded-lg px-4 text-sm font-medium",
+            data: { turbo_action: "advance", turbo_frame: "main" } do %>
+        <i class="fa-regular fa-clipboard-check"></i>
+        <span class="hidden sm:inline"><%= t("events.my_rsvps.title") %></span>
+      <% end %>
 
       <% if policy(Event).create? %>
         <%= link_to new_unit_event_path(@current_unit),
