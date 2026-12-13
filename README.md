@@ -47,7 +47,6 @@ See https://codewithhugo.com/docker-compose-local-https/ for inspiration
 * SENTRY_DSN (requires a Sentry.io subscription)
 * SKYLIGHT_AUTHENTICATION (requires a Skylight subscription)
 * SMTP_PASSWORD
-* OPENWEATHER_API_KEY
 
 ### Config vars (stored as Kubernetes configmap)
 
