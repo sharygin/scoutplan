@@ -19,6 +19,18 @@
         src="#{location_map_src(@location)}"
         style="border:none;")
 
+    / click to copy, for pasting into a maps app or a GPS
+    - if @location.geocoded?
+      .flex.flex-row.justify-end.-mt-2.mb-4
+        = button_tag type: "button",
+                     class: "inline-flex items-center gap-2 text-xs text-stone-500 hover:text-stone-800 cursor-pointer",
+                     title: t("locations.captions.copy_coordinates"),
+                     data: { controller: "clipboard", clipboard_text_value: coordinates_label(@location),
+                             action: "clipboard#copy" } do
+          i.fa-regular.fa-location-crosshairs
+          span.font-mono#location_coordinates = coordinates_label(@location)
+          span.text-stone-400(data-clipboard-target="feedback") = "Copy"
+
     = render partial: "form", locals: { unit: current_unit, location: @location }
 
 
