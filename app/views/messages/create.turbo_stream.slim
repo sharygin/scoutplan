@@ -2,3 +2,6 @@
 
 = turbo_stream.prepend :item_list do
   = render partial: "messages/message", locals: { message: @message }
+
+- if flash[:alert].present?
+  = turbo_stream.update :flash, partial: "layouts/flash"

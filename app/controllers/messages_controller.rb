@@ -34,6 +34,10 @@ class MessagesController < UnitContextController
   def new
     authorize current_member.messages.new(author: current_member)
     @message = current_member.messages.new(send_at: Date.current, status: :draft)
+    # youth protection: a youth's message starts out copied to their parents
+    return unless current_member.youth?
+
+    current_member.parents.contactable?.each { |parent| @message.message_recipients.build(unit_membership: parent) }
   end
 
   def create
@@ -122,20 +126,20 @@ class MessagesController < UnitContextController
 
     # schedule
     when t("messages.captions.schedule_and_save")
-      if MessagePolicy.new(current_member, @message).create?
+      if !MessagePolicy.new(current_member, @message).create?
+        @notice = "You aren't authorized to do that"
+      elsif youth_protection_satisfied?
         @message.update(status: :queued)
         @notice = t("messages.notices.message_sent")
-      else
-        @notice = "You aren't authorized to do that"
       end
 
     # send now
     when t("messages.captions.send_message")
-      if MessagePolicy.new(current_member, @message).create?
+      if !MessagePolicy.new(current_member, @message).create?
+        @notice = "You aren't authorized to do that"
+      elsif youth_protection_satisfied?
         @message.update!(status: :outbox)
         @notice = t("messages.notices.message_sent")
-      else
-        @notice = "You aren't authorized to do that"
       end
     end
   end
@@ -162,19 +166,21 @@ class MessagesController < UnitContextController
     end
   end
 
-  # Recipients must be members of this unit. Youth protection: a youth recipient's parents are
-  # always copied, and so are a youth author's. The address book adds parents too, but its chips
-  # can be removed, so it can't be relied on.
+  # recipients must be members of this unit
   def scope_recipients!(attrs)
     return unless attrs.key?(:message_recipients_keys)
 
-    recipients = current_unit.unit_memberships.where(id: attrs[:message_recipients_keys]).to_a
-    author = current_unit.unit_memberships.find_by(id: attrs[:author_id]) || @message&.author || current_member
-    youth = recipients.select(&:youth?)
-    youth << author if author.youth?
-    parents = youth.flat_map { |member| member.parents.contactable?.to_a }
+    attrs[:message_recipients_keys] = current_unit.unit_memberships.where(id: attrs[:message_recipients_keys]).pluck(:id)
+  end
 
-    attrs[:message_recipients_keys] = (recipients + parents).map(&:id).uniq
+  # see Message::YouthProtection; a refused message stays a draft and the toast says why
+  def youth_protection_satisfied?
+    @message.reload
+    return true if Message::YouthProtection.new(author: @message.author, recipients: @message.recipients).satisfied?
+
+    @message.update(status: :draft)
+    flash.now[:alert] = t("messages.notices.youth_protection")
+    false
   end
 
   # admins see every message; anyone else allowed to send sees their own
