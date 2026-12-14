@@ -47,4 +47,39 @@ RSpec.describe EventsHelper, type: :helper do
       )
     end
   end
+
+  describe "event_apple_map_url" do
+    let(:unit) { FactoryBot.create(:unit) }
+    let(:event) do
+      FactoryBot.create(:event, unit: unit).tap { |event| event.event_locations.destroy_all }
+    end
+
+    def add_location(type, name:, address:)
+      location = FactoryBot.create(:location, unit: unit, name: name, map_name: "", address: address)
+      event.event_locations.create!(location: location, location_type: type)
+    end
+
+    def query_of(url)
+      Rack::Utils.parse_query(URI(url).query)
+    end
+
+    it "searches for the arrival location" do
+      add_location(:arrival, name: "Troop hut", address: "123 Main St, Portland, OR 97201")
+
+      url = helper.event_apple_map_url(event)
+      expect(url).to start_with("https://maps.apple.com/?")
+      expect(query_of(url)).to eq("q" => "Troop hut, 123 Main St, Portland, OR 97201")
+    end
+
+    it "gives directions from the departure point to the last stop" do
+      add_location(:departure, name: "Church lot", address: "1 Oak Ave, Portland, OR")
+      add_location(:arrival, name: "Trailhead", address: "Multnomah Falls, OR")
+      add_location(:activity, name: "Campsite", address: "Silver Falls State Park, OR")
+
+      expect(query_of(helper.event_apple_map_url(event))).to eq(
+        "saddr" => "Church lot, 1 Oak Ave, Portland, OR",
+        "daddr" => "Campsite, Silver Falls State Park, OR"
+      )
+    end
+  end
 end
