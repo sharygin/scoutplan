@@ -9,7 +9,7 @@ export default class extends Controller {
   static targets = [
     "adder", "chooser", "typeChoice", "onlineChoice",
     "browser", "browserTitle", "list", "createForm", "createName",
-    "addressField", "phoneField", "websiteField",
+    "addressField", "latitudeField", "longitudeField", "phoneField", "websiteField",
     "chip", "chipName", "chipFlag", "locationId", "destroyFlag",
     "onlineFlag", "onlineRow", "onlineUrl"
   ];
@@ -98,6 +98,8 @@ export default class extends Controller {
     this.persist({
       name: this.pendingName,
       address: this.addressFieldTarget.value,
+      latitude: this.latitudeFieldTarget.value,
+      longitude: this.longitudeFieldTarget.value,
       phone: this.phoneFieldTarget.value,
       website: this.websiteFieldTarget.value
     });
@@ -177,7 +179,8 @@ export default class extends Controller {
 
   resetCreateForm() {
     this.createFormTarget.classList.add("hidden");
-    [this.addressFieldTarget, this.phoneFieldTarget, this.websiteFieldTarget]
+    [this.addressFieldTarget, this.latitudeFieldTarget, this.longitudeFieldTarget,
+      this.phoneFieldTarget, this.websiteFieldTarget]
       .forEach((field) => { field.value = ""; });
     this.pendingName = null;
   }

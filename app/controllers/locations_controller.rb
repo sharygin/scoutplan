@@ -76,6 +76,6 @@ class LocationsController < UnitContextController
   end
 
   def location_params
-    params.require(:location).permit(:name, :map_name, :address, :phone, :website)
+    params.require(:location).permit(:name, :map_name, :address, :phone, :website, :latitude, :longitude)
   end
 end
