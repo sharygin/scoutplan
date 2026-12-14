@@ -3,8 +3,6 @@
 require "rails_helper"
 
 RSpec.describe GeocodeLocationJob do
-  include ActiveJob::TestHelper
-
   include_context "with Google Geocoding stubbed"
 
   around do |example|
@@ -23,17 +21,6 @@ RSpec.describe GeocodeLocationJob do
     described_class.perform_now(location.id)
 
     expect(location.reload.coordinates).to eq([BigDecimal("45.52"), BigDecimal("-122.67")])
-  end
-
-  it "redraws the emailed map of events still to come" do
-    stub_geocode
-    event = FactoryBot.create(:event, starts_at: 2.days.from_now, ends_at: 2.days.from_now + 2.hours)
-    event.event_locations.create!(location: location, location_type: :arrival)
-    clear_enqueued_jobs
-
-    described_class.perform_now(location.id)
-
-    expect(GenerateEventStaticMapJob).to have_been_enqueued.with(event.id)
   end
 
   it "leaves the location alone when Google finds nothing" do

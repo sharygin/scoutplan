@@ -474,8 +474,8 @@ div data-controller="my-feature"
 - **Stripe**: Payment processing
 - **Google**: OAuth2; Places address suggestions and Geocoding (location coordinates, see
   `LocationGeocoder`), and the maps unless `MAPBOX_TOKEN` is set, all through `GOOGLE_API_KEY`
-- **Mapbox**: with `MAPBOX_TOKEN`, the event and address-book maps (`mapbox_map_controller.js`) and
-  the map image in RSVP emails (`Event::StaticMappable`), drawn from the location's coordinates
+- **Mapbox**: with `MAPBOX_TOKEN`, the event and address-book maps (`mapbox_map_controller.js`),
+  drawn from the location's coordinates
 - **Open-Meteo**: Event weather forecasts and air quality (no API key)
 - **OpenAI**: AI features (ruby-openai)
 

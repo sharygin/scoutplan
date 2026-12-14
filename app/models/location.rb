@@ -50,17 +50,8 @@ class Location < ApplicationRecord
   # finds and stores the coordinates now; returns the LocationGeocoder::Result
   def geocode
     result = LocationGeocoder.call(geocoding_query)
-    if result.found?
-      update_columns(latitude: result.coordinates[0], longitude: result.coordinates[1])
-      refresh_event_maps
-    end
+    update_columns(latitude: result.coordinates[0], longitude: result.coordinates[1]) if result.found?
     result
-  end
-
-  # events still to come redraw their emailed map, which needs these coordinates
-  # when maps come from Mapbox
-  def refresh_event_maps
-    Event.future.where(id: event_locations.select(:event_id)).find_each(&:enqueue_static_map_job)
   end
 
   def full_address
