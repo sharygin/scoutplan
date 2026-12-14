@@ -312,6 +312,13 @@ Run the same workflow with a different command:
 Feature flags are switched on at `https://<APP_HOST>/flipper` (admins only). Most features start
 off; see the list in `CLAUDE.md`.
 
+`/flipper` (and `/jobs`, `/blazer`) answer **404 Not Found** unless the account you're signed in
+with has an email exactly matching one in `SCOUTPLAN_ADMINS` (capital letters count). This is
+separate from being a unit admin. If you change your login email in your profile, update
+`SCOUTPLAN_ADMINS` to match and run **deploy**, which is how a changed variable reaches the app.
+
+Who besides admins may send messages is set in the app, not here: Unit Settings → Policies.
+
 ## Backups
 
 Uploaded files go straight to the files bucket, so they survive losing the server. The database
