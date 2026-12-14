@@ -12,19 +12,9 @@ class EventLocation < ApplicationRecord
   belongs_to :event
   belongs_to :location, optional: true
 
-  after_commit :enqueue_event_static_map
-
   scope :in_display_order, -> { in_order_of(:location_type, location_types.keys) }
 
   def location_name
     url.present? ? url : location&.name
-  end
-
-  private
-
-  # one map per event, not one per location: nested attributes save every child
-  # through the same in-memory Event, so the memo collapses them
-  def enqueue_event_static_map
-    event.enqueue_static_map_job_once
   end
 end

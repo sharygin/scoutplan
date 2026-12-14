@@ -60,18 +60,4 @@ describe EventLocation do
         .to eq(described_class.location_types.size)
     end
   end
-
-  describe "static map regeneration" do
-    it "enqueues one job per event, not one per location" do
-      event.event_locations.destroy_all
-
-      expect do
-        event.update!(event_locations_attributes: [
-          {location_type: "departure", location_id: FactoryBot.create(:location, unit: unit).id},
-          {location_type: "arrival", location_id: FactoryBot.create(:location, unit: unit).id},
-          {location_type: "activity", location_id: FactoryBot.create(:location, unit: unit).id}
-        ])
-      end.to change { enqueued_jobs.count { |j| j["job_class"] == "GenerateEventStaticMapJob" } }.by(1)
-    end
-  end
 end

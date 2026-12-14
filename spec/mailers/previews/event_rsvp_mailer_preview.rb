@@ -105,7 +105,6 @@ class EventRsvpMailerPreview < ActionMailer::Preview
     # locations
     @location = FactoryBot.create(:location, unit: @unit)
     @event.event_locations.create(location_type: "departure", location: @location)
-    @event.generate_static_map
 
     # rsvp closure
     @event.rsvp_closes_at = Time.zone.now + 1.day

@@ -20,11 +20,7 @@
   <%# no heading: the map and pins are self-evident. a card that duplicated the
       first pin in the list below used to sit here too. %>
   <div class="hiddenz">
-    <% if params[:map] == "static" %>
-      <%= render partial: "events/partials/show/static_map" %>
-    <% else %>
-      <%= render partial: "events/partials/show/map" %>
-    <% end %>
+    <%= render partial: "events/partials/show/map" %>
 
     <% if event.mappable? %>
       <p class="text-right">

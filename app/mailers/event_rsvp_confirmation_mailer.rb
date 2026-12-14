@@ -1,6 +1,4 @@
 class EventRsvpConfirmationMailer < ApplicationMailer
-  MAP_ATTACHMENT_NAME = "map.png".freeze
-
   layout "basic_mailer"
 
   helper GrammarHelper, MagicLinksHelper, EventsHelper, ApplicationHelper
@@ -22,7 +20,6 @@ class EventRsvpConfirmationMailer < ApplicationMailer
 
   def attach_files
     attachments[@event.ical_filename] = ics_attachment
-    attachments[MAP_ATTACHMENT_NAME] = @event.static_map.blob.download if @event.static_map.attached?
   end
 
   def ics_attachment
