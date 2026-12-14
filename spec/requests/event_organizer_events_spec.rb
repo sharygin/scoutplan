@@ -110,15 +110,98 @@ describe "event organizers creating and publishing events", type: :request do
     end
   end
 
-  describe "deleting an event" do
+  describe "cancelling and deleting an event" do
     let!(:event) { FactoryBot.create(:event, :published, unit: unit) }
 
-    it "stays with admins" do
+    def cancel_event(disposition)
+      post "#{events_path}/#{event.id}/cancel",
+        params: {event_cancellation: {disposition: disposition, message_audience: "none"}}
+    end
+
+    it "lets an event organizer cancel an event" do
+      login_as(organizer.user, scope: :user)
+
+      cancel_event("cancel")
+
+      expect(event.reload).to be_cancelled
+    end
+
+    it "lets an event organizer delete an event from the cancel dialog" do
+      login_as(organizer.user, scope: :user)
+
+      cancel_event("delete")
+
+      expect(Event.exists?(event.id)).to be(false)
+    end
+
+    it "lets an event organizer delete an event directly" do
       login_as(organizer.user, scope: :user)
 
       delete "#{events_path}/#{event.id}"
 
-      expect(Event.exists?(event.id)).to be(true)
+      expect(Event.exists?(event.id)).to be(false)
+    end
+
+    it "refuses a plain member" do
+      login_as(plain_member.user, scope: :user)
+
+      cancel_event("cancel")
+      delete "#{events_path}/#{event.id}"
+
+      expect(event.reload).to be_published
+    end
+  end
+
+  # A member named as an organizer of one event runs that event only; the role's unit-wide powers
+  # don't come with it.
+  describe "a member named as the organizer of one event" do
+    let(:named) { FactoryBot.create(:member, unit: unit) }
+    let(:no_weather) { unit.event_categories.find_or_create_by!(name: "Troop Meeting") }
+    let!(:their_event) do
+      FactoryBot.create(:event, :published, unit: unit, title: "Their hike", event_category: no_weather)
+    end
+    let!(:other_draft) do
+      FactoryBot.create(:event, :draft, unit: unit, title: "Someone else's draft", event_category: no_weather)
+    end
+
+    before do
+      their_event.event_organizers.create!(unit_membership: named)
+      login_as(named.user, scope: :user)
+    end
+
+    it "can edit their event" do
+      patch "#{events_path}/#{their_event.id}", params: {event: {title: "Their longer hike"}}
+
+      expect(their_event.reload.title).to eq("Their longer hike")
+    end
+
+    it "isn't offered the Danger zone, and can't cancel or delete their event" do
+      get "#{events_path}/#{their_event.id}/edit"
+      expect(response).to have_http_status(:ok)
+      expect(response.body).not_to include("Cancel this event")
+
+      post "#{events_path}/#{their_event.id}/cancel",
+        params: {event_cancellation: {disposition: "delete", message_audience: "none"}}
+      delete "#{events_path}/#{their_event.id}"
+
+      expect(their_event.reload).to be_published
+    end
+
+    it "can't create events" do
+      expect { create_event }.not_to change(Event, :count)
+    end
+
+    it "can't see other events' drafts" do
+      get "#{events_path}/list"
+
+      expect(response.body).not_to include("Someone else's draft")
+    end
+
+    it "can't publish other events" do
+      post "#{events_path}/batch_updates", params: {event_ids: other_draft.id.to_s, event: {status: "published"}},
+        as: :turbo_stream
+
+      expect(other_draft.reload).to be_draft
     end
   end
 end

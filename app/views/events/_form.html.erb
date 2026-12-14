@@ -135,7 +135,7 @@
 
         <%# DANGER ZONE: recessed well, so a destructive action never reads as
             one more property in the list %>
-        <% unless event.new_record? %>
+        <% if event.persisted? && policy(event).cancel? %>
           <div class="mt-4 rounded-lg border border-red-200 bg-red-50 p-3">
             <h3 class="text-xs text-red-900/70 mb-2">Danger zone</h3>
 
