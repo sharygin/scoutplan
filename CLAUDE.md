@@ -474,9 +474,9 @@ div data-controller="my-feature"
 - **Stripe**: Payment processing
 - **Google**: OAuth2; Places address suggestions and Geocoding (location coordinates, see
   `LocationGeocoder`), and the maps unless `MAPBOX_TOKEN` is set, all through `GOOGLE_API_KEY`
-- **Mapbox**: with `MAPBOX_TOKEN`, the maps on the event page and in the address book: one image
-  per location from the Static Images API, stored and remade when its coordinates change
-  (`Location::MapImage`)
+- **Mapbox**: with `MAPBOX_TOKEN`, the maps on the event page and in the address book: images of
+  each location from the Static Images API, one per page's shape, stored and remade when its
+  coordinates change (`Location::MapImage`)
 - **Open-Meteo**: Event weather forecasts and air quality (no API key)
 - **OpenAI**: AI features (ruby-openai)
 
