@@ -1,5 +1,7 @@
 class PackingListItemsController < UnitContextController
   before_action :find_packing_list
+  # items are part of the list: whoever may edit the list may change them
+  before_action { authorize @packing_list, :edit? }
   before_action :find_packing_list_item, only: [:show, :edit, :update, :destroy]
 
   def create

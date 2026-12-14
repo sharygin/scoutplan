@@ -5,4 +5,4 @@
       = f.text_field :name, class: "font-bold w-full rounded border-paper-400", autofocus: true
 
     section
-      = f.submit "Add this packing list", class: "font-bold bg-brand-500 hover:bg-brand-600 text-white rounded px-4 py-2"
+      = f.submit (@packing_list.new_record? ? "Add this packing list" : "Save"), class: "font-bold bg-brand-500 hover:bg-brand-600 text-white rounded px-4 py-2"

@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
-# Policy class governing Events and what members can do with them
+# Packing lists are shared by every event that uses them. Event organizers build them while setting
+# up events (the event form links here when a unit has none yet), so they may create and edit them;
+# deleting one affects every event, so that stays with admins.
 class PackingListPolicy < UnitContextPolicy
   def initialize(membership, packing_list)
     super
@@ -8,8 +10,12 @@ class PackingListPolicy < UnitContextPolicy
     @packing_list = packing_list
   end
 
+  def index?
+    show?
+  end
+
   def show?
-    admin?
+    admin? || organizer?
   end
 
   def edit_rsvps?
@@ -17,15 +23,19 @@ class PackingListPolicy < UnitContextPolicy
   end
 
   def create?
-    admin?
+    admin? || organizer?
+  end
+
+  def new?
+    create?
   end
 
   def edit?
-    admin?
+    admin? || organizer?
   end
 
   def update?
-    admin?
+    edit?
   end
 
   def destroy?
