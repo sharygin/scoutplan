@@ -5,6 +5,9 @@ require "street_address"
 # represents a place (typically for an Event)
 # :departure, :arrival, :activity are valid keys
 class Location < ApplicationRecord
+  # a "lat, lng" pair, which older records keep in map_name
+  COORDINATE_PAIR = /\A(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)\z/
+
   belongs_to :unit
   has_many :event_locations, dependent: :destroy
   has_rich_text :organizer_notes
@@ -14,6 +17,11 @@ class Location < ApplicationRecord
     allow_nil: true
   validates :longitude, numericality: {greater_than_or_equal_to: -180, less_than_or_equal_to: 180},
     allow_nil: true
+
+  # a new address makes the old coordinates wrong, unless the same save brings
+  # new ones (as picking an address suggestion does)
+  before_save :forget_coordinates, if: :moved_without_coordinates?
+  after_commit :geocode_later, on: [:create, :update], if: :needs_geocoding?
 
   # true once we know where this place actually is, rather than only what it is
   # called. A map can be drawn from coordinates without geocoding at render time.
@@ -25,6 +33,25 @@ class Location < ApplicationRecord
     return unless geocoded?
 
     [latitude, longitude]
+  end
+
+  # what to look the place up by: its address, or failing that its name on maps
+  def geocoding_query
+    return address.strip if address.present?
+    return if map_name.blank? || map_name.strip.match?(COORDINATE_PAIR)
+
+    map_name.strip
+  end
+
+  def geocodable?
+    geocoding_query.present?
+  end
+
+  # finds and stores the coordinates now; returns the LocationGeocoder::Result
+  def geocode
+    result = LocationGeocoder.call(geocoding_query)
+    update_columns(latitude: result.coordinates[0], longitude: result.coordinates[1]) if result.found?
+    result
   end
 
   def full_address
@@ -61,5 +88,24 @@ class Location < ApplicationRecord
     return nil if parts.size < 2
 
     StreetAddress::US::Address.new(city: parts[0], state: parts[1])
+  end
+
+  private
+
+  def moved_without_coordinates?
+    (address_changed? || map_name_changed?) && !latitude_changed? && !longitude_changed?
+  end
+
+  def forget_coordinates
+    self.latitude = nil
+    self.longitude = nil
+  end
+
+  def needs_geocoding?
+    (saved_change_to_address? || saved_change_to_map_name?) && !geocoded? && geocodable?
+  end
+
+  def geocode_later
+    GeocodeLocationJob.perform_later(id)
   end
 end
