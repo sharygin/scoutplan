@@ -5,6 +5,7 @@ class MessageAttachmentsController < UnitContextController
   before_action :find_attachment, only: [:destroy]
 
   def create
+    authorize Message, :create?
     files = params[:files].reject(&:blank?)
     @uploads = []
     files.each do |file|
@@ -15,7 +16,7 @@ class MessageAttachmentsController < UnitContextController
   end
 
   def destroy
-    @message.errors.add(:base, "Cannot delete attachments to sent messages") if @message.sent?
+    authorize @message, :edit?
     @attachment.purge
   end
 

@@ -18,6 +18,10 @@ class MessagePolicy < UnitContextPolicy
     index?
   end
 
+  def show?
+    admin? || @message.try(:author) == @membership
+  end
+
   def create?
     admin?
   end
