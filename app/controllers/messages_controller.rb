@@ -162,11 +162,19 @@ class MessagesController < UnitContextController
     end
   end
 
-  # recipients must be members of this unit
+  # Recipients must be members of this unit. Youth protection: a youth recipient's parents are
+  # always copied, and so are a youth author's. The address book adds parents too, but its chips
+  # can be removed, so it can't be relied on.
   def scope_recipients!(attrs)
     return unless attrs.key?(:message_recipients_keys)
 
-    attrs[:message_recipients_keys] = current_unit.unit_memberships.where(id: attrs[:message_recipients_keys]).pluck(:id)
+    recipients = current_unit.unit_memberships.where(id: attrs[:message_recipients_keys]).to_a
+    author = current_unit.unit_memberships.find_by(id: attrs[:author_id]) || @message&.author || current_member
+    youth = recipients.select(&:youth?)
+    youth << author if author.youth?
+    parents = youth.flat_map { |member| member.parents.contactable?.to_a }
+
+    attrs[:message_recipients_keys] = (recipients + parents).map(&:id).uniq
   end
 
   # admins see every message; anyone else allowed to send sees their own
