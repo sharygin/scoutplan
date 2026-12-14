@@ -31,40 +31,30 @@ RSpec.describe Location, type: :model do
 
   describe "#map_query" do
     let(:location) do
-      FactoryBot.build(:location, name: "Troop hut", map_name: nil, address: "123 Main St, Portland, OR 97201")
+      FactoryBot.build(:location, name: "St Thomas More", map_name: "STM", address: "123 Main St, Portland, OR 97201")
     end
 
-    it "searches for the address, not the site name" do
-      expect(location.map_query).to eq("123 Main St, Portland, OR 97201")
+    it "gives the site name and address, not the name on maps" do
+      expect(location.map_query).to eq("St Thomas More, 123 Main St, Portland, OR 97201")
     end
 
-    it "ignores a blank name on maps, as the form saves it" do
-      location.map_name = "  "
-      expect(location.map_query).to eq("123 Main St, Portland, OR 97201")
-    end
-
-    it "puts the name on maps before the address" do
-      location.map_name = "Laurelhurst Park"
-      expect(location.map_query).to eq("Laurelhurst Park, 123 Main St, Portland, OR 97201")
-    end
-
-    it "uses the name on maps alone when there is no address" do
-      location.assign_attributes(map_name: "Laurelhurst Park", address: "")
-      expect(location.map_query).to eq("Laurelhurst Park")
+    it "uses the name on maps when there is no address" do
+      location.address = ""
+      expect(location.map_query).to eq("STM")
     end
 
     it "falls back to coordinates" do
-      location.assign_attributes(address: nil, latitude: 45.52, longitude: -122.63)
+      location.assign_attributes(map_name: "", address: nil, latitude: 45.52, longitude: -122.63)
       expect(location.map_query).to eq("45.52,-122.63")
     end
 
     it "uses coordinates kept in the name on maps by older records" do
-      location.map_name = "45.52, -122.63"
+      location.assign_attributes(map_name: "45.52, -122.63", address: nil)
       expect(location.map_query).to eq("45.52,-122.63")
     end
 
     it "is nil when only the site name is known" do
-      location.address = nil
+      location.assign_attributes(map_name: "  ", address: nil)
       expect(location.map_query).to be_nil
       expect(location).not_to be_mappable
     end
