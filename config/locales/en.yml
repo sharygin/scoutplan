@@ -848,10 +848,13 @@ en:
       buttons:
         allow_youth_rsvps: "Allow youth members to tentatively RSVP for events"
         public_calendar: "Allow public calendar access"
+        event_organizers_send_messages: "Event organizers can send messages"
+        members_send_messages: "Adult members can send messages"
 
       titles:
         allow_youth_rsvps: "Allow Youth RSVPs"
         public_calendar: "Public Calendar Access"
+        message_senders: "Who Can Send Messages"
 
     titles:
       unit_profile:   "Edit your unit information"
