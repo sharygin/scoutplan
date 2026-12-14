@@ -27,7 +27,9 @@ class MessagesController < UnitContextController
     set_page_and_extract_portion_from(scope.all, per_page: [20])
   end
 
-  def show; end
+  def show
+    authorize @message
+  end
 
   def new
     authorize current_member.messages.new(author: current_member)
@@ -35,6 +37,7 @@ class MessagesController < UnitContextController
   end
 
   def create
+    authorize Message
     @message = current_unit.messages.create!(message_params)
     associate_attachments
     handle_commit
@@ -48,6 +51,7 @@ class MessagesController < UnitContextController
   end
 
   def update
+    authorize @message, :edit?
     @message.update!(message_params)
     associate_attachments
     handle_commit
@@ -60,7 +64,7 @@ class MessagesController < UnitContextController
   end
 
   def duplicate
-    # authorize @message
+    authorize @message
     new_message = @message.dup
     redirect_to edit_unit_message_path(current_unit, new_message), notice: t("messages.notices.duplicate_success")
   end
@@ -74,8 +78,10 @@ class MessagesController < UnitContextController
   def associate_attachments
     return unless params[:blob_ids].present?
 
-    params[:blob_ids].each do |blob_id|
-      ActiveStorage::Attachment.create!(name: "attachments", record: @message, blob_id: blob_id)
+    # only blobs freshly uploaded through MessageAttachmentsController#create, which aren't attached
+    # to anything yet; an id belonging to an existing record's file would otherwise be mailed out
+    ActiveStorage::Blob.unattached.where(id: params[:blob_ids]).find_each do |blob|
+      ActiveStorage::Attachment.create!(name: "attachments", record: @message, blob: blob)
     end
   end
 
@@ -139,11 +145,32 @@ class MessagesController < UnitContextController
                                              :member_status, :send_at, :author_id, :cohort_name,
                                              message_recipients_keys: [])
     result.merge!(sender: current_member)
+    scope_author!(result)
+    scope_recipients!(result)
     result
   end
 
+  # Only an admin may write on behalf of someone else, and then only as one of the unit's eligible
+  # senders. Anyone else keeps the message's current author (themselves, for a new message).
+  def scope_author!(attrs)
+    requested = attrs.delete(:author_id)
+    on_behalf = requested.present? && MessagePolicy.new(current_member, @message || Message).send_on_behalf?
+    if on_behalf && eligible_senders.exists?(id: requested)
+      attrs[:author_id] = requested
+    elsif @message.nil?
+      attrs[:author_id] = current_member.id
+    end
+  end
+
+  # recipients must be members of this unit
+  def scope_recipients!(attrs)
+    return unless attrs.key?(:message_recipients_keys)
+
+    attrs[:message_recipients_keys] = current_unit.unit_memberships.where(id: attrs[:message_recipients_keys]).pluck(:id)
+  end
+
   def find_message
-    @message = Message.find(params[:id] || params[:message_id])
+    @message = current_unit.messages.find(params[:id] || params[:message_id])
   end
 
   def set_message_token
@@ -151,8 +178,11 @@ class MessagesController < UnitContextController
   end
 
   def set_senders
-    @eligible_senders = current_unit.members.adult.status_active_and_registered
-                                    .includes(:user).order("users.first_name, users.last_name")
+    @eligible_senders = eligible_senders.includes(:user).order("users.first_name, users.last_name")
+  end
+
+  def eligible_senders
+    current_unit.members.adult.status_active_and_registered
   end
 end
 
