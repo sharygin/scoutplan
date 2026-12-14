@@ -40,14 +40,19 @@ class Location < ApplicationRecord
     [map_name || name, address].compact.join(", ").strip.gsub(/,$/, "").gsub(" , ", " ")
   end
 
-  # what to search a maps app for: the place's name on maps and its address, or
-  # failing both, its coordinates. The site name is the unit's own label for the
-  # place ("Troop hut") and can't be found on a map, so it is never used.
+  # what to search a maps app for: the site name with the address, so the place is
+  # found by its address and labelled with the name members know it by (a map may
+  # only say "STM" for St Thomas More). With no address, the name on maps, or
+  # failing that, the coordinates.
   def map_query
+    return name_and_address if address.present?
     return map_name.delete(" ").strip if map_name_coordinates?
 
-    parts = [map_name, address].map { |part| part.to_s.strip.delete_suffix(",").strip }.compact_blank
-    parts.any? ? parts.join(", ") : coordinates&.join(",")
+    map_name.to_s.strip.presence || coordinates&.join(",")
+  end
+
+  def name_and_address
+    [name, address].map { |part| part.to_s.strip.delete_suffix(",").strip }.compact_blank.join(", ")
   end
 
   def map_name_coordinates?

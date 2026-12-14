@@ -18,18 +18,18 @@ RSpec.describe EventsHelper, type: :helper do
       Rack::Utils.parse_query(URI(url).query)
     end
 
-    it "searches for the arrival address, not the site name" do
+    it "searches for the arrival location by site name and address" do
       add_location(:arrival, name: "Troop hut", address: "123 Main St, Portland, OR 97201")
 
       url = helper.event_map_url(event)
       expect(url).to start_with("https://www.google.com/maps/search/?")
-      expect(query_of(url)).to eq("api" => "1", "query" => "123 Main St, Portland, OR 97201")
+      expect(query_of(url)).to eq("api" => "1", "query" => "Troop hut, 123 Main St, Portland, OR 97201")
     end
 
     it "searches for an activity location when there is no arrival" do
       add_location(:activity, name: "Campsite", address: "Silver Falls State Park, OR")
 
-      expect(query_of(helper.event_map_url(event))["query"]).to eq("Silver Falls State Park, OR")
+      expect(query_of(helper.event_map_url(event))["query"]).to eq("Campsite, Silver Falls State Park, OR")
     end
 
     it "gives directions from the departure point through each stop" do
@@ -41,9 +41,9 @@ RSpec.describe EventsHelper, type: :helper do
       expect(url).to start_with("https://www.google.com/maps/dir/?")
       expect(query_of(url)).to eq(
         "api"         => "1",
-        "origin"      => "1 Oak Ave, Portland, OR",
-        "waypoints"   => "Multnomah Falls, OR",
-        "destination" => "Silver Falls State Park, OR"
+        "origin"      => "Church lot, 1 Oak Ave, Portland, OR",
+        "waypoints"   => "Trailhead, Multnomah Falls, OR",
+        "destination" => "Campsite, Silver Falls State Park, OR"
       )
     end
   end
