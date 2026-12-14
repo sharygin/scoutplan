@@ -1,4 +1,8 @@
 # encapsulates Message permission for a UnitMembership
+#
+# Admins can always write messages. A unit can also let event organizers and/or adult members send
+# them (Unit Settings → Policies); those senders work with their own messages only. Youth members
+# never can: a message can go to the whole unit.
 class MessagePolicy < UnitContextPolicy
   def initialize(membership, message)
     @membership = membership
@@ -7,7 +11,7 @@ class MessagePolicy < UnitContextPolicy
   end
 
   def index?
-    admin?
+    sender?
   end
 
   def drafts?
@@ -19,15 +23,15 @@ class MessagePolicy < UnitContextPolicy
   end
 
   def show?
-    admin? || @message.try(:author) == @membership
+    admin? || author?
   end
 
   def create?
-    admin?
+    sender?
   end
 
   def destroy?
-    admin?
+    admin? || (author? && sender? && @message.editable?)
   end
 
   def create_pending?
@@ -39,22 +43,39 @@ class MessagePolicy < UnitContextPolicy
   end
 
   def edit?
-    (admin? || @message.author == @membership) && @message.editable?
+    (admin? || author?) && @message.editable?
   end
 
   def draft?
-    admin?
+    sender?
   end
 
   def outbox?
-    admin?
+    sender?
   end
 
   def duplicate?
-    admin? || @message.author == @membership
+    admin? || (author? && sender?)
   end
 
+  # write as someone else, and see everyone's messages
   def send_on_behalf?
     admin?
+  end
+
+  def sender?
+    return true if admin?
+    return false unless @membership&.adult? && !@membership.status_inactive?
+
+    unit = @membership.unit
+    return true if organizer? && unit.event_organizers_send_messages?
+
+    unit.members_send_messages?
+  end
+
+  private
+
+  def author?
+    @membership.present? && @message.try(:author) == @membership
   end
 end

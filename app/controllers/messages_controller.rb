@@ -11,19 +11,19 @@ class MessagesController < UnitContextController
 
   def index
     authorize Message
-    scope = current_unit.messages.includes(message_recipients: [unit_membership: :user]).draft_and_queued.with_attached_attachments.order(updated_at: :desc)
+    scope = listed_messages.includes(message_recipients: [unit_membership: :user]).draft_and_queued.with_attached_attachments.order(updated_at: :desc)
     set_page_and_extract_portion_from(scope.all, per_page: [20])
   end
 
   def sent
     authorize Message
-    scope = current_unit.messages.includes(message_recipients: [unit_membership: :user]).sent.with_attached_attachments.order(updated_at: :desc)
+    scope = listed_messages.includes(message_recipients: [unit_membership: :user]).sent.with_attached_attachments.order(updated_at: :desc)
     set_page_and_extract_portion_from(scope.all, per_page: [20])
   end
 
   def outbox
     authorize Message
-    scope = current_unit.messages.includes(message_recipients: [unit_membership: :user]).outbox.with_attached_attachments.order(updated_at: :desc)
+    scope = listed_messages.includes(message_recipients: [unit_membership: :user]).outbox.with_attached_attachments.order(updated_at: :desc)
     set_page_and_extract_portion_from(scope.all, per_page: [20])
   end
 
@@ -167,6 +167,13 @@ class MessagesController < UnitContextController
     return unless attrs.key?(:message_recipients_keys)
 
     attrs[:message_recipients_keys] = current_unit.unit_memberships.where(id: attrs[:message_recipients_keys]).pluck(:id)
+  end
+
+  # admins see every message; anyone else allowed to send sees their own
+  def listed_messages
+    return current_unit.messages if policy(Message).send_on_behalf?
+
+    current_unit.messages.where(author_id: current_member.id)
   end
 
   def find_message
