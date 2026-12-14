@@ -634,6 +634,7 @@ en:
       edit_location: "Edit Location"
       address_book: "%{unit_name} Address Book"
       destroy: "Remove from your unit's Address Book"
+      copy_coordinates: "Copy coordinates"
     
     notices:
       created: "Location added to your Address Book"

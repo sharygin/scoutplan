@@ -27,6 +27,11 @@ module LocationsHelper
     nil
   end
 
+  # "45.523064, -122.676483", the form maps apps accept when pasted
+  def coordinates_label(location)
+    location.coordinates&.map { |degrees| degrees.to_d.to_s("F") }&.join(", ")
+  end
+
   def coordinates?(location)
     location.map_name.to_s.match?(COORDINATE_PAIR)
   end
