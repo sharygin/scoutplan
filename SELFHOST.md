@@ -76,6 +76,16 @@ Optional, add any time by adding the secret and re-running **deploy**: Google si
 Twilio texting, Mailgun inbound email, Stripe, OpenAI or Sentry. Event weather comes from
 Open-Meteo and needs no key.
 
+**Google Maps key (`GOOGLE_API_KEY` secret):** draws the map on the event page and in RSVP
+emails, suggests addresses as you type one in the address book or on the event form, and looks up
+each location's coordinates. With coordinates, the event weather is for the place itself rather
+than the nearest city named in its address. In Google Cloud the key needs the Maps Embed, Maps
+Static, Maps JavaScript and Places API (New) APIs. If you restrict the key to websites, list your
+app's hostname: the coordinate lookup runs on the server and names that hostname as its referrer.
+Without the key there are no maps or suggestions, and weather finds the city from the address.
+Locations saved before the key was added get their coordinates from `locations:geocode` (see "Day
+to day").
+
 ## One-time setup
 
 ### 1. SSH key for deploys (Windows PowerShell)
@@ -285,6 +295,7 @@ Run the same workflow with a different command:
 | `app logs --lines 200` | Recent app logs |
 | `rollback <version>` | Go back to an earlier image (the version is a commit SHA) |
 | `app exec -p -r web "bin/rails runner 'puts User.count'"` | One-off Rails command (`-r web` runs it once, not once per role) |
+| `app exec -p -r web "bin/rails locations:geocode"` | Look up coordinates for locations that have none, and print Google's answer for each |
 | `accessory reboot db` | Restart Postgres |
 | `accessory exec backup --reuse "sh /db-backup.sh"` | Back up the database now |
 | `accessory exec backup --reuse "sh /db-restore.sh"` | List database backups |
@@ -333,6 +344,6 @@ Left unset, as upstream's own `config/deploy.yml` also leaves them:
 - **OpenAI:** used only on that inbound path, behind the `ai_event_parsing` flag, and the code
   discards its answer.
 
-Upstream's `README.md` (below the note pointing here) predates the Kamal setup (Kubernetes, DigitalOcean, SMTP, Mapbox, and Flipper
+Upstream's `README.md` (below the note pointing here) predates the Kamal setup (Kubernetes, DigitalOcean, SMTP, and Flipper
 flags that no longer exist in the code). `config/deploy.yml` is the current reference, and
 `config/deploy.selfhost.yml` layers on top of it.
