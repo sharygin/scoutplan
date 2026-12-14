@@ -4,7 +4,7 @@
 module LocationsHelper
   BASE_MAP_URL = "https://www.google.com/maps/embed/v1/place"
   ZOOM_LEVEL = 10
-  COORDINATE_PAIR = /\A(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)\z/
+  COORDINATE_PAIR = Location::COORDINATE_PAIR
 
   def location_map_src(location)
     return "" if location.map_address.blank?
