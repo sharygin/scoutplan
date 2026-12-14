@@ -24,7 +24,7 @@ header.mb-6.mt-4
   - if Flipper.enabled?(:messages, current_member)
     article.pb-8
       h3.font-bold.mb-1 = t(".titles.message_senders")
-      p.mb-2 Admins can always send messages. These let others send them too; they see only their own messages. A message to or from a youth is only sent if one of their parents, or two active adults, are among its recipients; parents are added for you.
+      p.mb-2 Admins can always send messages. These let others send them too; they see only their own messages. A message to or from a youth is only sent if each youth has one of their own parents on it, or two active adults are on it (the sender counts); parents are added for you.
       .flex.flex-col.gap-2
         = switch("settings[permissions]", "event_organizers_send_messages",
                  { label: t(".buttons.event_organizers_send_messages"), checked: current_unit.event_organizers_send_messages? },

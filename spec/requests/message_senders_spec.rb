@@ -146,8 +146,8 @@ describe "who may send messages (Unit Settings → Policies)", type: :request do
       login_as(admin.user, scope: :user)
     end
 
-    it "refuses a message to a youth with no parent and fewer than two adults, keeping it as a draft" do
-      send_message(message_recipients_keys: [youth.id, adult.id])
+    it "refuses a message to a youth with no parent and only one active adult (the sender), keeping it as a draft" do
+      send_message(message_recipients_keys: [youth.id])
 
       expect(Message.last).to be_draft
       expect(response.body).to include("Not sent")
@@ -165,17 +165,47 @@ describe "who may send messages (Unit Settings → Policies)", type: :request do
       expect(Message.last).to be_outbox
     end
 
-    it "sends when two active adults are among the recipients" do
-      send_message(message_recipients_keys: [youth.id, adult.id, other_adult.id])
+    it "counts an active adult sender as one of the two adults" do
+      send_message(message_recipients_keys: [youth.id, adult.id])
 
       expect(Message.last).to be_outbox
     end
 
     it "doesn't count adults who aren't active" do
       registered = FactoryBot.create(:member, :registered, unit: unit)
-      send_message(message_recipients_keys: [youth.id, adult.id, registered.id])
+      send_message(message_recipients_keys: [youth.id, registered.id])
 
       expect(Message.last).to be_draft
+    end
+
+    describe "with a sender who doesn't count as an active adult" do
+      let(:sender) { FactoryBot.create(:member, :registered, unit: unit) }
+      let(:other_youth) { FactoryBot.create(:member, :youth, unit: unit) }
+      let(:other_parent) { FactoryBot.create(:member, unit: unit) }
+
+      before do
+        MemberRelationship.create!(parent_unit_membership: other_parent, child_unit_membership: other_youth)
+        allow!(members: true)
+        login_as(sender.user, scope: :user)
+      end
+
+      it "doesn't let one youth's parent cover another youth" do
+        send_message(message_recipients_keys: [youth.id, parent.id, other_youth.id])
+
+        expect(Message.last).to be_draft
+      end
+
+      it "sends when each youth has their own parent on it" do
+        send_message(message_recipients_keys: [youth.id, parent.id, other_youth.id, other_parent.id])
+
+        expect(Message.last).to be_outbox
+      end
+
+      it "sends when two active adults are among the recipients" do
+        send_message(message_recipients_keys: [youth.id, other_youth.id, adult.id, other_adult.id])
+
+        expect(Message.last).to be_outbox
+      end
     end
 
     it "applies to scheduling too" do
