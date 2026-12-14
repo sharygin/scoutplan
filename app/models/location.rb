@@ -5,6 +5,8 @@ require "street_address"
 # represents a place (typically for an Event)
 # :departure, :arrival, :activity are valid keys
 class Location < ApplicationRecord
+  include MapImage
+
   # a "lat, lng" pair, which older records keep in map_name
   COORDINATE_PAIR = /\A(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)\z/
 
@@ -50,7 +52,10 @@ class Location < ApplicationRecord
   # finds and stores the coordinates now; returns the LocationGeocoder::Result
   def geocode
     result = LocationGeocoder.call(geocoding_query)
-    update_columns(latitude: result.coordinates[0], longitude: result.coordinates[1]) if result.found?
+    if result.found?
+      update_columns(latitude: result.coordinates[0], longitude: result.coordinates[1])
+      refresh_map_image_later # update_columns skips the callback that would
+    end
     result
   end
 

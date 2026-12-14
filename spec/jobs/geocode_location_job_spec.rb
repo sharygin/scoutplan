@@ -3,6 +3,8 @@
 require "rails_helper"
 
 RSpec.describe GeocodeLocationJob do
+  include ActiveJob::TestHelper
+
   include_context "with Google Geocoding stubbed"
 
   around do |example|
@@ -21,6 +23,12 @@ RSpec.describe GeocodeLocationJob do
     described_class.perform_now(location.id)
 
     expect(location.reload.coordinates).to eq([BigDecimal("45.52"), BigDecimal("-122.67")])
+  end
+
+  it "asks for a map image of the place once it has coordinates" do
+    stub_geocode
+
+    expect { described_class.perform_now(location.id) }.to have_enqueued_job(LocationMapImageJob).with(location.id)
   end
 
   it "leaves the location alone when Google finds nothing" do

@@ -1,20 +1,4 @@
-/ Mapbox when MAPBOX_TOKEN is set (it needs the place's coordinates), Google's embed otherwise
-- if mapbox_token
-  - location = @event.primary_location
-  - if location&.geocoded?
-    article.py-2
-      = mapbox_map_tag(location, height: "200px")
-
-- elsif @event.map_address.present?
-  - query = CGI.escape(@event.map_address.gsub(",", ""))
+- location = @event.primary_location
+- if location
   article.py-2.overflow-hidden
-    iframe(
-      width="100%"
-      height="200px"
-      src="https://www.google.com/maps/embed/v1/place?key=#{ENV['GOOGLE_API_KEY']}&zoom=10&q=#{query}"
-      style="border: none;")
-
-  css:
-    .place-card {
-      display: none;
-    }
+    = render partial: "locations/map", locals: { location: location, height: "200px" }
