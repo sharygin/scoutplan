@@ -335,7 +335,7 @@ TWILIO_AUTH_TOKEN=...
 POSTMARK_API_TOKEN=...
 STRIPE_PUBLISHABLE_KEY=...
 STRIPE_SECRET_KEY=...
-GOOGLE_API_KEY=...  # Maps Embed, Maps Static, Maps JavaScript and Places API (New)
+GOOGLE_API_KEY=...  # Maps Embed, Maps Static, Maps JavaScript, Places API (New) and Geocoding
 OPENWEATHER_API_KEY=...
 
 # Storage (DigitalOcean Spaces)
@@ -472,7 +472,7 @@ div data-controller="my-feature"
 - **Postmark**: Transactional email
 - **Mailgun**: Inbound email parsing
 - **Stripe**: Payment processing
-- **Google**: OAuth2; Maps (the event page map, the map image in RSVP emails) and Places API (New)
+- **Google**: OAuth2; Maps (the event page map, the map image in RSVP emails) and Geocoding
   (location coordinates, see `LocationGeocoder`), all through `GOOGLE_API_KEY`
 - **OpenWeather**: Weather forecasts
 - **OpenAI**: AI features (ruby-openai)
