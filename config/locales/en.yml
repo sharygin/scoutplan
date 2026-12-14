@@ -786,6 +786,7 @@ en:
       draft_saved:        "Draft message saved"
       preview_sent:       "Preview sent"
       message_sent:       "Message sent"
+      youth_protection:   "Not sent: a message to or from a youth needs one of their parents, or two active adults, among its recipients. It's saved as a draft."
       message_queued:     "Message queued to send later"
       duplicate_success:  "Your Email has been duplicated"
       delete_success:     "Your Email has been deleted"

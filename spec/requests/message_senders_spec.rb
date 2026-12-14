@@ -109,16 +109,25 @@ describe "who may send messages (Unit Settings → Policies)", type: :request do
   describe "with youth members allowed" do
     before { allow!(youth: true) }
 
-    it "lets a youth member send, copying their parents" do
+    it "starts a youth's message with their parents as recipients" do
+      parent = FactoryBot.create(:member, unit: unit, first_name: "Paloma")
+      MemberRelationship.create!(parent_unit_membership: parent, child_unit_membership: youth)
+      login_as(youth.user, scope: :user)
+
+      get "#{messages_path}/new"
+
+      expect(response.body).to include(%(data-recipient-id="#{parent.id}"))
+    end
+
+    it "lets a youth member send when a parent is among the recipients" do
       parent = FactoryBot.create(:member, unit: unit)
       MemberRelationship.create!(parent_unit_membership: parent, child_unit_membership: youth)
       login_as(youth.user, scope: :user)
 
-      send_message(message_recipients_keys: [adult.id])
+      send_message(message_recipients_keys: [adult.id, parent.id])
 
-      message = Message.last
-      expect(message.author).to eq(youth)
-      expect(message.message_recipients.pluck(:unit_membership_id)).to contain_exactly(adult.id, parent.id)
+      expect(Message.last.author).to eq(youth)
+      expect(Message.last).to be_outbox
     end
 
     it "doesn't extend to adult members" do
@@ -128,15 +137,113 @@ describe "who may send messages (Unit Settings → Policies)", type: :request do
     end
   end
 
-  describe "youth protection" do
-    it "copies a youth recipient's parents even when they were left off the list" do
+  describe "youth protection when sending" do
+    let(:parent) { FactoryBot.create(:member, unit: unit, first_name: "Paloma") }
+    let(:other_adult) { FactoryBot.create(:member, unit: unit) }
+
+    before do
+      MemberRelationship.create!(parent_unit_membership: parent, child_unit_membership: youth)
+      login_as(admin.user, scope: :user)
+    end
+
+    it "refuses a message to a youth with no parent and fewer than two adults, keeping it as a draft" do
+      send_message(message_recipients_keys: [youth.id, adult.id])
+
+      expect(Message.last).to be_draft
+      expect(response.body).to include("Not sent")
+    end
+
+    it "doesn't put back a parent whose chip was removed" do
+      send_message(message_recipients_keys: [youth.id])
+
+      expect(Message.last.message_recipients.pluck(:unit_membership_id)).to eq([youth.id])
+    end
+
+    it "sends when a parent of the youth is among the recipients" do
+      send_message(message_recipients_keys: [youth.id, parent.id])
+
+      expect(Message.last).to be_outbox
+    end
+
+    it "sends when two active adults are among the recipients" do
+      send_message(message_recipients_keys: [youth.id, adult.id, other_adult.id])
+
+      expect(Message.last).to be_outbox
+    end
+
+    it "doesn't count adults who aren't active" do
+      registered = FactoryBot.create(:member, :registered, unit: unit)
+      send_message(message_recipients_keys: [youth.id, adult.id, registered.id])
+
+      expect(Message.last).to be_draft
+    end
+
+    it "applies to scheduling too" do
+      post messages_path, params: {message: {title: "Later", body: "<div>x</div>", send_at: 2.days.from_now,
+                                             message_recipients_keys: [youth.id]},
+                                   commit: "Schedule and save"}, as: :turbo_stream
+
+      expect(Message.last).to be_draft
+    end
+
+    it "doesn't stop saving a draft" do
+      post messages_path, params: {message: {title: "Draft", body: "<div>x</div>", message_recipients_keys: [youth.id]},
+                                   commit: "Save Draft"}, as: :turbo_stream
+
+      expect(Message.last.title).to eq("Draft")
+    end
+
+    it "applies to a youth author writing to adults" do
+      allow!(youth: true)
+      login_as(youth.user, scope: :user)
+
+      send_message(message_recipients_keys: [adult.id])
+
+      expect(Message.last).to be_draft
+    end
+  end
+
+  describe "a parent writing to their own family" do
+    let(:parent) { FactoryBot.create(:member, unit: unit) }
+    let(:co_parent) { FactoryBot.create(:member, unit: unit, first_name: "Corinne") }
+
+    before do
+      MemberRelationship.create!(parent_unit_membership: parent, child_unit_membership: youth)
+      MemberRelationship.create!(parent_unit_membership: co_parent, child_unit_membership: youth)
+      allow!(members: true)
+      login_as(parent.user, scope: :user)
+    end
+
+    it "may send to their child alone" do
+      send_message(message_recipients_keys: [youth.id])
+
+      expect(Message.last).to be_outbox
+    end
+
+    it "isn't given the other parent as a chip when picking their child" do
+      post "#{messages_path}/recipients/resolve/#{youth.to_gid_param}", as: :turbo_stream
+
+      expect(response.body).to include(%(data-recipient-id="#{youth.id}"))
+      expect(response.body).not_to include(%(data-recipient-id="#{co_parent.id}"))
+    end
+
+    it "is checked as usual once someone outside the family is included" do
+      other_youth = FactoryBot.create(:member, :youth, unit: unit)
+      send_message(message_recipients_keys: [youth.id, other_youth.id])
+
+      expect(Message.last).to be_draft
+    end
+  end
+
+  describe "picking a youth from the address book" do
+    it "adds their parents as chips" do
       parent = FactoryBot.create(:member, unit: unit)
       MemberRelationship.create!(parent_unit_membership: parent, child_unit_membership: youth)
       login_as(admin.user, scope: :user)
 
-      send_message(message_recipients_keys: [youth.id])
+      post "#{messages_path}/recipients/resolve/#{youth.to_gid_param}", as: :turbo_stream
 
-      expect(Message.last.message_recipients.pluck(:unit_membership_id)).to contain_exactly(youth.id, parent.id)
+      expect(response.body).to include(%(data-recipient-id="#{parent.id}"))
     end
   end
 

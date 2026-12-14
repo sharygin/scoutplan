@@ -15,13 +15,25 @@ class Messages::RecipientsController < UnitContextController
     resolveable = GlobalID::Locator.locate(gid, only: RESOLVABLE)
     raise ActiveRecord::RecordNotFound unless resolveable && resolveable.unit == current_unit
 
-    @recipients = MessageRecipient.with_guardians(resolveable.recipients)
+    # a member is resolved alone here; their parents are added below, as for any youth
+    members = resolveable.is_a?(UnitMembership) ? [resolveable] : resolveable.recipients
+    @recipients = with_guardians_unless_family(members)
   end
 
   def resolve_tag
     return unless (tag_name = params[:tag_name]).present?
 
     recipients = current_unit.unit_memberships.tagged_with(tag_name).select(&:contactable?)
-    @recipients = MessageRecipient.with_guardians(recipients)
+    @recipients = with_guardians_unless_family(recipients)
+  end
+
+  private
+
+  # youth protection: picking youth adds their parents, unless a parent is writing only to their
+  # own family (see Message::YouthProtection)
+  def with_guardians_unless_family(members)
+    return members if Message::YouthProtection.family_only?(current_member, members)
+
+    MessageRecipient.with_guardians(members)
   end
 end

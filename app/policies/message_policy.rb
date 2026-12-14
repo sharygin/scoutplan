@@ -2,8 +2,7 @@
 #
 # Admins can always write messages. A unit can also let event organizers, adult members and/or
 # youth members send them (Unit Settings → Policies); those senders work with their own messages
-# only. Youth protection: parents of youth recipients and of a youth author are always copied
-# (MessagesController#scope_recipients!).
+# only. Youth protection when sending is Message::YouthProtection.
 class MessagePolicy < UnitContextPolicy
   def initialize(membership, message)
     @membership = membership

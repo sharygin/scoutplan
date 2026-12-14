@@ -4,3 +4,6 @@
 
 = turbo_stream.replace dom_id(@message) do
   = render partial: "messages/message", locals: { message: @message }
+
+- if flash[:alert].present?
+  = turbo_stream.update :flash, partial: "layouts/flash"
