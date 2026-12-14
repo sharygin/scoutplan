@@ -3,7 +3,7 @@
 require "rails_helper"
 
 RSpec.describe GeocodeLocationJob do
-  include_context "with Google Places stubbed"
+  include_context "with Google Geocoding stubbed"
 
   around do |example|
     original = ENV.fetch("GOOGLE_API_KEY", nil)
@@ -16,7 +16,7 @@ RSpec.describe GeocodeLocationJob do
   let(:location) { FactoryBot.create(:location, address: "123 Main St, Portland, OR") }
 
   it "stores the coordinates Google finds" do
-    stub_places_search(latitude: 45.52, longitude: -122.67)
+    stub_geocode(latitude: 45.52, longitude: -122.67)
 
     described_class.perform_now(location.id)
 
@@ -24,7 +24,7 @@ RSpec.describe GeocodeLocationJob do
   end
 
   it "leaves the location alone when Google finds nothing" do
-    stub_places_search(body: {})
+    stub_geocode(status: "ZERO_RESULTS")
 
     described_class.perform_now(location.id)
 
@@ -36,7 +36,7 @@ RSpec.describe GeocodeLocationJob do
 
     described_class.perform_now(location.id)
 
-    expect(a_request(:any, places_search_url)).not_to have_been_made
+    expect(a_request(:any, geocode_url)).not_to have_been_made
   end
 
   it "skips a location that no longer exists" do
