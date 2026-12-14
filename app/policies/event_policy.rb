@@ -14,7 +14,7 @@ class EventPolicy < UnitContextPolicy
     return false unless membership.present?
 
     @event = event if event.present?
-    return true if admin?
+    return true if admin? || organizer?
     return true if @event.organizer?(@membership)
 
     (@event.published? || @event.cancelled?) && tags_match?
@@ -28,8 +28,10 @@ class EventPolicy < UnitContextPolicy
     rsvp? && @event.rsvp_open?
   end
 
+  # event organizers run events alongside admins: they create, publish and see drafts of any
+  # event; cancelling and deleting stay with admins
   def create?
-    admin?
+    admin? || organizer?
   end
 
   def edit?
@@ -53,7 +55,7 @@ class EventPolicy < UnitContextPolicy
   end
 
   def publish?
-    admin?
+    admin? || organizer?
   end
 
   def rsvp?
@@ -78,7 +80,7 @@ class EventPolicy < UnitContextPolicy
   end
 
   def view_drafts?
-    admin?
+    admin? || organizer?
   end
 
   def view_private_attachments?

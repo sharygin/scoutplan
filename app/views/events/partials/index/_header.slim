@@ -31,7 +31,7 @@ header#page_header.w-full.px-0.bg-white.z-10.items-center
 
           .dropdown-menu.origin-top-right.absolute.right-0.py-2.mt-px.min-w-max.rounded-md.shadow-lg.bg-stone-800.text-white.ring-1.ring-black.ring-opacity-5.divide-y.divide-stone-100.focus:outline-none
             .table
-              = render partial: "events/partials/index/dropdown_items/bulk_publish"   if current_member.admin?
+              = render partial: "events/partials/index/dropdown_items/bulk_publish"   if policy(:event).publish?
               = render partial: "events/partials/index/dropdown_items/show_cancelled" if current_member.admin?
               = render partial: "events/partials/index/dropdown_items/show_only_rsvps"
               = render partial: "events/partials/index/dropdown_items/show_past_events"
