@@ -82,4 +82,25 @@ RSpec.describe EventsHelper, type: :helper do
       )
     end
   end
+
+  describe "location map links" do
+    let(:location) do
+      FactoryBot.build(:location, name: "St Thomas More", map_name: "STM", address: "3525 SW Patton Rd, Portland, OR")
+    end
+
+    it "searches Google Maps for the site name and address" do
+      url = helper.location_map_url(location)
+
+      expect(url).to start_with("https://www.google.com/maps/search/?")
+      expect(Rack::Utils.parse_query(URI(url).query))
+        .to eq("api" => "1", "query" => "St Thomas More, 3525 SW Patton Rd, Portland, OR")
+    end
+
+    it "searches Apple Maps for the same place" do
+      url = helper.location_apple_map_url(location)
+
+      expect(url).to start_with("https://maps.apple.com/?")
+      expect(Rack::Utils.parse_query(URI(url).query)).to eq("q" => "St Thomas More, 3525 SW Patton Rd, Portland, OR")
+    end
+  end
 end

@@ -19,6 +19,18 @@
         src="#{location_map_src(@location)}"
         style="border:none;")
 
+    / the event page's link: Google Maps, or Apple Maps on iPhones and iPads
+    - if @location.mappable?
+      p.text-right.-mt-2.mb-4
+        = link_to location_map_url(@location),
+                  target: "_new",
+                  id: "location_map_link",
+                  data: { controller: "map-link", map_link_apple_url_value: location_apple_map_url(@location) },
+                  class: "text-xs text-stone-500 hover:text-stone-700 inline-block py-1" do
+          i.fa-regular.fa-map.text-stone-400
+          | &nbsp;&nbsp;
+          = t("events.show.map")
+
     = render partial: "form", locals: { unit: current_unit, location: @location }
 
 
