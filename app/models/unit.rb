@@ -68,7 +68,8 @@ class Unit < ApplicationRecord
                                meeting_location: nil, meeting_address: nil }
     s.key :utilities, defaults: { fire_scheduled_tasks: false }
     s.key :documents, defaults: { home_layout: "[]" }
-    s.key :permissions, defaults: { event_organizers_send_messages: "false", members_send_messages: "false" }
+    s.key :permissions, defaults: { event_organizers_send_messages: "false", members_send_messages: "false",
+                                    youth_send_messages: "false" }
   end
 
   # Unit Settings → Policies: who besides admins may send messages (see MessagePolicy#sender?)
@@ -78,6 +79,10 @@ class Unit < ApplicationRecord
 
   def members_send_messages?
     settings(:permissions).members_send_messages.to_s == "true"
+  end
+
+  def youth_send_messages?
+    settings(:permissions).youth_send_messages.to_s == "true"
   end
 
   # Rendered HTML of the digest note, or nil when there isn't one. The digest job snapshots this

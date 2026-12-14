@@ -24,13 +24,16 @@ header.mb-6.mt-4
   - if Flipper.enabled?(:messages, current_member)
     article.pb-8
       h3.font-bold.mb-1 = t(".titles.message_senders")
-      p.mb-2 Admins can always send messages. These let others send them too. They see only their own messages, and youth members never can.
+      p.mb-2 Admins can always send messages. These let others send them too; they see only their own messages. Parents of youth are always copied: on messages to youth, and on messages youth send.
       .flex.flex-col.gap-2
         = switch("settings[permissions]", "event_organizers_send_messages",
                  { label: t(".buttons.event_organizers_send_messages"), checked: current_unit.event_organizers_send_messages? },
                  "true", "false")
         = switch("settings[permissions]", "members_send_messages",
                  { label: t(".buttons.members_send_messages"), checked: current_unit.members_send_messages? },
+                 "true", "false")
+        = switch("settings[permissions]", "youth_send_messages",
+                 { label: t(".buttons.youth_send_messages"), checked: current_unit.youth_send_messages? },
                  "true", "false")
 
   footer.py-4

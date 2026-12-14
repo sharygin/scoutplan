@@ -1,8 +1,9 @@
 # encapsulates Message permission for a UnitMembership
 #
-# Admins can always write messages. A unit can also let event organizers and/or adult members send
-# them (Unit Settings → Policies); those senders work with their own messages only. Youth members
-# never can: a message can go to the whole unit.
+# Admins can always write messages. A unit can also let event organizers, adult members and/or
+# youth members send them (Unit Settings → Policies); those senders work with their own messages
+# only. Youth protection: parents of youth recipients and of a youth author are always copied
+# (MessagesController#scope_recipients!).
 class MessagePolicy < UnitContextPolicy
   def initialize(membership, message)
     @membership = membership
@@ -65,9 +66,11 @@ class MessagePolicy < UnitContextPolicy
 
   def sender?
     return true if admin?
-    return false unless @membership&.adult? && !@membership.status_inactive?
+    return false if @membership.nil? || @membership.status_inactive?
 
     unit = @membership.unit
+    return unit.youth_send_messages? if @membership.youth?
+    return false unless @membership.adult?
     return true if organizer? && unit.event_organizers_send_messages?
 
     unit.members_send_messages?

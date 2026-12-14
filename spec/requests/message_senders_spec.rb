@@ -13,9 +13,9 @@ describe "who may send messages (Unit Settings → Policies)", type: :request do
     "/u/#{unit.to_param}/messages"
   end
 
-  def allow!(event_organizers: false, members: false)
+  def allow!(event_organizers: false, members: false, youth: false)
     unit.settings(:permissions).update!(event_organizers_send_messages: event_organizers.to_s,
-      members_send_messages: members.to_s)
+      members_send_messages: members.to_s, youth_send_messages: youth.to_s)
   end
 
   def send_message(title: "Hike on Saturday", **attrs)
@@ -99,10 +99,44 @@ describe "who may send messages (Unit Settings → Policies)", type: :request do
       end
     end
 
-    it "never lets a youth member send" do
+    it "doesn't extend to youth members" do
       login_as(youth.user, scope: :user)
 
       expect { send_message }.not_to change(Message, :count)
+    end
+  end
+
+  describe "with youth members allowed" do
+    before { allow!(youth: true) }
+
+    it "lets a youth member send, copying their parents" do
+      parent = FactoryBot.create(:member, unit: unit)
+      MemberRelationship.create!(parent_unit_membership: parent, child_unit_membership: youth)
+      login_as(youth.user, scope: :user)
+
+      send_message(message_recipients_keys: [adult.id])
+
+      message = Message.last
+      expect(message.author).to eq(youth)
+      expect(message.message_recipients.pluck(:unit_membership_id)).to contain_exactly(adult.id, parent.id)
+    end
+
+    it "doesn't extend to adult members" do
+      login_as(adult.user, scope: :user)
+
+      expect { send_message }.not_to change(Message, :count)
+    end
+  end
+
+  describe "youth protection" do
+    it "copies a youth recipient's parents even when they were left off the list" do
+      parent = FactoryBot.create(:member, unit: unit)
+      MemberRelationship.create!(parent_unit_membership: parent, child_unit_membership: youth)
+      login_as(admin.user, scope: :user)
+
+      send_message(message_recipients_keys: [youth.id])
+
+      expect(Message.last.message_recipients.pluck(:unit_membership_id)).to contain_exactly(youth.id, parent.id)
     end
   end
 
@@ -111,11 +145,13 @@ describe "who may send messages (Unit Settings → Policies)", type: :request do
       login_as(admin.user, scope: :user)
 
       patch "/u/#{unit.to_param}",
-        params: {settings: {permissions: {event_organizers_send_messages: "true", members_send_messages: "false"}}}
+        params: {settings: {permissions: {event_organizers_send_messages: "true", members_send_messages: "false",
+                                          youth_send_messages: "true"}}}
 
       unit.reload
       expect(unit.event_organizers_send_messages?).to be(true)
       expect(unit.members_send_messages?).to be(false)
+      expect(unit.youth_send_messages?).to be(true)
     end
 
     it "shows the switches while the messages feature is on" do
@@ -126,6 +162,7 @@ describe "who may send messages (Unit Settings → Policies)", type: :request do
 
       expect(response.body).to include("Event organizers can send messages")
       expect(response.body).to include("Adult members can send messages")
+      expect(response.body).to include("Youth members can send messages")
     ensure
       Flipper.disable(:messages)
     end
