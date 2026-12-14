@@ -336,6 +336,7 @@ POSTMARK_API_TOKEN=...
 STRIPE_PUBLISHABLE_KEY=...
 STRIPE_SECRET_KEY=...
 GOOGLE_API_KEY=...  # Maps Embed, Maps Static, Maps JavaScript, Places API (New) and Geocoding
+MAPBOX_TOKEN=...    # optional: draws the maps with Mapbox instead of Google's Embed and Static APIs
 
 # Storage (DigitalOcean Spaces)
 DO_SPACES_KEY=...
@@ -471,8 +472,10 @@ div data-controller="my-feature"
 - **Postmark**: Transactional email
 - **Mailgun**: Inbound email parsing
 - **Stripe**: Payment processing
-- **Google**: OAuth2; Maps (the event page map, the map image in RSVP emails) and Geocoding
-  (location coordinates, see `LocationGeocoder`), all through `GOOGLE_API_KEY`
+- **Google**: OAuth2; Places address suggestions and Geocoding (location coordinates, see
+  `LocationGeocoder`), and the maps unless `MAPBOX_TOKEN` is set, all through `GOOGLE_API_KEY`
+- **Mapbox**: with `MAPBOX_TOKEN`, the event and address-book maps (`mapbox_map_controller.js`) and
+  the map image in RSVP emails (`Event::StaticMappable`), drawn from the location's coordinates
 - **Open-Meteo**: Event weather forecasts and air quality (no API key)
 - **OpenAI**: AI features (ruby-openai)
 
