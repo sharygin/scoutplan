@@ -5,6 +5,9 @@ require "street_address"
 # represents a place (typically for an Event)
 # :departure, :arrival, :activity are valid keys
 class Location < ApplicationRecord
+  # a "lat, lng" pair, which older records keep in map_name
+  COORDINATE_PAIR = /\A(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)\z/
+
   belongs_to :unit
   has_many :event_locations, dependent: :destroy
   has_rich_text :organizer_notes
@@ -37,6 +40,20 @@ class Location < ApplicationRecord
     [map_name || name, address].compact.join(", ").strip.gsub(/,$/, "").gsub(" , ", " ")
   end
 
+  # what to search a maps app for: the place's name on maps and its address, or
+  # failing both, its coordinates. The site name is the unit's own label for the
+  # place ("Troop hut") and can't be found on a map, so it is never used.
+  def map_query
+    return map_name.delete(" ").strip if map_name_coordinates?
+
+    parts = [map_name, address].map { |part| part.to_s.strip.delete_suffix(",").strip }.compact_blank
+    parts.any? ? parts.join(", ") : coordinates&.join(",")
+  end
+
+  def map_name_coordinates?
+    map_name.to_s.strip.match?(COORDINATE_PAIR)
+  end
+
   def display_name
     name || map_name || address || ""
   end
@@ -47,7 +64,7 @@ class Location < ApplicationRecord
   end
 
   def mappable?
-    map_name.present? || address.present?
+    map_query.present?
   end
 
   def street_address

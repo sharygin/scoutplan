@@ -359,11 +359,6 @@ class Event < ApplicationRecord
     chat
   end
 
-  def mapping_address(location_type = nil)
-    location = find_location(location_type || "arrival")
-    location&.map_name || location&.address
-  end
-
   def series_scope(unit_membership = nil)
     if unit_membership && EventPolicy.new(unit_membership).view_drafts?
       unit.events.all

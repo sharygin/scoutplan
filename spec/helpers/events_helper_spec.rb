@@ -3,17 +3,48 @@
 require "rails_helper"
 
 RSpec.describe EventsHelper, type: :helper do
-  before do
-    @member = FactoryBot.create(:member)
-    @unit = @member.unit
-    @event = FactoryBot.create(:event, unit: @unit)
-    @arrival_location = FactoryBot.create(:location, unit: @unit)
-    @event.event_locations.create(location: @arrival_location, location_type: :arrival)
-  end
-
   describe "event_map_url" do
-    it "renders a valid URL" do
-      expect(helper.event_map_url(@event)).not_to be_nil
+    let(:unit) { FactoryBot.create(:unit) }
+    let(:event) do
+      FactoryBot.create(:event, unit: unit).tap { |event| event.event_locations.destroy_all }
+    end
+
+    def add_location(type, name:, address:, map_name: "")
+      location = FactoryBot.create(:location, unit: unit, name: name, map_name: map_name, address: address)
+      event.event_locations.create!(location: location, location_type: type)
+    end
+
+    def query_of(url)
+      Rack::Utils.parse_query(URI(url).query)
+    end
+
+    it "searches for the arrival address, not the site name" do
+      add_location(:arrival, name: "Troop hut", address: "123 Main St, Portland, OR 97201")
+
+      url = helper.event_map_url(event)
+      expect(url).to start_with("https://www.google.com/maps/search/?")
+      expect(query_of(url)).to eq("api" => "1", "query" => "123 Main St, Portland, OR 97201")
+    end
+
+    it "searches for an activity location when there is no arrival" do
+      add_location(:activity, name: "Campsite", address: "Silver Falls State Park, OR")
+
+      expect(query_of(helper.event_map_url(event))["query"]).to eq("Silver Falls State Park, OR")
+    end
+
+    it "gives directions from the departure point through each stop" do
+      add_location(:departure, name: "Church lot", address: "1 Oak Ave, Portland, OR")
+      add_location(:arrival, name: "Trailhead", address: "Multnomah Falls, OR")
+      add_location(:activity, name: "Campsite", address: "Silver Falls State Park, OR")
+
+      url = helper.event_map_url(event)
+      expect(url).to start_with("https://www.google.com/maps/dir/?")
+      expect(query_of(url)).to eq(
+        "api"         => "1",
+        "origin"      => "1 Oak Ave, Portland, OR",
+        "waypoints"   => "Multnomah Falls, OR",
+        "destination" => "Silver Falls State Park, OR"
+      )
     end
   end
 end
