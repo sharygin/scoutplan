@@ -7,21 +7,22 @@
         = "#{@packing_list.name}"
 
       .flex.flex-row.gap-0
-        = button_to unit_packing_list_path(current_unit, @packing_list),
-                    method: :delete,
-                    title: "Rename this packing list",
-                    class: "text-stone-400" do
+        = link_to edit_unit_packing_list_path(current_unit, @packing_list),
+                  title: "Rename this packing list",
+                  class: "text-stone-400" do
           .fa-stack
             i.fa-regular.fa-circle.fa-stack-2x
             i.fa-solid.fa-pencil.fa-stack-1x
 
-        = button_to unit_packing_list_path(current_unit, @packing_list),
-                    method: :delete,
-                    title: "Delete this packing list",
-                    class: "text-stone-400" do
-          .fa-stack
-            i.fa-regular.fa-circle.fa-stack-2x
-            i.fa-solid.fa-trash.fa-stack-1x
+        - if policy(@packing_list).destroy?
+          = button_to unit_packing_list_path(current_unit, @packing_list),
+                      method: :delete,
+                      title: "Delete this packing list",
+                      form: { data: { turbo_confirm: "Delete the #{@packing_list.name} packing list? Events that use it will lose it too." } },
+                      class: "text-stone-400" do
+            .fa-stack
+              i.fa-regular.fa-circle.fa-stack-2x
+              i.fa-solid.fa-trash.fa-stack-1x
 
 
     article.py-6
