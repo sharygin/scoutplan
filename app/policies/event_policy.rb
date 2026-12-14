@@ -28,8 +28,9 @@ class EventPolicy < UnitContextPolicy
     rsvp? && @event.rsvp_open?
   end
 
-  # event organizers run events alongside admins: they create, publish and see drafts of any
-  # event; cancelling and deleting stay with admins
+  # Event organizers (the role) run events alongside admins: they create, publish, cancel, delete
+  # and see drafts of any event. A member named as an organizer of one event only edits that event
+  # and manages its RSVPs (edit?, rsvps?); none of these apply to them.
   def create?
     admin? || organizer?
   end
@@ -68,7 +69,7 @@ class EventPolicy < UnitContextPolicy
   end
 
   def cancel?
-    admin?
+    admin? || organizer?
   end
 
   def delete?
@@ -76,7 +77,7 @@ class EventPolicy < UnitContextPolicy
   end
 
   def destroy?
-    admin?
+    admin? || organizer?
   end
 
   def view_drafts?
