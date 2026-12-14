@@ -86,11 +86,13 @@ get their coordinates either way. Without the key there are no suggestions, and 
 city from the address. Locations saved before the key was added get their coordinates from
 `locations:geocode` (see "Day to day").
 
-**Mapbox token (`MAPBOX_TOKEN` secret):** draws the maps on the event page and in the address book,
-and the map image in RSVP emails, with a pin at the location's coordinates. Use a public token
-(`pk.`) from your Mapbox account with no URL restrictions: the email map is fetched by the
-server. A location without coordinates shows no map. Without a Mapbox token, the maps come from
-Google's Maps Embed and Static Maps APIs instead, which the Google key then also needs.
+**Mapbox token (`MAPBOX_TOKEN` secret):** draws the maps on the event page and in the address book:
+one image per location, with a pin at its coordinates, fetched by the server from Mapbox's Static
+Images API, stored with the location's files and fetched again only when its coordinates change.
+Locations saved before the token was added get their image the first time their map is shown.
+Use a public token (`pk.`) from your Mapbox account with no URL restrictions, since the server
+fetches the images. A location without coordinates shows no map. Without a Mapbox token, the
+maps come from Google's Maps Embed API instead, which the Google key then also needs.
 
 ## One-time setup
 
