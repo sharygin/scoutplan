@@ -310,7 +310,9 @@ Run the same workflow with a different command:
 | `accessory exec backup --reuse "sh /db-restore.sh"` | List database backups |
 
 Feature flags are switched on at `https://<APP_HOST>/flipper` (admins only). Most features start
-off; see the list in `CLAUDE.md`.
+off. Each switch there carries a one-line description from
+`config/initializers/selfhost_flipper_descriptions.rb`; add a line when a merge from upstream
+brings a new switch.
 
 `/flipper` (and `/jobs`, `/blazer`) answer **404 Not Found** unless the account you're signed in
 with has an email exactly matching one in `SCOUTPLAN_ADMINS` (capital letters count). This is
