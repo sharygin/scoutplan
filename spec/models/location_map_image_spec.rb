@@ -20,31 +20,41 @@ RSpec.describe Location::MapImage do
       )
     end
 
+    it "zooms out a little for the event page's wide strip" do
+      expect(location.map_image_url(:wide_map_image)).to eq(
+        "https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/pin-l+e11d48(-122.67,45.52)/" \
+        "-122.67,45.52,13.5/800x200@2x?access_token=pk.test-token"
+      )
+    end
+
     it "has nothing to ask for without coordinates" do
       location.update_columns(latitude: nil, longitude: nil)
 
       expect(location.map_image_url).to be_nil
     end
 
-    it "stores the image Mapbox sends" do
+    it "stores the images Mapbox sends" do
       WebMock.enable!
       WebMock.stub_request(:get, %r{\Ahttps://api\.mapbox\.com/styles/}).to_return(body: "png-bytes")
 
       location.refresh_map_image
 
       expect(location.reload.map_image.download).to eq("png-bytes")
+      expect(location.wide_map_image.download).to eq("png-bytes")
     ensure
       WebMock.reset!
       WebMock.disable!
     end
 
-    it "drops the image of a place that has lost its coordinates" do
+    it "drops the images of a place that has lost its coordinates" do
       location.map_image.attach(io: StringIO.new("png"), filename: "map.png")
+      location.wide_map_image.attach(io: StringIO.new("png"), filename: "map.png")
       location.update_columns(latitude: nil, longitude: nil)
 
       location.refresh_map_image
 
       expect(location.reload.map_image).not_to be_attached
+      expect(location.wide_map_image).not_to be_attached
     end
 
     it "makes a new image when the coordinates change" do

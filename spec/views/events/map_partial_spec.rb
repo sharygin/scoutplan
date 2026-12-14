@@ -25,12 +25,21 @@ describe "events/partials/show/_map", type: :view do
   context "with a Mapbox token" do
     include_context "with a Mapbox token"
 
-    it "shows the location's stored map image" do
-      location.map_image.attach(io: StringIO.new("png"), filename: "map.png", content_type: "image/png")
+    it "shows the location's stored wide map image" do
+      location.wide_map_image.attach(io: StringIO.new("png"), filename: "map.png", content_type: "image/png")
 
       image = render_map.at_css("img")
       expect(image["src"]).to include("/rails/active_storage/")
       expect(image["alt"]).to eq("Map of #{location.display_name}")
+      expect(image["src"]).to include(location.wide_map_image.blob.signed_id)
+    end
+
+    it "asks for the wide image of a location that only has the address book's" do
+      location.map_image.attach(io: StringIO.new("png"), filename: "map.png", content_type: "image/png")
+      clear_enqueued_jobs
+
+      expect(render_map.at_css("img")).to be_nil
+      expect(LocationMapImageJob).to have_been_enqueued.with(location.id)
     end
 
     it "asks for the image, and shows nothing yet, when it hasn't been made" do

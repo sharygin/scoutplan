@@ -1,7 +1,7 @@
 / A location's map: its stored Mapbox image when MAPBOX_TOKEN is set, Google's
 / embedded map otherwise. For directions or a bigger view, "View a larger map".
 - if mapbox_token
-  = location_map_image(location, height: height)
+  = location_map_image(location, height: height, kind: local_assigns.fetch(:kind, :map_image))
 - elsif location.mappable?
   iframe(
     width="100%"

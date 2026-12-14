@@ -1,4 +1,4 @@
 - location = @event.primary_location
 - if location
   article.py-2.overflow-hidden
-    = render partial: "locations/map", locals: { location: location, height: "200px" }
+    = render partial: "locations/map", locals: { location: location, height: "200px", kind: :wide_map_image }

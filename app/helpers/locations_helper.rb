@@ -14,10 +14,11 @@ module LocationsHelper
 
   # The stored Mapbox image of the place. If it hasn't been made yet (an older
   # location, or a fetch that failed), ask for it, at most once an hour, and
-  # show nothing this time.
-  def location_map_image(location, height:)
-    if location.map_image.attached?
-      return image_tag(rails_storage_proxy_path(location.map_image),
+  # show nothing this time. kind is one of Location::MapImage::MAP_IMAGES.
+  def location_map_image(location, height:, kind: :map_image)
+    image = location.public_send(kind)
+    if image.attached?
+      return image_tag(rails_storage_proxy_path(image),
                        alt: "Map of #{location.display_name}", loading: "lazy",
                        class: "w-full object-cover rounded", style: "height: #{height};")
     end
@@ -28,6 +29,8 @@ module LocationsHelper
 
   def request_map_image(location)
     return if location.map_image_url.nil?
+
+    # one job makes every image, so the throttle is per location, not per kind
     return unless Rails.cache.write("location-map-image-requested/#{location.id}", true,
                                     expires_in: 1.hour, unless_exist: true)
 
