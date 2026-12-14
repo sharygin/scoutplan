@@ -107,11 +107,6 @@ spec:
                 secretKeyRef:
                   name: scoutplan-production
                   key: MAILGUN_INGRESS_SIGNING_KEY      
-            - name: MAPBOX_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: scoutplan-production
-                  key: MAPBOX_TOKEN
             - name: MIXPANEL_TOKEN
               valueFrom:
                 secretKeyRef:
