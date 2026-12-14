@@ -72,21 +72,25 @@ offered to them as its own PR.
 | Font Awesome kit (free) | Icons | free |
 | GitHub Actions on your fork | Builds and deploys | free |
 
-Optional, add any time by adding the secret and re-running **deploy**: Google sign-in / maps,
-Twilio texting, Mailgun inbound email, Stripe, OpenAI or Sentry. Event weather comes from
-Open-Meteo and needs no key.
+Optional, add any time by adding the secret and re-running **deploy**: Google sign-in and address
+lookups, Mapbox maps, Twilio texting, Mailgun inbound email, Stripe, OpenAI or Sentry. Event
+weather comes from Open-Meteo and needs no key.
 
-**Google Maps key (`GOOGLE_API_KEY` secret):** draws the map on the event page and in RSVP
-emails, suggests addresses as you type one in the address book or on the event form, and looks up
-each location's coordinates. With coordinates, the event weather is for the place itself rather
-than the nearest city named in its address. In Google Cloud the key needs the Maps Embed, Maps
-Static, Maps JavaScript, Places API (New) and Geocoding APIs. Restrict it by API rather than by
-website: the coordinate lookup runs on the server, and Google's Geocoding API refuses a
-website-restricted key (`REQUEST_DENIED`). Addresses picked from the suggestions still get their
-coordinates either way. Without the key there are no maps or suggestions, and weather finds the
-city from the address.
-Locations saved before the key was added get their coordinates from `locations:geocode` (see "Day
-to day").
+**Google Maps key (`GOOGLE_API_KEY` secret):** suggests addresses as you type one in the address
+book or on the event form, and looks up each location's coordinates. With coordinates, the event
+weather is for the place itself rather than the nearest city named in its address. In Google
+Cloud the key needs the Maps JavaScript, Places API (New) and Geocoding APIs. Restrict it by API
+rather than by website: the coordinate lookup runs on the server, and Google's Geocoding API
+refuses a website-restricted key (`REQUEST_DENIED`). Addresses picked from the suggestions still
+get their coordinates either way. Without the key there are no suggestions, and weather finds the
+city from the address. Locations saved before the key was added get their coordinates from
+`locations:geocode` (see "Day to day").
+
+**Mapbox token (`MAPBOX_TOKEN` secret):** draws the maps on the event page and in the address book,
+and the map image in RSVP emails, with a pin at the location's coordinates. Use a public token
+(`pk.`) from your Mapbox account with no URL restrictions: the email map is fetched by the
+server. A location without coordinates shows no map. Without a Mapbox token, the maps come from
+Google's Maps Embed and Static Maps APIs instead, which the Google key then also needs.
 
 ## One-time setup
 
