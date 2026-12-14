@@ -80,9 +80,11 @@ Open-Meteo and needs no key.
 emails, suggests addresses as you type one in the address book or on the event form, and looks up
 each location's coordinates. With coordinates, the event weather is for the place itself rather
 than the nearest city named in its address. In Google Cloud the key needs the Maps Embed, Maps
-Static, Maps JavaScript and Places API (New) APIs. If you restrict the key to websites, list your
-app's hostname: the coordinate lookup runs on the server and names that hostname as its referrer.
-Without the key there are no maps or suggestions, and weather finds the city from the address.
+Static, Maps JavaScript, Places API (New) and Geocoding APIs. Restrict it by API rather than by
+website: the coordinate lookup runs on the server, and Google's Geocoding API refuses a
+website-restricted key (`REQUEST_DENIED`). Addresses picked from the suggestions still get their
+coordinates either way. Without the key there are no maps or suggestions, and weather finds the
+city from the address.
 Locations saved before the key was added get their coordinates from `locations:geocode` (see "Day
 to day").
 
