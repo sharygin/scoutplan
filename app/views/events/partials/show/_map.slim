@@ -1,13 +1,20 @@
-- return unless @event.map_address.present?
-- return unless (query = CGI.escape(@event.map_address.gsub(",", "")))
-article.py-2.overflow-hidden
-  iframe(
-    width="100%"
-    height="200px"
-    src="https://www.google.com/maps/embed/v1/place?key=#{ENV['GOOGLE_API_KEY']}&zoom=10&q=#{query}"
-    style="border: none;")
+/ Mapbox when MAPBOX_TOKEN is set (it needs the place's coordinates), Google's embed otherwise
+- if mapbox_token
+  - location = @event.primary_location
+  - if location&.geocoded?
+    article.py-2
+      = mapbox_map_tag(location, height: "200px")
 
-css:
-  .place-card {
-    display: none;
-  }
+- elsif @event.map_address.present?
+  - query = CGI.escape(@event.map_address.gsub(",", ""))
+  article.py-2.overflow-hidden
+    iframe(
+      width="100%"
+      height="200px"
+      src="https://www.google.com/maps/embed/v1/place?key=#{ENV['GOOGLE_API_KEY']}&zoom=10&q=#{query}"
+      style="border: none;")
+
+  css:
+    .place-card {
+      display: none;
+    }

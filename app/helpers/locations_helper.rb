@@ -6,6 +6,21 @@ module LocationsHelper
   ZOOM_LEVEL = 10
   COORDINATE_PAIR = Location::COORDINATE_PAIR
 
+  # Maps are drawn by Mapbox when MAPBOX_TOKEN is set, and by Google's Maps Embed
+  # API otherwise. Mapbox needs the place's coordinates.
+  def mapbox_token
+    ENV.fetch("MAPBOX_TOKEN", nil).presence
+  end
+
+  # an interactive Mapbox map with a pin at the location (mapbox_map_controller.js)
+  def mapbox_map_tag(location, height:)
+    tag.div(class: "w-full rounded overflow-hidden bg-stone-100", style: "height: #{height};",
+            role: "img", aria: { label: "Map of #{location.display_name}" },
+            data: { controller: "mapbox-map", mapbox_map_token_value: mapbox_token,
+                    mapbox_map_latitude_value: location.latitude, mapbox_map_longitude_value: location.longitude,
+                    mapbox_map_zoom_value: ZOOM_LEVEL })
+  end
+
   def location_map_src(location)
     return "" if location.map_address.blank?
 

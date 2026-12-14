@@ -12,7 +12,11 @@
 
           = "Back to address book"
 
-    - if @location.mappable?
+    / Mapbox when MAPBOX_TOKEN is set (it needs the coordinates), Google's embed otherwise
+    - if mapbox_token
+      - if @location.geocoded?
+        .mb-4 = mapbox_map_tag(@location, height: "300px")
+    - elsif @location.mappable?
       iframe.mb-4(
         width="100%"
         height="300px"
