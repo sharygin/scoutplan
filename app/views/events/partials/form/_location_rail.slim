@@ -49,11 +49,19 @@
       .font-semibold.mb-2(data-location-rail-target="createName")
 
       label.block.text-xs.text-paper-600.mb-1 Address
-      = text_field_tag "new_location_address", nil,
-                       class: "w-full rounded px-2 py-2 text-sm border border-paper-400 placeholder-paper-500",
-                       placeholder: "Street, city, state",
-                       autocomplete: "off",
-                       data: { location_rail_target: "addressField" }
+      / suggestions from Google Places; picking one also fills in the coordinates
+      .relative(data-controller="address-autocomplete"
+                data-address-autocomplete-api-key-value="#{ENV.fetch("GOOGLE_API_KEY", nil)}")
+        = text_field_tag "new_location_address", nil,
+                         class: "w-full rounded px-2 py-2 text-sm border border-paper-400 placeholder-paper-500",
+                         placeholder: "Street, city, state",
+                         autocomplete: "off",
+                         data: { location_rail_target: "addressField", address_autocomplete_target: "input",
+                                 action: "input->address-autocomplete#search keydown->address-autocomplete#navigate blur->address-autocomplete#dismiss" }
+        = hidden_field_tag "new_location_latitude", nil,
+                           data: { location_rail_target: "latitudeField", address_autocomplete_target: "latitude" }
+        = hidden_field_tag "new_location_longitude", nil,
+                           data: { location_rail_target: "longitudeField", address_autocomplete_target: "longitude" }
 
       details.mt-2
         summary.text-xs.text-paper-600.cursor-pointer.hover:text-paper-900 More details

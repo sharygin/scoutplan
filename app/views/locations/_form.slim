@@ -23,12 +23,7 @@
                       autocomplete: "off",
                       placeholder: t("locations.placeholders.map_name")
 
-    .py-2.md:py-2
-      = f.label :address, class: "block mb-1 text-stone-500"
-      = f.text_field :address,
-                      class: "bg-white text-sm border border-paper-400 rounded p-2 w-full placeholder-stone-400",
-                      autocomplete: "off",
-                      placeholder: t("locations.placeholders.address")
+    = render partial: "locations/address_field", locals: { f: f }
 
     .py-2.md:py-2
       = f.label :phone, class: "block mb-1 text-stone-500"

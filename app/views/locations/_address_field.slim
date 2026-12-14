@@ -1,0 +1,13 @@
+/ The address, with Google Places suggestions when there's a key. Picking one
+/ also fills in the coordinates (see address_autocomplete_controller.js).
+.py-2.md:py-2.relative(data-controller="address-autocomplete"
+                       data-address-autocomplete-api-key-value="#{ENV.fetch("GOOGLE_API_KEY", nil)}")
+  = f.label :address, class: "block mb-1 text-stone-500"
+  = f.text_field :address,
+                  class: "bg-white text-sm border border-paper-400 rounded p-2 w-full placeholder-stone-400",
+                  autocomplete: "off",
+                  placeholder: t("locations.placeholders.address"),
+                  data: { address_autocomplete_target: "input",
+                          action: "input->address-autocomplete#search keydown->address-autocomplete#navigate blur->address-autocomplete#dismiss" }
+  = f.hidden_field :latitude, data: { address_autocomplete_target: "latitude" }
+  = f.hidden_field :longitude, data: { address_autocomplete_target: "longitude" }
