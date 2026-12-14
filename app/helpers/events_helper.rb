@@ -89,6 +89,15 @@ module EventsHelper
     "#{APPLE_MAPS_URL}?#{params.to_query}"
   end
 
+  # the same pair of links for one place, as on its address-book page
+  def location_map_url(location)
+    google_map_search_url(location.map_query)
+  end
+
+  def location_apple_map_url(location)
+    "#{APPLE_MAPS_URL}?#{{ q: location.map_query }.to_query}"
+  end
+
   # where the event starts from, if anywhere, and where it goes, in order
   def event_map_route(event)
     [

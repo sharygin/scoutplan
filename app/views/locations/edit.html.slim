@@ -23,17 +23,29 @@
         src="#{location_map_src(@location)}"
         style="border:none;")
 
-    / click to copy, for pasting into a maps app or a GPS
-    - if @location.geocoded?
-      .flex.flex-row.justify-end.-mt-2.mb-4
-        = button_tag type: "button",
-                     class: "inline-flex items-center gap-2 text-xs text-stone-500 hover:text-stone-800 cursor-pointer",
-                     title: t("locations.captions.copy_coordinates"),
-                     data: { controller: "clipboard", clipboard_text_value: coordinates_label(@location),
-                             action: "clipboard#copy" } do
-          i.fa-regular.fa-location-crosshairs
-          span.font-mono#location_coordinates = coordinates_label(@location)
-          span.text-stone-400(data-clipboard-target="feedback") = "Copy"
+    / under the map: the coordinates, click to copy for a maps app or a GPS; and the event
+    / page's larger-map link (Google Maps, or Apple Maps on iPhones and iPads)
+    - if @location.geocoded? || @location.mappable?
+      .flex.flex-row.flex-wrap.items-center.justify-end.gap-x-4.-mt-2.mb-4
+        - if @location.geocoded?
+          = button_tag type: "button",
+                       class: "inline-flex items-center gap-2 text-xs text-stone-500 hover:text-stone-800 cursor-pointer",
+                       title: t("locations.captions.copy_coordinates"),
+                       data: { controller: "clipboard", clipboard_text_value: coordinates_label(@location),
+                               action: "clipboard#copy" } do
+            i.fa-regular.fa-location-crosshairs
+            span.font-mono#location_coordinates = coordinates_label(@location)
+            span.text-stone-400(data-clipboard-target="feedback") = "Copy"
+
+        - if @location.mappable?
+          = link_to location_map_url(@location),
+                    target: "_new",
+                    id: "location_map_link",
+                    data: { controller: "map-link", map_link_apple_url_value: location_apple_map_url(@location) },
+                    class: "text-xs text-stone-500 hover:text-stone-700 inline-block py-1" do
+            i.fa-regular.fa-map.text-stone-400
+            | &nbsp;&nbsp;
+            = t("events.show.map")
 
     = render partial: "form", locals: { unit: current_unit, location: @location }
 
