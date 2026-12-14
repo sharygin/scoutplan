@@ -3,6 +3,8 @@
 require "rails_helper"
 
 describe "events/partials/show/_map", type: :view do
+  include ActiveJob::TestHelper
+
   let(:unit) { FactoryBot.create(:unit) }
   let(:location) do
     FactoryBot.create(:location, unit: unit, address: "123 Main St, Portland, OR", latitude: 45.52, longitude: -122.67)
@@ -23,18 +25,28 @@ describe "events/partials/show/_map", type: :view do
   context "with a Mapbox token" do
     include_context "with a Mapbox token"
 
-    it "draws a Mapbox map at the arrival location's coordinates" do
-      map = render_map.at_css("[data-controller='mapbox-map']")
+    it "shows the location's stored map image" do
+      location.map_image.attach(io: StringIO.new("png"), filename: "map.png", content_type: "image/png")
 
-      expect(map["data-mapbox-map-latitude-value"]).to eq("45.52")
-      expect(map["data-mapbox-map-longitude-value"]).to eq("-122.67")
-      expect(map["data-mapbox-map-token-value"]).to eq("pk.test-token")
+      image = render_map.at_css("img")
+      expect(image["src"]).to include("/rails/active_storage/")
+      expect(image["alt"]).to eq("Map of #{location.display_name}")
     end
 
-    it "draws nothing until the location has coordinates" do
-      location.update_columns(latitude: nil, longitude: nil)
+    it "asks for the image, and shows nothing yet, when it hasn't been made" do
+      location
+      clear_enqueued_jobs
 
-      expect(render_map.at_css("[data-controller='mapbox-map'], iframe")).to be_nil
+      expect(render_map.at_css("img, iframe")).to be_nil
+      expect(LocationMapImageJob).to have_been_enqueued.with(location.id)
+    end
+
+    it "shows nothing for a location without coordinates" do
+      location.update_columns(latitude: nil, longitude: nil)
+      clear_enqueued_jobs
+
+      expect(render_map.at_css("img, iframe")).to be_nil
+      expect(LocationMapImageJob).not_to have_been_enqueued
     end
   end
 

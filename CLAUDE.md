@@ -336,7 +336,7 @@ POSTMARK_API_TOKEN=...
 STRIPE_PUBLISHABLE_KEY=...
 STRIPE_SECRET_KEY=...
 GOOGLE_API_KEY=...  # Maps Embed, Maps Static, Maps JavaScript, Places API (New) and Geocoding
-MAPBOX_TOKEN=...    # optional: draws the maps with Mapbox instead of Google's Embed and Static APIs
+MAPBOX_TOKEN=...    # optional: map images from Mapbox instead of Google's Maps Embed API
 OPENWEATHER_API_KEY=...
 
 # Storage (DigitalOcean Spaces)
@@ -475,8 +475,9 @@ div data-controller="my-feature"
 - **Stripe**: Payment processing
 - **Google**: OAuth2; Places address suggestions and Geocoding (location coordinates, see
   `LocationGeocoder`), and the maps unless `MAPBOX_TOKEN` is set, all through `GOOGLE_API_KEY`
-- **Mapbox**: with `MAPBOX_TOKEN`, the event and address-book maps (`mapbox_map_controller.js`),
-  drawn from the location's coordinates
+- **Mapbox**: with `MAPBOX_TOKEN`, the maps on the event page and in the address book: one image
+  per location from the Static Images API, stored and remade when its coordinates change
+  (`Location::MapImage`)
 - **OpenWeather**: Weather forecasts
 - **OpenAI**: AI features (ruby-openai)
 

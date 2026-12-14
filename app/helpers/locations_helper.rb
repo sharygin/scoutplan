@@ -6,19 +6,32 @@ module LocationsHelper
   ZOOM_LEVEL = 10
   COORDINATE_PAIR = Location::COORDINATE_PAIR
 
-  # Maps are drawn by Mapbox when MAPBOX_TOKEN is set, and by Google's Maps Embed
-  # API otherwise. Mapbox needs the place's coordinates.
+  # Maps are stored Mapbox images when MAPBOX_TOKEN is set (Location::MapImage),
+  # and Google's Maps Embed API otherwise. Mapbox needs the place's coordinates.
   def mapbox_token
     ENV.fetch("MAPBOX_TOKEN", nil).presence
   end
 
-  # an interactive Mapbox map with a pin at the location (mapbox_map_controller.js)
-  def mapbox_map_tag(location, height:)
-    tag.div(class: "w-full rounded overflow-hidden bg-stone-100", style: "height: #{height};",
-            role: "img", aria: { label: "Map of #{location.display_name}" },
-            data: { controller: "mapbox-map", mapbox_map_token_value: mapbox_token,
-                    mapbox_map_latitude_value: location.latitude, mapbox_map_longitude_value: location.longitude,
-                    mapbox_map_zoom_value: ZOOM_LEVEL })
+  # The stored Mapbox image of the place. If it hasn't been made yet (an older
+  # location, or a fetch that failed), ask for it, at most once an hour, and
+  # show nothing this time.
+  def location_map_image(location, height:)
+    if location.map_image.attached?
+      return image_tag(rails_storage_proxy_path(location.map_image),
+                       alt: "Map of #{location.display_name}", loading: "lazy",
+                       class: "w-full object-cover rounded", style: "height: #{height};")
+    end
+
+    request_map_image(location)
+    nil
+  end
+
+  def request_map_image(location)
+    return if location.map_image_url.nil?
+    return unless Rails.cache.write("location-map-image-requested/#{location.id}", true,
+                                    expires_in: 1.hour, unless_exist: true)
+
+    location.refresh_map_image_later
   end
 
   def location_map_src(location)
