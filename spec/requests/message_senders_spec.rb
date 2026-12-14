@@ -118,13 +118,26 @@ describe "who may send messages (Unit Settings → Policies)", type: :request do
       expect(unit.members_send_messages?).to be(false)
     end
 
-    it "shows the switches" do
+    it "shows the switches while the messages feature is on" do
+      Flipper.enable(:messages)
       login_as(admin.user, scope: :user)
 
       get "/u/#{unit.to_param}/settings/policies"
 
       expect(response.body).to include("Event organizers can send messages")
       expect(response.body).to include("Adult members can send messages")
+    ensure
+      Flipper.disable(:messages)
+    end
+
+    it "hides them while the messages feature is off" do
+      Flipper.disable(:messages)
+      login_as(admin.user, scope: :user)
+
+      get "/u/#{unit.to_param}/settings/policies"
+
+      expect(response.body).to include("Public Calendar Access")
+      expect(response.body).not_to include("Event organizers can send messages")
     end
   end
 end
