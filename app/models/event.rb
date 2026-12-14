@@ -2,7 +2,6 @@
 class Event < ApplicationRecord
   include ThroughAssociations
   include Insertable
-  include StaticMappable
   include DatePresentable
   include Replyable
   include Icalendarable
@@ -45,7 +44,6 @@ class Event < ApplicationRecord
 
   has_rich_text :description
 
-  has_one_attached :static_map
   has_one_attached :cover_photo
   has_many_attached :attachments
   has_many_attached :private_attachments
@@ -357,11 +355,6 @@ class Event < ApplicationRecord
   def initialize_chat
     Chat.find_or_create_by(chattable: self)
     chat
-  end
-
-  def mapping_address(location_type = nil)
-    location = find_location(location_type || "arrival")
-    location&.map_name || location&.address
   end
 
   def series_scope(unit_membership = nil)

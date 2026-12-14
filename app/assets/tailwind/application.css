@@ -2,6 +2,16 @@
 
 @plugin "@tailwindcss/forms";
 
+/* The app has no dark theme: upstream's views carry a scattering of dark: classes, and with
+   Tailwind's default (the OS colour scheme) they lightened some text and darkened some panels
+   while pages stayed light, leaving text unreadable. dark: now only applies inside an element
+   with the "dark" class, which nothing sets, and browsers keep their own controls light. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+}
+
 @source "../../app/helpers";
 @source "../../app/javascript";
 @source "../../app/views";

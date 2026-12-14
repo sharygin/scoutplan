@@ -16,7 +16,10 @@ import { Controller } from "@hotwired/stimulus"
 
 // Pro-only icon name -> free icon shown in its place. Each free icon is used once, and only for a
 // Pro icon, except where upstream itself uses that free icon for the same meaning:
-// clock-rotate-left for past events and clipboard-user for event organizers.
+// clock-rotate-left for past events and clipboard-user for event organizers. The event weather
+// icons (WeatherService) are the other exception: they map to the nearest free weather icon, so
+// drizzle shows as rain and light, regular and heavy snow all show a snowflake; the label beside
+// each icon still tells them apart.
 const PRO_SUBSTITUTES = {
   "arrow-right-from-line": "right-from-bracket",
   "arrow-right-to-line": "arrow-right-to-bracket",
@@ -30,6 +33,11 @@ const PRO_SUBSTITUTES = {
   "calendars": "clone",
   "circle-dollar": "dollar-sign",
   "circle-ellipsis": "circle-chevron-down",
+  "cloud-drizzle": "cloud-rain",
+  "cloud-fog": "smog",
+  "cloud-hail": "cloud-meatball",
+  "cloud-sleet": "icicles",
+  "cloud-snow": "snowflake",
   "columns-3": "table-columns",
   "dash": "minus",
   "ellipsis-stroke": "square-caret-down",
@@ -46,6 +54,8 @@ const PRO_SUBSTITUTES = {
   "rectangle-history": "timeline",
   "seal": "certificate",
   "snooze": "bed",
+  "snowflakes": "snowflake",
+  "sun-cloud": "cloud-sun",
   "text-size": "text-height",
   "times-hexagon": "calendar-xmark",
   "user-crown": "user-nurse",

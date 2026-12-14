@@ -1,6 +1,12 @@
 # rubocop:disable Metrics/ClassLength
 class Unit < ApplicationRecord
   BUSINESS_HOURS = [9, 18].freeze
+
+  # Choices for how many days ahead the Weekly Digest covers, and the most events it lists
+  # (0 means no limit).
+  DIGEST_HORIZON_DAYS = [7, 14, 30, 45, 60].freeze
+  DIGEST_MAX_EVENTS = [0, 5, 10, 15, 20, 30].freeze
+
   include Seasons, DistributionLists
 
   has_one :payment_account
@@ -22,6 +28,10 @@ class Unit < ApplicationRecord
   has_many :wiki_pages
 
   has_one_attached :logo
+
+  # Set by the Unit Profile form's "Remove logo" button; removes the logo once the unit saves.
+  attribute :remove_logo, :boolean, default: false
+  after_save :purge_logo, if: :remove_logo
 
   # Optional admin-written note shown at the top of the next Weekly Digest. Cleared after the
   # digest sends unless settings(:communication).digest_note_keep is "true".
@@ -50,6 +60,8 @@ class Unit < ApplicationRecord
                                       digest_note_keep: "false",
                                       digest_day_of_week: SendWeeklyDigestJob::DEFAULT_DAY_OF_WEEK,
                                       digest_hour_of_day: SendWeeklyDigestJob::DEFAULT_HOUR_OF_DAY,
+                                      digest_horizon_days: DIGEST_HORIZON_DAYS.first,
+                                      digest_max_events: 0,
                                       rsvp_nag_day_of_week: RsvpNagJob::DEFAULT_DAY_OF_WEEK,
                                       rsvp_nag_hour_of_day: RsvpNagJob::DEFAULT_HOUR_OF_DAY }
     s.key :locale, defaults: { time_zone: "Eastern Time (US & Canada)",
@@ -71,6 +83,27 @@ class Unit < ApplicationRecord
 
     note = ActionText::RichText.new(body: draft)
     note.present? ? note.to_s : nil
+  end
+
+  # How far ahead the Weekly Digest looks, in days, counting today. Upstream's digest covered
+  # seven days, so that stays the default.
+  def digest_horizon_days
+    days = settings(:communication).digest_horizon_days.to_i
+    days.between?(1, DIGEST_HORIZON_DAYS.last) ? days : DIGEST_HORIZON_DAYS.first
+  end
+
+  # The most events the digest lists, or nil for no limit.
+  def digest_max_events
+    max = settings(:communication).digest_max_events.to_i
+    max.positive? ? max : nil
+  end
+
+  # Published events for the digest: from now through the end of the horizon's last day in the
+  # unit's time zone, soonest first, capped at digest_max_events.
+  def digest_events
+    horizon_end = Time.use_zone(time_zone) { (digest_horizon_days - 1).days.from_now.end_of_day }
+    scope = events.published.where(starts_at: Time.current..horizon_end)
+    digest_max_events ? scope.limit(digest_max_events) : scope
   end
 
   def keep_digest_note?
@@ -182,6 +215,12 @@ class Unit < ApplicationRecord
   end
 
   private
+
+  # Skipped when a new logo was chosen in the same save, so it isn't deleted on arrival.
+  def purge_logo
+    self.remove_logo = false
+    logo.purge_later unless attachment_changes.key?("logo")
+  end
 
   # TODO: move this somewhere else
   def populate_categories

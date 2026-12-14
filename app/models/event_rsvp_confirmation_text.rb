@@ -42,7 +42,7 @@ class EventRsvpConfirmationText
 
     message += " Their RSVP is tentative until #{member_list(rsvp.approvers, recipient, 'or')} approves it."
     message += " Approve now by visiting "
-    message += magic_url_for(@recipient, unit_event_family_rsvps_url(unit, event))
+    message += magic_url_for(@recipient, unit_event_url(unit, event, variation: "rsvp"))
     message += ". RSVPs close #{string_for_time_internal_from_day(event.rsvp_closes_at)}."
     return message unless recipient == rsvp.unit_membership
 

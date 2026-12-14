@@ -335,9 +335,8 @@ TWILIO_AUTH_TOKEN=...
 POSTMARK_API_TOKEN=...
 STRIPE_PUBLISHABLE_KEY=...
 STRIPE_SECRET_KEY=...
-MAPBOX_ACCESS_TOKEN=...
-GOOGLE_PLACES_API_KEY=...
-OPENWEATHER_API_KEY=...
+GOOGLE_API_KEY=...  # Maps Embed, Maps Static, Maps JavaScript, Places API (New) and Geocoding
+MAPBOX_TOKEN=...    # optional: map images from Mapbox instead of Google's Maps Embed API
 
 # Storage (DigitalOcean Spaces)
 DO_SPACES_KEY=...
@@ -473,9 +472,12 @@ div data-controller="my-feature"
 - **Postmark**: Transactional email
 - **Mailgun**: Inbound email parsing
 - **Stripe**: Payment processing
-- **Google**: OAuth2, Places API
-- **OpenWeather**: Weather forecasts
-- **Mapbox**: Maps and geocoding
+- **Google**: OAuth2; Places address suggestions and Geocoding (location coordinates, see
+  `LocationGeocoder`), and the maps unless `MAPBOX_TOKEN` is set, all through `GOOGLE_API_KEY`
+- **Mapbox**: with `MAPBOX_TOKEN`, the maps on the event page and in the address book: images of
+  each location from the Static Images API, one per page's shape, stored and remade when its
+  coordinates change (`Location::MapImage`)
+- **Open-Meteo**: Event weather forecasts and air quality (no API key)
 - **OpenAI**: AI features (ruby-openai)
 
 ### Webhooks

@@ -19,5 +19,10 @@ RSpec.describe EventRsvpConfirmationMailer, type: :mailer do
       @organizer.user.update!(phone: nil)
       expect { EventRsvpConfirmationMailer.with(event_rsvp: @rsvp, recipient: @recipient).event_rsvp_confirmation.deliver_now }.not_to raise_error
     end
+
+    it "links to the event's RSVP panel" do
+      EventRsvpConfirmationMailer.with(event_rsvp: @rsvp, recipient: @recipient).event_rsvp_confirmation.deliver_now
+      expect(MagicLink.pluck(:path)).to include(a_string_ending_with("/u/#{@unit.to_param}/schedule/#{@event.to_param}?variation=rsvp"))
+    end
   end
 end

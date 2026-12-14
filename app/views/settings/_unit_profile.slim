@@ -11,12 +11,18 @@
     div.text-center.mb-6
       - if current_unit.logo.attached?
         = image_tag current_unit.logo,
-                    class: "mx-auto mb-4 dark:invert"
+                    class: "mx-auto mb-4"
                     
       = f.file_field :logo, class: "hidden", id: "file_selection_input"
-      = button_tag "Upload a logo",
-                  class: "font-bold rounded border px-4 py-2 text-violet-600 border-violet-600 hover:text-violet-700 hover:border-violet-700",
-                  onclick: "document.getElementById('file_selection_input').click(); return false;"
+      .flex.flex-row.justify-center.gap-2
+        = button_tag t("settings.unit_profile.upload_logo"),
+                    class: "font-bold rounded border px-4 py-2 text-violet-600 border-violet-600 hover:text-violet-700 hover:border-violet-700",
+                    onclick: "document.getElementById('file_selection_input').click(); return false;"
+        - if current_unit.logo.attached?
+          = button_tag t("settings.unit_profile.remove_logo"),
+                      type: "submit", name: "unit[remove_logo]", value: "1",
+                      data: { turbo_confirm: t("settings.unit_profile.remove_logo_confirm") },
+                      class: "font-bold rounded border px-4 py-2 text-red-600 border-red-600 hover:text-red-700 hover:border-red-700"
 
     fieldset
       article.mb-6

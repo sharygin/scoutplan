@@ -1,69 +1,56 @@
+/ One event in the Upcoming Events list: enough to decide whether to go and to RSVP from here.
 - presenter = EventPresenter.new(event, unit_membership)
+- time_format = "%-l:%M %p"
+- event_url = unit_event_url(event.unit, event)
+- rsvp_url = unit_event_url(event.unit, event, variation: "rsvp")
 
-= magic_link_to(unit_membership, [event.unit, event], style: "text-decoration: none; color: black;") do
-  section.py-4.border-t.border-black
-    h2 = event.title
-    - if event.short_description.present?
-      p(style="font-size: 16px;") = event.short_description
+tr
+  td(style="padding: 16px 0; border-top: 1px solid #d6d3d1;" valign="top")
+    = magic_link_to(unit_membership, event_url, style: "color: #1c1917; text-decoration: none;") do
+      div(style="font-size: 18px; font-weight: 700; line-height: 1.3;") = event.title
 
-    - unless event.headcount_met?
-      p.text-yellow-700.font-bold.mb-2
-        = "This event hasn't met its headcount yet. RSVP to help make it happen!"
-  
-  section
-    time
-      div(style="margin-bottom: 0.5em; line-height: 1.0; font-weight: bold;") = presenter.month_name
-      div(style="font-size:3em; font-weight:bold; line-height:1.0;")
-        = event.starts_at.strftime("%-d").strip
-        - unless presenter.single_day?
-          span(style="display: inline-block; margin: 0 0.15em;") &ndash;
-          = event.ends_at.strftime("%-d").strip
-      div(style="font-weight: bold;")
-        = event.starts_at.strftime("%l:%M %p").strip
-        span(style="display: inline-block; margin: 0 0.1em;") &ndash;
-        = event.ends_at.strftime("%l:%M %p").strip
-
-  - if event.location.present?
-    section.py-2
-      address(style="font-style: normal;")
-        = image_tag "data:image/png;base64,#{Base64.encode64(File.read(Rails.root.join("app/assets/images/email/location_dot.png")))}",
-                    style: "height: 1.5em; margin-right: 0.5em; vertical-align: middle;"
-        = event.location
-
-= magic_link_to(unit_membership, "View details", [event.unit, event], class: "block font-bold underline text-blue-500 py-2")        
-
-- if event.requirements?
-  section.py-2
-    - if event.requires_rsvp?
-      - if event.rsvp_open?
-        - if event.rsvps.where(unit_membership: unit_membership).exists?
-          = magic_link_to(unit_membership, unit_event_family_rsvps_url(event.unit, event), class: "text-yellow-700 font-bold") do
-              = "Change your RSVP"
-
-          | &nbsp;
-          = t("events.partials.event_row.rsvp_closes_at.rsvp_closes_at", when: string_for_time_internal_from_day(event.rsvp_closes_at))
-
-          - if event.requires_payment?
-            - family_rsvp = FamilyRsvp.new(unit_membership, event)
-
-            p(style="color: #15803d; margin-top: 0.5em;")
-              - if family_rsvp.payment_status == :in_full
-                = t("events.partials.event_row.fully_paid")
-              - else
-                = t("events.partials.event_row.payment_outstanding")        
-
-        - else
-          p.text-yellow-700.font-bold.mb-2
-            = image_tag "data:image/png;base64,#{Base64.encode64(File.read(Rails.root.join("app/assets/images/email/rsvp_warning.png")))}",
-                        style: "height: 1.5em; margin-right: 0.25em; vertical-align: middle;"        
-            = "Your RSVP is needed"
-          div
-            = magic_link_to(unit_membership, unit_event_family_rsvps_url(event.unit, event), class: "block button button-rsvp") do
-              = "Respond now"
-              | &nbsp;
-              span(style="font-weight: 400;")
-                = t("events.partials.event_row.rsvp_closes_at.rsvp_closes_at", when: string_for_time_internal_from_day(event.rsvp_closes_at))
-          
+    div(style="margin-top: 4px; font-weight: 600; color: #44403c;")
+      - if presenter.single_day?
+        = "#{event.starts_at.strftime('%a, %b %-d')} · #{event.starts_at.strftime(time_format)} – #{event.ends_at.strftime(time_format)}"
       - else
-        = "RSVP is Closed"
+        = "#{event.starts_at.strftime("%a, %b %-d, #{time_format}")} – #{event.ends_at.strftime("%a, %b %-d, #{time_format}")}"
 
+    - if presenter.location.present?
+      div(style="color: #57534e;") = presenter.location
+
+    - if event.short_description.present?
+      div(style="margin-top: 6px;") = event.short_description
+
+    - if event.requires_payment?
+      div(style="margin-top: 6px; color: #57534e;") = "Cost: #{presenter.cost}"
+
+    - if event.requires_rsvp? && !event.headcount_met?
+      div(style="margin-top: 6px; color: #a16207; font-weight: 700;")
+        = "This event hasn't met its headcount yet. RSVP to help make it happen!"
+
+    - if event.requires_rsvp?
+      div(style="margin-top: 10px;")
+        - if event.rsvp_open?
+          - closes = t("events.partials.event_row.rsvp_closes_at.rsvp_closes_at", when: string_for_time_internal_from_day(event.rsvp_closes_at))
+          - if event.rsvps.where(unit_membership: unit_membership).exists?
+            = magic_link_to(unit_membership, rsvp_url, style: "color: #a16207; font-weight: 700;") do
+              = "Change your RSVP"
+            span(style="color: #57534e;") = " · #{closes}"
+
+            - if event.requires_payment?
+              - family_rsvp = FamilyRsvp.new(unit_membership, event)
+              div(style="margin-top: 4px; color: #15803d;")
+                - if family_rsvp.payment_status == :in_full
+                  = t("events.partials.event_row.fully_paid")
+                - else
+                  = t("events.partials.event_row.payment_outstanding")
+          - else
+            div(style="color: #a16207; font-weight: 700; margin-bottom: 6px;") = "Your RSVP is needed"
+            = magic_link_to(unit_membership, rsvp_url, style: "display: inline-block; padding: 8px 16px; border-radius: 4px; background-color: #fcd34d; color: #78350f; font-weight: 700; text-decoration: none;") do
+              = "Respond now"
+            span(style="color: #57534e;") = " #{closes}"
+        - else
+          span(style="color: #57534e;") = "RSVP is closed"
+
+    div(style="margin-top: 8px;")
+      = magic_link_to(unit_membership, "View details", event_url, style: "color: #2563eb; font-weight: 600;")

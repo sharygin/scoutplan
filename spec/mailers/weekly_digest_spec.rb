@@ -32,13 +32,13 @@ RSpec.describe WeeklyDigestMailer, type: :mailer do
 
     it "prompts for unpaid events" do
       mail = WeeklyDigestMailer.with(recipient: @member, unit: @unit).weekly_digest_notification
-      expect(mail.body.encoded).to have_content(I18n.t("events.partials.event_row.payment_outstanding"))
+      expect(mail.html_part.body.decoded).to have_content(I18n.t("events.partials.event_row.payment_outstanding"))
     end
 
     it "doesn't prompt for paid events" do
       @event.payments.create!(unit_membership: @member, amount: 2000, status: "paid")
       mail = WeeklyDigestMailer.with(recipient: @member, unit: @unit).weekly_digest_notification
-      expect(mail.body.encoded).to have_content(I18n.t("events.partials.event_row.fully_paid"))
+      expect(mail.html_part.body.decoded).to have_content(I18n.t("events.partials.event_row.fully_paid"))
     end
   end
 
@@ -62,6 +62,59 @@ RSpec.describe WeeklyDigestMailer, type: :mailer do
     it "renders as before when there's no note" do
       mail = WeeklyDigestMailer.with(recipient: @member, unit: @unit).weekly_digest_notification
       expect(mail.html_part.body.decoded).not_to include("border-left: 4px solid")
+    end
+  end
+
+  describe "layout" do
+    it "has no unit-name banner and headings for Upcoming Events" do
+      mail = WeeklyDigestMailer.with(recipient: @member, unit: @unit).weekly_digest_notification
+      html = mail.html_part.body.decoded
+      expect(html).not_to include("This week at")
+      expect(html).to include("Upcoming Events")
+      expect(html).not_to include("Announcements")
+      expect(mail.text_part.body.decoded).to include("UPCOMING EVENTS")
+    end
+
+    it "heads the note with Announcements, above Upcoming Events" do
+      mail = WeeklyDigestMailer.with(recipient: @member, unit: @unit, digest_note_html: "<div>Popcorn</div>")
+                               .weekly_digest_notification
+      html = mail.html_part.body.decoded
+      expect(html.index("Announcements")).to be < html.index("Upcoming Events")
+      expect(mail.text_part.body.decoded).to include("ANNOUNCEMENTS")
+    end
+  end
+
+  describe "time horizon" do
+    before do
+      @later = FactoryBot.create(:event, :published, unit: @unit, title: "Spring Campout",
+                                 starts_at: 20.days.from_now, ends_at: 22.days.from_now)
+    end
+
+    def render_html
+      WeeklyDigestMailer.with(recipient: @member, unit: @unit).weekly_digest_notification.html_part.body.decoded
+    end
+
+    it "covers the next seven days by default" do
+      html = render_html
+      expect(html).to include(@event.title)
+      expect(html).not_to include("Spring Campout")
+    end
+
+    it "reaches further when the unit chooses a longer horizon" do
+      @unit.settings(:communication).update!(digest_horizon_days: "30")
+      expect(render_html).to include("Spring Campout")
+    end
+
+    it "lists at most the chosen number of events, soonest first" do
+      @unit.settings(:communication).update!(digest_horizon_days: "30", digest_max_events: "1")
+      html = render_html
+      expect(html).to include(@event.title)
+      expect(html).not_to include("Spring Campout")
+    end
+
+    it "says so when nothing falls within the horizon" do
+      @event.update!(starts_at: 10.days.from_now, ends_at: 11.days.from_now)
+      expect(render_html).to include("No events in the next 7 days.")
     end
   end
 end

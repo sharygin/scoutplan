@@ -51,6 +51,31 @@ describe "unit settings", type: :feature do
       expect(page).to have_current_path(unit_settings_path(@member.unit))
     end
 
+    describe "unit logo" do
+      before do
+        @unit.logo.attach(io: File.open(Rails.root.join("spec/fixtures/files/cover.png")), filename: "cover.png")
+      end
+
+      it "removes the logo" do
+        visit "#{unit_settings_path(@unit)}/unit_profile"
+        click_button I18n.t("settings.unit_profile.remove_logo")
+        expect(page).to have_current_path(unit_settings_path(@unit))
+        expect(@unit.reload.logo).not_to be_attached
+      end
+
+      it "offers no Remove button without a logo" do
+        @unit.logo.purge
+        visit "#{unit_settings_path(@unit)}/unit_profile"
+        expect(page).not_to have_button(I18n.t("settings.unit_profile.remove_logo"))
+      end
+
+      it "shows the logo in its own colours, even in dark mode" do
+        visit "#{unit_settings_path(@unit)}/unit_profile"
+        expect(page).to have_css("img[src*='cover.png']")
+        expect(page).not_to have_css("img.dark\\:invert")
+      end
+    end
+
     it "visits the communication settings page" do
       path = unit_automated_messages_path(@member.unit, category: "communications")
       visit path
@@ -99,6 +124,17 @@ describe "unit settings", type: :feature do
 
         @unit.reload
         expect(@unit.settings(:communication).digest).to be_truthy
+      end
+
+      it "saves how far ahead the digest looks and how many events it lists" do
+        visit unit_automated_messages_path(@member.unit)
+        select "45 days", from: "settings_communication_digest_horizon_days", visible: false
+        select "10 events", from: "settings_communication_digest_max_events", visible: false
+        click_button I18n.t("settings.buttons.save")
+
+        @unit.reload
+        expect(@unit.digest_horizon_days).to eq(45)
+        expect(@unit.digest_max_events).to eq(10)
       end
 
       it "saves all the settings" do

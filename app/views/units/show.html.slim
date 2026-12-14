@@ -58,7 +58,7 @@
               - if event.rsvp_open?
                 - if policy(event).rsvp?
                   - if family_has_rsvps
-                    = link_to unit_event_edit_rsvps_path(current_unit, event),
+                    = link_to unit_event_path(current_unit, event, variation: "rsvp"),
                       class: "event-rsvp-link text-sm py-3 md:py-1 px-4 text-center \
                               block md:inline \
                               font-bold tracking-wider rounded \
@@ -69,7 +69,7 @@
                         = "Change your RSVPs"
                                       
                   - else
-                    = link_to unit_event_edit_rsvps_path(current_unit, event),
+                    = link_to unit_event_path(current_unit, event, variation: "rsvp"),
                       class: "event-rsvp-link text-sm py-3 md:py-1 px-4 text-center \
                               block md:inline \
                               font-bold tracking-wider rounded text-yellow-800 bg-yellow-400 \

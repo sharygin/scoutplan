@@ -20,16 +20,13 @@
   <%# no heading: the map and pins are self-evident. a card that duplicated the
       first pin in the list below used to sit here too. %>
   <div class="hiddenz">
-    <% if params[:map] == "static" %>
-      <%= render partial: "events/partials/show/static_map" %>
-    <% else %>
-      <%= render partial: "events/partials/show/map" %>
-    <% end %>
+    <%= render partial: "events/partials/show/map" %>
 
     <% if event.mappable? %>
       <p class="text-right">
         <%= link_to event_map_url(event),
                   target: "_new",
+                  data: { controller: "map-link", map_link_apple_url_value: event_apple_map_url(event) },
                   class: "text-xs text-stone-500 hover:text-stone-700 inline-block py-1",
                   aria: { role: "link" } do %>
           <i class="fa-regular fa-map text-stone-400"></i>
