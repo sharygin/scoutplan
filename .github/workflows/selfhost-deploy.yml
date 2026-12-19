@@ -70,8 +70,12 @@ jobs:
         with:
           ruby-version: "3.4"
 
+      # Pinned, so a new Kamal release can't change a deploy unannounced: 2.13.0 refused
+      # to deploy until the server's kamal-proxy was updated. To upgrade, change the version
+      # here, and if its release asks for a newer proxy, run the 'proxy reboot' command once
+      # (the site is unreachable for a few seconds while the proxy restarts).
       - name: Install Kamal
-        run: gem install kamal -v "~> 2.0" --no-document
+        run: gem install kamal -v "2.12.0" --no-document
 
       - name: Load the server's SSH key
         uses: webfactory/ssh-agent@v0.9.0
