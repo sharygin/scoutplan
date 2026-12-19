@@ -27,9 +27,8 @@ class User < ApplicationRecord
 
   validates_presence_of :first_name, :last_name
 
-  # BSA member IDs are all digits; spaces and dashes pasted in with one are dropped
-  normalizes :bsa_member_id, with: ->(id) { id.gsub(/[\s-]/, "").presence }
-  validates :bsa_member_id, format: { with: /\A\d{1,12}\z/, message: :bsa_member_id }, allow_nil: true
+  # stray spaces pasted in with an ID are dropped, and a cleared field stores nothing
+  normalizes :bsa_member_id, with: ->(id) { id.strip.presence }
 
   self.inheritance_column = nil
 

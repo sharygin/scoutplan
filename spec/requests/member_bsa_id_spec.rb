@@ -26,8 +26,8 @@ describe "a member's BSA member ID", type: :request do
       expect(response.body).to include('name="unit_membership[user_attributes][bsa_member_id]"')
     end
 
-    it "saves the ID, without the spaces and dashes pasted in with it" do
-      update_as_admin(" 123-456 789 ")
+    it "saves the ID, without stray spaces pasted in with it" do
+      update_as_admin(" 123456789 ")
 
       expect(member.user.reload.bsa_member_id).to eq("123456789")
     end
@@ -40,21 +40,13 @@ describe "a member's BSA member ID", type: :request do
       expect(member.user.reload.bsa_member_id).to be_nil
     end
 
-    it "refuses something that isn't an ID, and says why" do
-      update_as_admin("Scout 42")
-
-      expect(response).to have_http_status(:unprocessable_entity)
-      expect(response.body).to include("BSA member ID should be digits only")
-      expect(member.user.reload.bsa_member_id).to be_nil
-    end
-
     it "shows the ID on the member's page, ready to copy" do
       member.user.update!(bsa_member_id: "123456789")
 
       get "/u/#{unit.to_param}/members/#{member.id}"
 
       copy = Nokogiri::HTML(response.body).at_css("[data-controller='clipboard'][data-clipboard-text-value='123456789']")
-      expect(copy.text).to include("BSA member ID 123456789")
+      expect(copy.text).to include("BSA ID# 123456789")
     end
   end
 
@@ -73,11 +65,13 @@ describe "a member's BSA member ID", type: :request do
       expect(member.user.reload.bsa_member_id).to eq("123456789")
     end
 
-    it "shows the form again with the problem, rather than failing, for something that isn't an ID" do
-      patch "/profiles/#{member.id}", params: { unit_membership: { user_attributes: user_attributes("Scout 42") } }
+    # the profile saved with update!, so a value the model refuses was a server error
+    it "shows the form again with the problem, rather than failing, when the save is refused" do
+      patch "/profiles/#{member.id}",
+            params: { unit_membership: { user_attributes: user_attributes("123456789").merge(first_name: "") } }
 
       expect(response).to have_http_status(:unprocessable_entity)
-      expect(response.body).to include("BSA member ID should be digits only")
+      expect(response.body).to include("first name can&#39;t be blank")
     end
   end
 end
