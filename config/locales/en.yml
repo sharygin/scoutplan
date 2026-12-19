@@ -564,6 +564,10 @@ en:
     placeholders:
       email: "address@example.com"
       phone: "111-222-3333"
+      nickname: "Optional"
+
+    hints:
+      nickname: "Shown to the unit in place of the first name. Leave blank to use the first name."
 
     index:
       new_button_caption: "Add a Member"
