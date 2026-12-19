@@ -21,8 +21,9 @@ class WeeklyDigestMailer < ApplicationMailer
     @unit = params[:unit]
     # Show event times in the unit's zone, not ApplicationMailer's Eastern default
     Time.zone = unit.time_zone
-    @upcoming_events   = unit.digest_events
-    @digest_note_html  = params[:digest_note_html]
+    @upcoming_events = unit.digest_events
+    @rsvp_events = @recipient.is_a?(UnitMembership) ? unit.digest_rsvp_events_for(@recipient) : []
+    @digest_note_html = params[:digest_note_html]
     @digest_note_draft = params[:digest_note_draft]
   end
 

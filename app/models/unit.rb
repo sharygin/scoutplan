@@ -7,7 +7,8 @@ class Unit < ApplicationRecord
   DIGEST_HORIZON_DAYS = [7, 14, 30, 45, 60].freeze
   DIGEST_MAX_EVENTS = [0, 5, 10, 15, 20, 30].freeze
 
-  include Seasons, DistributionLists
+  include DistributionLists
+  include Seasons
 
   has_one :payment_account
 
@@ -50,26 +51,26 @@ class Unit < ApplicationRecord
   after_create :populate_categories
   before_validation :generate_slug
 
-  enum :status, { active: "active", inactive: "inactive" }
+  enum :status, {active: "active", inactive: "inactive"}
 
   delegate :transaction_fees_covered_by, to: :payment_account
 
   has_settings class_name: "UnitSettings" do |s|
-    s.key :appearance, defaults: { main_color: "#003F87" }
-    s.key :communication, defaults: { config_timestamp: nil, digest: true, rsvp_nag: "true", event_reminders: true,
-                                      digest_note_keep: "false",
-                                      digest_day_of_week: SendWeeklyDigestJob::DEFAULT_DAY_OF_WEEK,
-                                      digest_hour_of_day: SendWeeklyDigestJob::DEFAULT_HOUR_OF_DAY,
-                                      digest_horizon_days: DIGEST_HORIZON_DAYS.first,
-                                      digest_max_events: 0,
-                                      rsvp_nag_day_of_week: RsvpNagJob::DEFAULT_DAY_OF_WEEK,
-                                      rsvp_nag_hour_of_day: RsvpNagJob::DEFAULT_HOUR_OF_DAY }
-    s.key :locale, defaults: { time_zone: "Eastern Time (US & Canada)",
-                               meeting_location: nil, meeting_address: nil }
-    s.key :utilities, defaults: { fire_scheduled_tasks: false }
-    s.key :documents, defaults: { home_layout: "[]" }
-    s.key :permissions, defaults: { event_organizers_send_messages: "false", members_send_messages: "false",
-                                    youth_send_messages: "false" }
+    s.key :appearance, defaults: {main_color: "#003F87"}
+    s.key :communication, defaults: {config_timestamp: nil, digest: true, rsvp_nag: "true", event_reminders: true,
+                                     digest_note_keep: "false",
+                                     digest_day_of_week: SendWeeklyDigestJob::DEFAULT_DAY_OF_WEEK,
+                                     digest_hour_of_day: SendWeeklyDigestJob::DEFAULT_HOUR_OF_DAY,
+                                     digest_horizon_days: DIGEST_HORIZON_DAYS.first,
+                                     digest_max_events: 0,
+                                     rsvp_nag_day_of_week: RsvpNagJob::DEFAULT_DAY_OF_WEEK,
+                                     rsvp_nag_hour_of_day: RsvpNagJob::DEFAULT_HOUR_OF_DAY}
+    s.key :locale, defaults: {time_zone: "Eastern Time (US & Canada)",
+                              meeting_location: nil, meeting_address: nil}
+    s.key :utilities, defaults: {fire_scheduled_tasks: false}
+    s.key :documents, defaults: {home_layout: "[]"}
+    s.key :permissions, defaults: {event_organizers_send_messages: "false", members_send_messages: "false",
+                                   youth_send_messages: "false"}
   end
 
   # Unit Settings → Policies: who besides admins may send messages (see MessagePolicy#sender?)
@@ -116,9 +117,23 @@ class Unit < ApplicationRecord
   # Published events for the digest: from now through the end of the horizon's last day in the
   # unit's time zone, soonest first, capped at digest_max_events.
   def digest_events
-    horizon_end = Time.use_zone(time_zone) { (digest_horizon_days - 1).days.from_now.end_of_day }
-    scope = events.published.where(starts_at: Time.current..horizon_end)
+    scope = events.published.where(starts_at: Time.current..digest_horizon_end)
     digest_max_events ? scope.limit(digest_max_events) : scope
+  end
+
+  # The events whose RSVPs the weekly digest tabulates for +member+: those they organize, or every
+  # event if their "RSVPs for all events" switch is on. Only events that take RSVPs, haven't
+  # started and fall within the digest's horizon, and only those the member may see.
+  def digest_rsvp_events_for(member)
+    scope = events.published.where(requires_rsvp: true, starts_at: Time.current..digest_horizon_end)
+    unless member.settings(:communication).receives_all_rsvps.to_s == "true"
+      scope = scope.where(id: EventOrganizer.where(unit_membership: member).select(:event_id))
+    end
+    scope.order(:starts_at).select { |event| EventPolicy.new(member, event).show? }
+  end
+
+  def digest_horizon_end
+    Time.use_zone(time_zone) { (digest_horizon_days - 1).days.from_now.end_of_day }
   end
 
   def keep_digest_note?
@@ -137,8 +152,8 @@ class Unit < ApplicationRecord
 
   def attachments
     ActiveStorage::Attachment.includes(:blob)
-                             .with_all_variant_records
-                             .where(record_type: "Event", record_id: events.collect(&:id))
+      .with_all_variant_records
+      .where(record_type: "Event", record_id: events.collect(&:id))
   end
 
   def self.current
@@ -162,7 +177,7 @@ class Unit < ApplicationRecord
   end
 
   def from_address
-    "#{slug}@#{ENV.fetch('EMAIL_DOMAIN')}"
+    "#{slug}@#{ENV.fetch("EMAIL_DOMAIN")}"
   end
 
   def messages
@@ -241,7 +256,7 @@ class Unit < ApplicationRecord
   def populate_categories
     EventCategory.seeds.each do |category|
       event_categories.create(
-        name:  category.name,
+        name: category.name,
         glyph: category.glyph,
         color: category.color
       )
