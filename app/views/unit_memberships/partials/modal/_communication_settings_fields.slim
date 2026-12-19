@@ -30,14 +30,17 @@ div.py-4
           },
           "true", "false" )
 
-div.pt-4
-  h4.font-bold.mb-2 = t(".notifications")
+/ The switch adds every event's RSVPs to the weekly digest, so it means nothing while the
+/ unit's digest is off (Settings > Automated Messages)
+- if current_unit.settings(:communication).digest.to_s == "true"
+  div.pt-4
+    h4.font-bold.mb-2 = t(".notifications")
 
-  .py-1
-    = switch( "settings[communication]", "receives_all_rsvps",
-          { label: t(".receives_all_rsvps"),
-            checked: member.settings(:communication).receives_all_rsvps == "true",
-            data: {  },
-            disabled: !member.contactable? },
-          "true", "false" )
+    .py-1
+      = switch( "settings[communication]", "receives_all_rsvps",
+            { label: t(".receives_all_rsvps"),
+              checked: member.settings(:communication).receives_all_rsvps == "true",
+              data: {  },
+              disabled: !member.contactable? },
+            "true", "false" )
 

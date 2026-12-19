@@ -1,10 +1,10 @@
 module EventRsvp::Notifiable
-  RUN_TIME = 19 # 7pm
-
   extend ActiveSupport::Concern
 
+  # Organizers used to get a 7pm email when RSVPs arrived; it went out only after a 24-hour lull,
+  # so a steady trickle was never reported (#66). They now see a table of their events' RSVPs in
+  # the weekly digest, and the event dashboard any time.
   included do
-    before_save :enqueue_organization_notification, if: :send_organizer_notification?
     after_save_commit :enqueue_confirmation
   end
 
@@ -16,20 +16,7 @@ module EventRsvp::Notifiable
     [unit_membership]
   end
 
-  def enqueue_organization_notification
-    EventRsvpOrganizerNotificationJob.set(wait_until: send_organizer_notification_at).perform_later(event)
-  end
-
   def enqueue_confirmation
     EventRsvpConfirmation.with(record: self, event_rsvp: self).deliver_later(confirmation_recipients)
-  end
-
-  def send_organizer_notification_at
-    Time.zone = unit.time_zone
-    Time.current.next_occurrence_of(hour: RUN_TIME).utc
-  end
-
-  def send_organizer_notification?
-    event.event_rsvps.recent.count.zero?
   end
 end
