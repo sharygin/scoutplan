@@ -68,7 +68,7 @@ class ProfilesController < ApplicationController
       :allow_youth_rsvps,
       :ical_suppress_declined,
       :roster_display_email, :roster_display_phone,
-      user_attributes: [:id, :first_name, :last_name, :email, :phone, :password, :password_confirmation, :first_day_of_week]
+      user_attributes: [:id, :first_name, :last_name, :nickname, :email, :phone, :password, :password_confirmation, :first_day_of_week]
     )
   end
 

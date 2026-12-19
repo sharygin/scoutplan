@@ -27,6 +27,15 @@
                 = uf.text_field :last_name, class: "rounded border p-2 w-full placeholder-stone-400 border-stone-200 dark:bg-stone-800 dark:border-stone-600", autocomplete: "off", placeholder: "Last"
 
             section
+              = uf.label :nickname, class: "block font-bold mb-1"
+              = uf.text_field :nickname,
+                              class: "rounded border p-2 w-full placeholder-stone-400 border-stone-200 dark:bg-stone-800 dark:border-stone-600",
+                              autocomplete: "off",
+                              placeholder: t("members.placeholders.nickname"),
+                              aria: { describedby: "nickname_hint" }
+              p.mt-1.text-sm.text-stone-500#nickname_hint = t("members.hints.nickname")
+
+            section
               = uf.label :email, class: "block font-bold mb-1"
               .flex.flex-col.md:flex-row.md:items-center.gap-3
                 = uf.email_field :email,

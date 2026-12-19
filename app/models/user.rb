@@ -22,6 +22,9 @@ class User < ApplicationRecord
   before_validation :check_email
   before_validation :check_password
 
+  # a cleared field means "use the first name", so store nothing rather than ""
+  normalizes :nickname, with: ->(nickname) { nickname.strip.presence }
+
   validates_presence_of :first_name, :last_name
 
   self.inheritance_column = nil
