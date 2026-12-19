@@ -5,11 +5,10 @@
 <% end %><%= t("weekly_digest_mailer.upcoming_events").upcase %>
 <% if @upcoming_events.any? %><% @upcoming_events.each do |event| rsvp_service.event = event -%>
 * <%= event.title %>, <%= event.starts_at.strftime("%a, %b %-d") %><% if event.requires_rsvp? && event.rsvp_open? && !rsvp_service.family_fully_responded? %> (Your RSVP is needed)<% end %>
+<% if @rsvp_event_ids.include?(event.id) then dashboard = EventDashboard.new(event) -%>
+  <%= t("weekly_digest_mailer.rsvp_summary.counts", adults: t("weekly_digest_mailer.rsvp_summary.adults", count: dashboard.accepted_adult_count), youth: dashboard.accepted_youth_count, declined: dashboard.declines_count, no_reply: dashboard.non_respondent_count) %>: <%= magic_url_for(@recipient, dashboard_unit_event_url(@unit, event)) %>
+<% end -%>
 <% end -%><% else %><%= t("weekly_digest_mailer.no_upcoming_events", count: @unit.digest_horizon_days) %>
-<% end %><% if @rsvp_events.any? %>
-<%= t("weekly_digest_mailer.rsvp_summary.heading").upcase %>
-<% @rsvp_events.each do |event| dashboard = EventDashboard.new(event) -%>
-* <%= event.title %>, <%= event.starts_at.strftime("%a, %b %-d") %>: <%= t("weekly_digest_mailer.rsvp_summary.line", adults: dashboard.accepted_adult_count, youth: dashboard.accepted_youth_count, declined: dashboard.declines_count, no_reply: dashboard.non_respondent_count) %>. <%= event.rsvp_open? ? t("weekly_digest_mailer.rsvp_summary.closes", when: event.rsvp_closes_at.strftime("%a, %b %-d")) : t("weekly_digest_mailer.rsvp_summary.closed") %>. <%= magic_url_for(@recipient, dashboard_unit_event_url(@unit, event)) %>
-<% end -%><% end %>
+<% end %>
 
 You're receiving this because you're an active member of <%= @unit.name %>. The links in this email are personalized to you. Please don't forward this email or share the links with others. Visit <%= magic_url_for(@recipient, unit_events_url(@unit)) %> to view the full schedule and RSVPs.
