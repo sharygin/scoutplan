@@ -262,9 +262,7 @@
                             class: "block w-full border border-paper-400 rounded p-2 placeholder-stone-400 dark:bg-stone-800 dark:border-stone-700",
                             autocomplete: "off",
                             inputmode: "numeric",
-                            placeholder: t("members.placeholders.optional"),
-                            aria: { describedby: "bsa_member_id_hint" }
-              p.mt-1.text-xs.text-stone-500#bsa_member_id_hint = t("members.hints.bsa_member_id")
+                            placeholder: t("members.placeholders.optional")
      
         = render partial: "unit_memberships/partials/modal/communication_settings_fields", locals: { f: f, member: @target_membership }
 

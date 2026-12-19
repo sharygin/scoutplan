@@ -567,7 +567,7 @@ en:
       optional: "Optional"
 
     hints:
-      bsa_member_id: "From my.scouting.org or Scoutbook, for looking up training and records. Numbers only."
+      bsa_member_id: "From my.scouting.org or Scoutbook, for looking up training and records."
 
     index:
       new_button_caption: "Add a Member"
@@ -580,7 +580,7 @@ en:
       parent_guardian:  "Parents, Guardians, and Delegates"
       add_relationship: "Add Relationship"
       return_link:      "Return to the %{unit_name} Member Roster"
-      bsa_member_id:        "BSA member ID %{id}"
+      bsa_member_id:        "BSA ID# %{id}"
       copy_bsa_member_id:   "Copy"
       bsa_member_id_copied: "Copied"
 
@@ -924,14 +924,12 @@ en:
   activerecord:
     attributes:
       user:
-        bsa_member_id: "BSA member ID"
+        bsa_member_id: "BSA ID#"
 
     errors:
       models:
         user:
           attributes:
-            bsa_member_id:
-              bsa_member_id: "should be digits only, such as 123456789"
             password:
               blank: "Your password can't be blank"
               confirmation: "Your password and confirmation don't match"
