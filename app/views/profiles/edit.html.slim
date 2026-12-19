@@ -17,6 +17,12 @@
                   url: profile_path(@member.id),
                   data: { turbo: false },
                   builder: ApplicationFormBuilder do |f|
+        - if f.object.errors.any?
+          .mb-6.rounded-lg.border.border-red-200.bg-red-50.px-4.py-3.text-sm.text-red-800(role="alert")
+            ul.list-disc.list-inside
+              - f.object.errors.full_messages.each do |message|
+                li = message
+
         .flex.flex-col.gap-6
           = f.fields_for :user, @member.user do |uf|
             section
@@ -56,6 +62,16 @@
                           checked: @profile.member.roster_display_phone,
                           class: "text-sm font-semibold whitespace-nowrap" },
                         "true", "false")
+
+            section
+              = uf.label :bsa_member_id, class: "block font-bold mb-1"
+              = uf.text_field :bsa_member_id,
+                              class: "rounded border p-2 w-full placeholder-stone-400 border-stone-200 dark:bg-stone-800 dark:border-stone-600",
+                              autocomplete: "off",
+                              inputmode: "numeric",
+                              placeholder: t("members.placeholders.optional"),
+                              aria: { describedby: "bsa_member_id_hint" }
+              p.mt-1.text-sm.text-stone-500#bsa_member_id_hint = t("members.hints.bsa_member_id")
 
           = render partial: "profiles/form/communication_settings_fields", locals: { f: f, member: @member }
           = render partial: "profiles/form/youth_rsvps", locals: { f: f, member: @member }

@@ -27,11 +27,13 @@ class ProfilesController < ApplicationController
 
   def update
     authorize @profile
-    if @member.update!(member_params)
+    if @member.update(member_params)
       update_settings
       redirect_to root_path, notice: "Member settings have been updated"
     else
-      render edit
+      # update! raised here, so a bad value (a blank name, a mistyped BSA ID)
+      # was a server error rather than the form again with what to fix
+      render :edit, status: :unprocessable_entity
     end
   end
 
@@ -68,7 +70,7 @@ class ProfilesController < ApplicationController
       :allow_youth_rsvps,
       :ical_suppress_declined,
       :roster_display_email, :roster_display_phone,
-      user_attributes: [:id, :first_name, :last_name, :email, :phone, :password, :password_confirmation, :first_day_of_week]
+      user_attributes: [:id, :first_name, :last_name, :bsa_member_id, :email, :phone, :password, :password_confirmation, :first_day_of_week]
     )
   end
 
