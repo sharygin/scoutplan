@@ -52,5 +52,20 @@ tr
         - else
           span(style="color: #57534e;") = "RSVP is closed"
 
+    / RSVP counts for the events this member organizes, or all of them with the member sheet's
+    / switch on (#66): one line here, the dashboard link beside "View details"
+    - show_rsvps = local_assigns[:rsvp_event_ids]&.include?(event.id)
+    - if show_rsvps
+      - dashboard = EventDashboard.new(event)
+      div(style="margin-top: 8px; font-size: 14px; color: #57534e;")
+        = t("weekly_digest_mailer.rsvp_summary.counts",
+            adults: t("weekly_digest_mailer.rsvp_summary.adults", count: dashboard.accepted_adult_count),
+            youth: dashboard.accepted_youth_count,
+            declined: dashboard.declines_count,
+            no_reply: dashboard.non_respondent_count)
+
     div(style="margin-top: 8px;")
       = magic_link_to(unit_membership, "View details", event_url, style: "color: #2563eb; font-weight: 600;")
+      - if show_rsvps
+        span(style="color: #57534e;") = " · "
+        = magic_link_to(unit_membership, t("weekly_digest_mailer.rsvp_summary.dashboard"), dashboard_unit_event_url(event.unit, event), style: "color: #2563eb; font-weight: 600;")

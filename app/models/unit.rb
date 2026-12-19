@@ -121,15 +121,15 @@ class Unit < ApplicationRecord
     digest_max_events ? scope.limit(digest_max_events) : scope
   end
 
-  # The events whose RSVPs the weekly digest tabulates for +member+: those they organize, or every
+  # The events whose digest cards show RSVP counts for +member+: those they organize, or every
   # event if their "RSVPs for all events" switch is on. Only events that take RSVPs, haven't
   # started and fall within the digest's horizon, and only those the member may see.
-  def digest_rsvp_events_for(member)
+  def digest_rsvp_event_ids_for(member)
     scope = events.published.where(requires_rsvp: true, starts_at: Time.current..digest_horizon_end)
     unless member.settings(:communication).receives_all_rsvps.to_s == "true"
       scope = scope.where(id: EventOrganizer.where(unit_membership: member).select(:event_id))
     end
-    scope.order(:starts_at).select { |event| EventPolicy.new(member, event).show? }
+    scope.select { |event| EventPolicy.new(member, event).show? }.map(&:id).to_set
   end
 
   def digest_horizon_end

@@ -10,12 +10,8 @@ en:
       one: No events in the next day.
       other: No events in the next %{count} days.
     rsvp_summary:
-      heading: RSVPs so far
-      event: Event
-      adults: Adults going
-      youth: Youth going
-      declined: Not going
-      no_reply: No reply
-      closes: RSVPs close %{when}
-      closed: RSVPs closed
-      line: "adults going %{adults}, youth going %{youth}, not going %{declined}, no reply %{no_reply}"
+      counts: "RSVPs so far: %{adults}, %{youth} youth going · %{declined} not going · %{no_reply} no reply"
+      adults:
+        one: "%{count} adult"
+        other: "%{count} adults"
+      dashboard: RSVP dashboard
