@@ -1,0 +1,22 @@
+/ One job on the event form (#4). `index` is the nested-attributes index; a new job in the
+/ <template> uses NEW_JOB, which the controller swaps for a unique number.
+li.event-job-item.inline-block.group.bg-brand-100.hover:bg-brand-200.text-brand-900.rounded.mr-1.mb-1.cursor-default(data-event-jobs-target="item")
+  .flex.flex-row.items-center.gap-2.pl-3.pr-px.py-1.font-medium
+    = button_tag type: "button", class: "cursor-text event-job-label", data: { action: "event-jobs#edit" } do
+      span.event-job-text = t("event_jobs.form.label", name: event_job.name, count: event_job.needed) if event_job.name.present?
+      span.event-job-note.ml-1.font-normal.text-brand-700
+        = t("event_jobs.audience_note.#{event_job.audience}") unless event_job.audience == "anyone"
+
+    = button_tag class: "p-px text-brand-600 group-hover:text-brand-950 hover:bg-brand-300 w-7 rounded text-sm",
+                 type: "button",
+                 title: t("event_jobs.form.remove"),
+                 data: { action: "event-jobs#remove" } do
+      i.fa-regular.fa-times
+
+  - base = "event[event_jobs_attributes][#{index}]"
+  = hidden_field_tag "#{base}[id]", event_job.id, id: nil, class: "event-job-id" if event_job.persisted?
+  = hidden_field_tag "#{base}[name]", event_job.name, id: nil, class: "event-job-name"
+  = hidden_field_tag "#{base}[needed]", event_job.needed, id: nil, class: "event-job-needed"
+  = hidden_field_tag "#{base}[audience]", event_job.audience, id: nil, class: "event-job-audience"
+  = hidden_field_tag "#{base}[position]", event_job.position, id: nil, class: "event-job-position"
+  = hidden_field_tag "#{base}[_destroy]", false, id: nil, class: "event-job-destroy"

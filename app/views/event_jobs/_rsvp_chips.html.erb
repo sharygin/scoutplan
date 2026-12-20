@@ -1,0 +1,43 @@
+<%# Jobs on the RSVP sheet (#4): chips under someone marked going, like the time slots. Shown by
+    the CSS below whenever an "accepted" input in this person's row is checked: the Going! button,
+    or on an event with time slots in the switch style, any slot switched on. %>
+<% jobs = event.event_jobs.includes(:signups).select { |job| job.open_to?(member) } %>
+<% if jobs.any? %>
+  <div class="rsvp-job-chips order-last ml-6 pb-2">
+    <p class="text-xs font-semibold uppercase tracking-wider text-paper-500 mb-1"><%= t("event_jobs.rsvp.heading") %></p>
+    <%= hidden_field_tag "event_jobs[#{member.id}][]", "", id: nil %>
+    <div class="flex flex-wrap gap-1.5 text-sm">
+      <% jobs.each do |job| %>
+        <% signup = job.signup_for(member) %>
+        <% if signup&.confirmed? %>
+          <span class="px-2 py-1 rounded border border-fuchsia-300 bg-fuchsia-50 text-fuchsia-800 font-medium">
+            <i class="fa-solid fa-check fa-fw text-xs"></i>
+            <%= t("event_jobs.rsvp.confirmed", name: job.name) %>
+          </span>
+        <% elsif signup.nil? && job.filled? %>
+          <span class="px-2 py-1 rounded border border-dashed border-paper-300 text-paper-400">
+            <%= t("event_jobs.rsvp.filled", name: job.name) %>
+          </span>
+        <% else %>
+          <%= label_tag "rsvp_job_#{member.id}_#{job.id}",
+                        class: "rsvp-job-chip cursor-pointer px-2 py-1 rounded border border-paper-300 text-paper-700 has-[input:checked]:border-lime-600 has-[input:checked]:bg-lime-50 has-[input:checked]:text-lime-800 has-[input:checked]:font-medium has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-brand-500" do %>
+            <%= check_box_tag "event_jobs[#{member.id}][]", job.id, signup.present?,
+                              id: "rsvp_job_#{member.id}_#{job.id}", class: "sr-only",
+                              disabled: !policy.create? %>
+            <i class="rsvp-job-check fa-solid fa-check fa-fw text-xs"></i>
+            <%= job.filled? ? t("event_jobs.rsvp.filled", name: job.name) : t("event_jobs.rsvp.needed", name: job.name, count: job.remaining) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<% if first %>
+  <style>
+    .rsvp-job-chips { display: none; }
+    .member-rsvp-item:has(input[value="accepted"]:checked) .rsvp-job-chips { display: block; }
+    .rsvp-job-chip .rsvp-job-check { display: none; }
+    .rsvp-job-chip:has(input:checked) .rsvp-job-check { display: inline-block; }
+  </style>
+<% end %>

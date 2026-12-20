@@ -8,6 +8,8 @@ section.w-full.grid.grid-cols-1.lg:grid-cols-9.gap-px.overflow-y-scroll.md:overf
   #rsvps_accepted_column.md:col-span-3.text-xl.member-column.bg-stone-100.md:h-full.md:overflow-y-scroll.group(class="[&.droptarget]:bg-green-100")
     = render partial: "event_dashboard/header_accepted", locals: { event_dashboard: @event_dashboard }
 
+    = render partial: "event_jobs/dashboard", locals: { event: @event } if @event.jobs?
+
     ol#rsvps_accepted.p-4.divide-y.dark:divide-stone-700(data-controller="sorted-list")
       - if @event.shifts.any?
         - @event.shifts.each do |shift|

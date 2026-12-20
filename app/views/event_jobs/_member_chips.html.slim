@@ -1,0 +1,13 @@
+/ One family member's jobs on the event page (#4): confirmed in the organizer-badge look,
+/ volunteered dashed until an organizer confirms.
+- signups = event.event_jobs.includes(:signups).filter_map { |job| [job, job.signup_for(member)] if job.signup_for(member) }
+- if signups.any?
+  tr
+    td.pb-2(colspan="2")
+      - signups.each do |job, signup|
+        - if signup.confirmed?
+          span.inline-block.px-1.5.py-0.5.mr-1.mb-1.text-xs.font-medium.uppercase.tracking-wider.bg-fuchsia-50.text-fuchsia-800.rounded.border.border-fuchsia-300
+            = job.name
+        - else
+          span.inline-block.px-1.5.py-0.5.mr-1.mb-1.text-xs.text-stone-500.rounded.border.border-dashed.border-stone-300
+            = t("event_jobs.show.volunteered", name: job.name)
