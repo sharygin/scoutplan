@@ -12,8 +12,10 @@ section.pt-2.pt-4.border-t.mt-4
                              unchecked_value: "false",
                              data: { body_class: "event-time-shifts" } }
 
-      = hidden_field :event, :shift_name, value: "shifts", data: { target: "event-shift.eventShiftName" }
-      
+      / The name shown is the name saved: this used to always send "shifts", so a renamed set
+      / reverted on the next save (#69)
+      = hidden_field :event, :shift_name, value: @event.shift_name, data: { event_shift_target: "eventShiftName" }
+
       = button_tag class: "event-shift-fields text-xs text-stone-400 hover:text-stone-800 ml-auto",
                    type: "button",
                    data: { action: "event-shift#renameEventShifts" } do
@@ -23,12 +25,24 @@ section.pt-2.pt-4.border-t.mt-4
       ul.text-sm#existing_event_shifts(data-event-shift-target="list")
         = render @event.event_shifts
 
-      = button_tag class: "mt-4", type: "button", data: { action: "event-shift#addOption" } do
+      = button_tag class: "group mt-4", type: "button", data: { action: "event-shift#addOption" } do
         i.fa-layers.fa-fw.mr-1
           i.fa-solid.fa-circle.text-white.group-hover:text-brand-500(data-fa-transform="grow-3")
           i.fa-regular.fa-plus.text-brand-500.group-hover:text-white
 
         = "Add an option"
+
+    / Asks for a name when adding or renaming, in place of window.prompt. It sits inside the event
+    / form, so it has no form of its own: its input has no name (nothing is sent with the event)
+    / and Enter saves instead of submitting the event. It starts hidden, which the controller
+    / lifts on connect, so without script its Save button is never mistaken for the event's.
+    dialog.p-0.rounded-lg.shadow-xl.backdrop:bg-black/30(hidden class="w-[calc(100%-2rem)] max-w-sm" data-event-shift-target="dialog" aria-labelledby="event_shift_dialog_label")
+      .p-5
+        label#event_shift_dialog_label.block.mb-2.font-semibold(for="event_shift_dialog_input" data-event-shift-target="dialogLabel")
+        input#event_shift_dialog_input.block.w-full.rounded.border.border-stone-300.text-sm(type="text" autocomplete="off" data-event-shift-target="dialogInput" data-action="keydown.enter->event-shift#save:prevent")
+        .flex.justify-end.gap-2.mt-5
+          = button_tag "Cancel", type: "button", class: "px-4 py-2 rounded text-sm font-medium text-stone-700 hover:bg-stone-100", data: { action: "event-shift#cancel" }
+          = button_tag "Save", type: "button", class: "px-4 py-2 rounded text-sm font-medium bg-brand-500 hover:bg-brand-600 text-white", data: { action: "event-shift#save" }
 
 css:
   .event-shift-fields {

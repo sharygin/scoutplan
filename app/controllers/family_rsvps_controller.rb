@@ -15,8 +15,6 @@ class FamilyRsvpsController < EventContextController
       process_params(unit_membership_id.to_i, rsvp_attributes)
     end
 
-    process_event_shifts
-
     @event_dashboard = EventDashboard.new(@event)
   end
 
@@ -28,25 +26,6 @@ class FamilyRsvpsController < EventContextController
 
   def delete_rsvp(unit_membership_id)
     @event.rsvps.find_by(unit_membership_id: unit_membership_id)&.destroy
-  end
-
-  def process_event_shifts
-    member_params = params.dig(:event, :members)
-    return unless member_params.present?
-
-    member_params.each do |member_id, responses|
-      rsvp = @event.rsvps.find_or_initialize_by(unit_membership_id: member_id)
-      accepted_shift_ids = responses[:shifts].select do |_shift_id, response_h|
-        response_h[:response] == "accepted"
-      end.keys
-      response = accepted_shift_ids.empty? ? "declined" : "accepted"
-      rsvp.assign_attributes(
-        respondent:      current_member,
-        response:        response,
-        event_shift_ids: accepted_shift_ids
-      )
-      rsvp.save!
-    end
   end
 
   def process_params(unit_membership_id, rsvp_attributes)
@@ -61,7 +40,22 @@ class FamilyRsvpsController < EventContextController
       response:   rsvp_attributes[:response],
       note:       params[:note]
     )
+
+    # On a shift event, Going! carries the time slots picked, and needs at least one; the form
+    # asks before sending, so one without is left as it was. Regrets clears them. (#69)
+    if @event.shifts?
+      shift_ids = (rsvp_attributes[:response] == "accepted") ? requested_shift_ids(rsvp_attributes) : []
+      return if rsvp_attributes[:response] == "accepted" && shift_ids.empty?
+
+      rsvp.event_shift_ids = shift_ids
+    end
+
     @rsvps << rsvp if rsvp.changed? && rsvp.save
+  end
+
+  # Only this event's shifts, whatever the form sent
+  def requested_shift_ids(rsvp_attributes)
+    Array(rsvp_attributes[:event_shift_ids]).map(&:to_i) & @event.event_shift_ids
   end
 
   def find_unit_membership
@@ -73,5 +67,3 @@ class FamilyRsvpsController < EventContextController
       end
   end
 end
-
-# "event"=>{"members"=>{"1"=>{"shifts"=>{"4"=>{"response"=>"accepted"}, "5"=>{"response"=>"declined"}, "6"=>{"response"=>"declined"}}}, "7"=>{"shifts"=>{"4"=>{"response"=>"declined"}, "5"=>{"response"=>"declined"}, "6"=>{"response"=>"declined"}}}, "6"=>{"shifts"=>{"4"=>{"response"=>"declined"}, "5"=>{"response"=>"declined"}, "6"=>{"response"=>"declined"}}}}}

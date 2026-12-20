@@ -6,7 +6,7 @@
     notes = rsvps.map(&:note).uniq.compact.join(", ")
 %>
 
-<ul class="space-y-1">
+<ul class="space-y-1"<% if event.shifts? %> data-controller="rsvp-shifts" data-action="change->rsvp-shifts#update"<% end %>>
   <% family.each_with_index do |family_member, index| %>
     <% existing_rsvp = event.rsvps.find_by(unit_membership: family_member) %>
     <% rsvp = event.rsvps.build( unit_membership: family_member,
@@ -24,20 +24,6 @@
         </div>
 
         <div>
-          <%# switch %>
-          <% if @event.shifts? %>
-            <% @event.shifts.each do |shift| %>
-              <div class="py-1 ml-1 text-sm">
-                <%= render partial: "components/switch", locals: { checked: existing_rsvp&.event_shift_ids&.include?(shift.id),
-                                                                   label: shift.name,
-                                                                   object_name: "event[members][#{family_member.id}][shifts][#{shift.id}]",
-                                                                   method: "response",
-                                                                   checked_value: "accepted",
-                                                                   unchecked_value: "declined",
-                                                                   disabled: !policy.create? } %>
-              </div>
-            <% end # each shift %>
-          <% else %>
             <% if existing_rsvp&.pending_approval? %>
               <div class="inline-block text-yellow-700 dark:text-yellow-500 text-sm mx-2">
                 <i class="fa-regular fa-info-circle inline-block px-1"></i>
@@ -98,9 +84,29 @@
                 <i class="fa-solid fa-fw fa-user-check text-lime-600 mr-5"></i>
               </div>
             </div>
-          <% end %>
         </div>
       </div>
+
+      <%# Time slots: chips under each person marked Going!, shown by the CSS below (#69) %>
+      <% if event.shifts? %>
+        <div class="rsvp-shift-chips ml-6 pb-2" data-rsvp-shifts>
+          <p class="text-xs font-semibold uppercase tracking-wider text-paper-500 mb-1"><%= event.shift_name %></p>
+          <div class="flex flex-wrap gap-1.5 text-sm">
+            <% event.shifts.each do |shift| %>
+              <%= label_tag "rsvp_shift_#{family_member.id}_#{shift.id}",
+                            class: "rsvp-chip cursor-pointer px-2 py-1 rounded border border-paper-300 text-paper-700 has-[input:checked]:border-lime-600 has-[input:checked]:bg-lime-50 has-[input:checked]:text-lime-800 has-[input:checked]:font-medium has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-brand-500" do %>
+                <%= check_box_tag "unit_memberships[#{family_member.id}][event_shift_ids][]", shift.id,
+                                  existing_rsvp&.event_shift_ids&.include?(shift.id),
+                                  id: "rsvp_shift_#{family_member.id}_#{shift.id}", class: "sr-only",
+                                  disabled: !policy.create? %>
+                <i class="rsvp-chip-check fa-solid fa-check fa-fw text-xs"></i>
+                <%= shift.name %>
+              <% end %>
+            <% end %>
+          </div>
+          <p class="rsvp-shift-error hidden mt-1 text-xs text-red-700"><%= t("events.rsvp.pick_a_shift", shifts: event.shift_name.downcase) %></p>
+        </div>
+      <% end %>
     </li>
   <% end %>
 </ul>
@@ -116,6 +122,12 @@
 </div>
 
 <style>
+  /* Time-slot chips show only under someone marked Going! (#69) */
+  .rsvp-shift-chips { display: none; }
+  .member-rsvp-item:has(input[value="accepted"]:checked) .rsvp-shift-chips { display: block; }
+  .rsvp-chip .rsvp-chip-check { display: none; }
+  .rsvp-chip:has(input:checked) .rsvp-chip-check { display: inline-block; }
+
   /* Forward-sibling: dim Regrets label when Going! (next sibling) is checked */
   .rsvp-label:has(~ .rsvp-label input:checked) {
     color: #a8a29e;

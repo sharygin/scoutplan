@@ -307,6 +307,7 @@ en:
 
     rsvp:
       note_placeholder: "e.g. \"Need a ride\", \"Arriving late\", etc."
+      pick_a_shift:     "Pick at least one of the %{shifts}, or choose Regrets."
       no_response:      "No response"
       closed:           "RSVPs are closed"
       past:             "Event has already occurred"
