@@ -68,6 +68,11 @@ tr
             declined: dashboard.declines_count,
             no_reply: dashboard.non_respondent_count)
 
+      / Jobs still short of confirmed people, for the same readers (#66, jobs from #4)
+      - if (unfilled = event.unfilled_jobs_summary)
+        div(style="margin-top: 4px; font-size: 14px; color: #b45309; font-weight: 600;")
+          = t("event_jobs.mail.unfilled", jobs: unfilled)
+
     div(style="margin-top: 8px;")
       = magic_link_to(unit_membership, "View details", event_url, style: "color: #2563eb; font-weight: 600;")
       - if show_rsvps

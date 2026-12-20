@@ -43,6 +43,9 @@ en:
       assign: "Assign"
       assign_prompt: "Pick someone going"
       nobody_to_assign: "Everyone going is already on this job."
+    mail:
+      unfilled: "Jobs not filled: %{jobs}."
+      confirm_on_dashboard: "Confirm volunteers on the RSVP dashboard"
   event_job_mailer:
     confirmation_email:
       subject: "[%{unit}] You're on as %{job} for %{event}"
