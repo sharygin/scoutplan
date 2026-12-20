@@ -1,7 +1,7 @@
 <% presenter = EventPresenter.new(@event, @recipient) %>
 <% presenter.plain_text = true %>
 
-<%= string_for_time_internal_from_day(@event.starts_at).capitalize %>: <%= @event.title %>
+<%= string_for_time_internal_from_day(@event.starts_at).capitalize %>: <%= @event.title %><% if @organizing %> (<%= t("weekly_digest_mailer.organizing") %>)<% end %>
 <%= presenter.months_and_dates %> (<%= presenter.days_to_s %>)
 Full details at <%= magic_url_for(@recipient, unit_event_url(@unit, @event)) %>
 <% if @unfilled_jobs %>
