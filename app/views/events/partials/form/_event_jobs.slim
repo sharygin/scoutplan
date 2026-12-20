@@ -6,8 +6,8 @@ section.pt-4.border-t.mt-4(data-controller="event-jobs" data-event-jobs-labels-v
   h4.font-medium = t("event_jobs.form.heading")
   p.mt-1.text-xs.text-stone-600
     = t("event_jobs.form.hint")
-    br
-    em = t("event_jobs.form.approval")
+    = " "
+    span.text-red-600 = t("event_jobs.form.approval")
 
   ul.text-sm.mt-3(data-event-jobs-target="list")
     - event.event_jobs.each_with_index do |job, index|
