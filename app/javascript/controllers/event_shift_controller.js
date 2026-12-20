@@ -3,7 +3,7 @@ import { post } from "@rails/request.js"
 
 // Time slots on the event form. Adding and renaming ask for a name in a <dialog> (#69).
 export default class extends Controller {
-  static targets = [ "list", "eventShiftName", "dialog", "dialogLabel", "dialogInput" ];
+  static targets = [ "list", "heading", "eventShiftName", "dialog", "dialogLabel", "dialogInput" ];
 
   // The dialog is rendered hidden, for clients without script; a closed <dialog> stays out of
   // sight on its own.
@@ -25,7 +25,7 @@ export default class extends Controller {
 
   renameEventShifts() {
     this.ask("Name for these options", this.eventShiftNameTarget.value, (name) => {
-      this.element.querySelector("#event_shift_switch .label-text").textContent = name;
+      this.headingTarget.textContent = name;
       this.eventShiftNameTarget.value = name;
     });
   }
@@ -40,10 +40,17 @@ export default class extends Controller {
     });
   }
 
+  // A saved option is marked for removal when the event saves; one added since, never saved,
+  // just goes. (The `hidden` attribute, not the class: the chip's inline-block outranked the
+  // class, so a removed option stayed on screen.)
   removeOption(event) {
     const shiftElem = event.target.closest(".event-shift-item");
-    shiftElem.classList.toggle("hidden", true);
-    shiftElem.querySelector(".event-shift-destroy").value = "1";
+    if (shiftElem.querySelector(".event-shift-id")?.value) {
+      shiftElem.hidden = true;
+      shiftElem.querySelector(".event-shift-destroy").value = "1";
+    } else {
+      shiftElem.remove();
+    }
   }
 
   // The dialog
