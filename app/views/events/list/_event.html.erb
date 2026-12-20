@@ -41,6 +41,7 @@
 
     <h3 class="font-serif font-bold text-lg mb-1">
       <span class="<%= "line-through text-paper-500" if event.cancelled? %>"><%= event.title %></span>
+      <%= render partial: "components/organizer_badge" if organizing?(event) %>
       <%= render partial: "components/cancelled_badge" if event.cancelled? %>
     </h3>
     
