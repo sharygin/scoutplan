@@ -29,6 +29,13 @@ class EventReminderMailer < ApplicationMailer
     @unit = @event.unit
     @family = @recipient.family
     @family_rsvps = @event.rsvps.where(unit_membership_id: @family.pluck(:id)) || []
+    @unfilled_jobs = @event.unfilled_jobs_summary if sees_event_rsvps?
+  end
+
+  # Organizers of the event, and members with "Include RSVPs for all events" on, see what's
+  # still unfilled, as on their digest cards (#66).
+  def sees_event_rsvps?
+    @event.organizer?(@recipient) || @recipient.settings(:communication).receives_all_rsvps.to_s == "true"
   end
 
   ### mail methods

@@ -4,6 +4,10 @@
 <%= string_for_time_internal_from_day(@event.starts_at).capitalize %>: <%= @event.title %>
 <%= presenter.months_and_dates %> (<%= presenter.days_to_s %>)
 Full details at <%= magic_url_for(@recipient, unit_event_url(@unit, @event)) %>
+<% if @unfilled_jobs %>
+<%= t("event_jobs.mail.unfilled", jobs: @unfilled_jobs) %>
+<%= t("event_jobs.mail.confirm_on_dashboard") %>: <%= magic_url_for(@recipient, dashboard_unit_event_url(@unit, @event)) %>
+<% end %>
 <% if @event.requires_rsvp? %>
 -----------------------------------------------------------------------
 Your family's RSVPs:

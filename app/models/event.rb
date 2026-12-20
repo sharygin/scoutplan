@@ -263,6 +263,15 @@ class Event < ApplicationRecord
     event_jobs.includes(:signups).reject(&:filled?)
   end
 
+  # For the "Jobs not filled" line in the digest and reminders (#66): "2 drivers (1 volunteered)
+  # and 1 cashier (0 volunteered)", or nil when there are no jobs or every one is filled.
+  def unfilled_jobs_summary
+    jobs = unfilled_jobs
+    return if jobs.empty?
+
+    jobs.map { |job| "#{job.remaining_phrase} (#{I18n.t("event_jobs.show.volunteered_count", count: job.volunteered_count)})" }.to_sentence
+  end
+
   ### temporal state
 
   def today?

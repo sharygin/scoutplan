@@ -7,6 +7,9 @@
 * <%= event.title %><% if @organized_event_ids.include?(event.id) %> (<%= t("weekly_digest_mailer.organizing") %>)<% end %>, <%= event.starts_at.strftime("%a, %b %-d") %><% if event.requires_rsvp? && event.rsvp_open? && !rsvp_service.family_fully_responded? %> (Your RSVP is needed)<% end %>
 <% if @rsvp_event_ids.include?(event.id) then dashboard = EventDashboard.new(event) -%>
   <%= t("weekly_digest_mailer.rsvp_summary.counts", adults: t("weekly_digest_mailer.rsvp_summary.adults", count: dashboard.accepted_adult_count), youth: dashboard.accepted_youth_count, declined: dashboard.declines_count, no_reply: dashboard.non_respondent_count) %>: <%= magic_url_for(@recipient, dashboard_unit_event_url(@unit, event)) %>
+<% if (unfilled = event.unfilled_jobs_summary) -%>
+  <%= t("event_jobs.mail.unfilled", jobs: unfilled) %>
+<% end -%>
 <% end -%>
 <% end -%><% else %><%= t("weekly_digest_mailer.no_upcoming_events", count: @unit.digest_horizon_days) %>
 <% end %>
