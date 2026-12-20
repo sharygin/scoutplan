@@ -125,4 +125,11 @@ module EventsHelper
   def zoom_link?(url)
     url =~ %r{https://.*\.zoom.us/j/.*}
   end
+
+  # Whether the signed-in member is one of +event+'s organizers (#68). One query a request,
+  # however many event rows ask.
+  def organizing?(event)
+    @organized_event_ids ||= current_member ? current_member.event_organizers.pluck(:event_id).to_set : Set.new
+    @organized_event_ids.include?(event.id)
+  end
 end

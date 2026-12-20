@@ -323,6 +323,8 @@ en:
       no_events:            "No events are planned right now."
       draft:                "Draft"
       cancelled:            "Cancelled"
+      organizer:            "Organizer"
+      organizer_title:      "You're an organizer for this event"
       description_present:  "This event has notes to read"
       download_pdf:         "Download a Printable PDF"
       show_earlier:         "See earlier past events"

@@ -6,6 +6,8 @@ en:
   weekly_digest_mailer:
     announcements: Announcements
     upcoming_events: Upcoming Events
+    organizer: Organizer
+    organizing: you're organizing
     no_upcoming_events:
       one: No events in the next day.
       other: No events in the next %{count} days.
