@@ -1,42 +1,37 @@
-section.pt-2.pt-4.border-t.mt-4
+/ Options people going pick from, such as time slots (#69). There is no switch: the chips are
+/ the setting, so with any here Going! asks for at least one, and removing the last turns it off.
+/ (The switch this replaces only hid the section; time slots it hid still applied.)
+section.pt-4.border-t.mt-4
   div(data-controller="event-shift")
-    .flex.flex-row.gap-0.items-center
-      div.flex.flex-row.items-center
-        #event_shift_switch
-          = render partial: "components/switch",
-                   locals: { checked: @event.shifts?,
-                             label: @event.shift_name,
-                             object_name: "",
-                             method: "time_shifts",
-                             checked_value: "true",
-                             unchecked_value: "false",
-                             data: { body_class: "event-time-shifts" } }
+    header.flex.flex-row.items-baseline.justify-between.gap-2
+      h4.font-medium(data-event-shift-target="heading") = @event.shift_name
 
       / The name shown is the name saved: this used to always send "shifts", so a renamed set
-      / reverted on the next save (#69)
+      / reverted on the next save
       = hidden_field :event, :shift_name, value: @event.shift_name, data: { event_shift_target: "eventShiftName" }
 
-      = button_tag class: "event-shift-fields text-xs text-stone-400 hover:text-stone-800 ml-auto",
+      = button_tag class: "text-xs text-stone-500 hover:text-stone-800 underline",
                    type: "button",
                    data: { action: "event-shift#renameEventShifts" } do
-        = "Rename"
+        = t("events.form.shifts.rename")
 
-    .event-shift-fields.mt-4
-      ul.text-sm#existing_event_shifts(data-event-shift-target="list")
-        = render @event.event_shifts
+    p.mt-1.text-xs.text-stone-600 = t("events.form.shifts.hint")
 
-      = button_tag class: "group mt-4", type: "button", data: { action: "event-shift#addOption" } do
-        i.fa-layers.fa-fw.mr-1
-          i.fa-solid.fa-circle.text-white.group-hover:text-brand-500(data-fa-transform="grow-3")
-          i.fa-regular.fa-plus.text-brand-500.group-hover:text-white
+    ul.text-sm.mt-3#existing_event_shifts(data-event-shift-target="list")
+      = render @event.event_shifts
 
-        = "Add an option"
+    = button_tag class: "group mt-2", type: "button", data: { action: "event-shift#addOption" } do
+      i.fa-layers.fa-fw.mr-1
+        i.fa-solid.fa-circle.text-white.group-hover:text-brand-500(data-fa-transform="grow-3")
+        i.fa-regular.fa-plus.text-brand-500.group-hover:text-white
+
+      = "Add an option"
 
     / Asks for a name when adding or renaming, in place of window.prompt. It sits inside the event
     / form, so it has no form of its own: its input has no name (nothing is sent with the event)
     / and Enter saves instead of submitting the event. It starts hidden, which the controller
     / lifts on connect, so without script its Save button is never mistaken for the event's.
-    dialog.p-0.rounded-lg.shadow-xl.backdrop:bg-black/30(hidden class="w-[calc(100%-2rem)] max-w-sm" data-event-shift-target="dialog" aria-labelledby="event_shift_dialog_label")
+    dialog.m-auto.p-0.rounded-lg.shadow-xl.backdrop:bg-black/30(hidden class="w-[calc(100%-2rem)] max-w-sm" data-event-shift-target="dialog" aria-labelledby="event_shift_dialog_label")
       .p-5
         label#event_shift_dialog_label.block.mb-2.font-semibold(for="event_shift_dialog_input" data-event-shift-target="dialogLabel")
         input#event_shift_dialog_input.block.w-full.rounded.border.border-stone-300.text-sm(type="text" autocomplete="off" data-event-shift-target="dialogInput" data-action="keydown.enter->event-shift#save:prevent")
@@ -44,11 +39,3 @@ section.pt-2.pt-4.border-t.mt-4
           = button_tag "Cancel", type: "button", class: "px-4 py-2 rounded text-sm font-medium text-stone-700 hover:bg-stone-100", data: { action: "event-shift#cancel" }
           = button_tag "Save", type: "button", class: "px-4 py-2 rounded text-sm font-medium bg-brand-500 hover:bg-brand-600 text-white", data: { action: "event-shift#save" }
 
-css:
-  .event-shift-fields {
-    display: none;
-  }
-
-  body:has(#time_shifts:checked) .event-shift-fields {
-    display: block;
-  }
