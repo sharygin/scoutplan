@@ -18,6 +18,7 @@ class FamilyRsvpsController < EventContextController
     process_event_shifts
 
     @event_dashboard = EventDashboard.new(@event)
+    process_event_jobs
   end
 
   def show
@@ -25,6 +26,33 @@ class FamilyRsvpsController < EventContextController
   end
 
   private
+
+  # Jobs each person offers to help with (#4), sent as event_jobs[member id][] = job ids. Runs
+  # after the RSVPs are saved: only someone now going can be on a job (Regrets has already taken
+  # them off), a job confirmed by an organizer stays as it is, and a job already filled takes
+  # no new volunteers.
+  def process_event_jobs
+    return unless params[:event_jobs].respond_to?(:each_pair)
+
+    family_ids = @member.family(include_self: true).map(&:id)
+    jobs = @event.event_jobs.includes(:signups).to_a
+
+    params[:event_jobs].each_pair do |member_id, job_ids|
+      member_id = member_id.to_i
+      next unless family_ids.include?(member_id)
+      next unless @event.rsvps.find_by(unit_membership_id: member_id)&.going?
+
+      wanted = Array(job_ids).map(&:to_i)
+      jobs.each do |job|
+        signup = job.signup_for(member_id)
+        if wanted.include?(job.id)
+          job.signups.create(unit_membership_id: member_id) if signup.nil? && !job.filled?
+        elsif signup && !signup.confirmed?
+          signup.destroy
+        end
+      end
+    end
+  end
 
   def delete_rsvp(unit_membership_id)
     @event.rsvps.find_by(unit_membership_id: unit_membership_id)&.destroy

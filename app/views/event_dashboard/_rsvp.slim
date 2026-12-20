@@ -1,5 +1,7 @@
 li.member-item.filterable-item.flex.flex-row.justify-between.items-center.group(draggable="false" id="#{dom_id(rsvp)}" data-sort-text="#{rsvp.unit_membership.last_name.downcase} #{rsvp.unit_membership.first_name.downcase}" data-action="dragstart->dashboard-drop#dragstart")
-  = link_to unit_event_family_rsvp_path(@event.unit, @event, unit_membership_id: rsvp.unit_membership_id),
+  / FamilyRsvpsController#show reads unit_membership_id; the route still wants an :id, which the
+  / dashboard page happened to supply from its own URL and the RSVP form's response didn't (#69)
+  = link_to unit_event_family_rsvp_path(@event.unit, @event, rsvp.unit_membership_id, unit_membership_id: rsvp.unit_membership_id),
             class: "block p-2 -mx-2",
             id: dom_id(rsvp),
             draggable: true,

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_09_07_140000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_20_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -228,6 +228,30 @@ ActiveRecord::Schema[8.2].define(version: 2026_09_07_140000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "send_reminders", default: true
+  end
+
+  create_table "event_job_signups", force: :cascade do |t|
+    t.bigint "event_job_id", null: false
+    t.bigint "unit_membership_id", null: false
+    t.datetime "confirmed_at"
+    t.bigint "confirmed_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["confirmed_by_id"], name: "index_event_job_signups_on_confirmed_by_id"
+    t.index ["event_job_id", "unit_membership_id"], name: "index_event_job_signups_on_event_job_id_and_unit_membership_id", unique: true
+    t.index ["event_job_id"], name: "index_event_job_signups_on_event_job_id"
+    t.index ["unit_membership_id"], name: "index_event_job_signups_on_unit_membership_id"
+  end
+
+  create_table "event_jobs", force: :cascade do |t|
+    t.bigint "event_id", null: false
+    t.string "name", null: false
+    t.integer "needed", default: 1, null: false
+    t.string "audience", default: "anyone", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_event_jobs_on_event_id"
   end
 
   create_table "event_locations", force: :cascade do |t|
@@ -783,6 +807,10 @@ ActiveRecord::Schema[8.2].define(version: 2026_09_07_140000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "event_job_signups", "event_jobs"
+  add_foreign_key "event_job_signups", "unit_memberships"
+  add_foreign_key "event_job_signups", "unit_memberships", column: "confirmed_by_id"
+  add_foreign_key "event_jobs", "events"
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_failed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

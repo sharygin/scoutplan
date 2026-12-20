@@ -16,7 +16,9 @@
 
     <% policy = EventRsvpPolicy.new(current_member, rsvp) %>
 
-    <li class="relative member-rsvp-item text-sm md:text-base">
+    <li class="relative member-rsvp-item text-sm md:text-base flex flex-col">
+      <%# Jobs this person can offer to help with; order-last puts them below the rest (#4) %>
+      <%= render partial: "event_jobs/rsvp_chips", locals: { event: event, member: family_member, policy: policy, first: index.zero? } if event.jobs? %>
       <div class="flex flex-row justify-between items-center py-2 gap-2 md:gap-20">
         <div>
           <i class="fa-regular fa-user text-brand-500 mr-1"></i>

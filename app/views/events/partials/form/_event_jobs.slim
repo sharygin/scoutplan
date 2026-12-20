@@ -1,0 +1,48 @@
+/ Jobs the event needs filled (#4). Each is a chip; adding or editing one opens the dialog
+/ below, and the chips carry the nested attributes the event form sends.
+- labels = { label: t("event_jobs.form.label"), new: t("event_jobs.form.new"), edit: t("event_jobs.form.edit"),
+            adults: t("event_jobs.audience_note.adults"), youth: t("event_jobs.audience_note.youth") }
+section.pt-4.border-t.mt-4(data-controller="event-jobs" data-event-jobs-labels-value=labels.to_json)
+  header.flex.flex-row.items-baseline.justify-between
+    h4.font-medium = t("event_jobs.form.heading")
+    p.text-xs.text-stone-500 = t("event_jobs.form.hint")
+
+  ul.text-sm.mt-3(data-event-jobs-target="list")
+    - event.event_jobs.each_with_index do |job, index|
+      = render partial: "event_jobs/form_item", locals: { event_job: job, index: index }
+
+  template(data-event-jobs-target="template")
+    = render partial: "event_jobs/form_item", locals: { event_job: EventJob.new(name: "", needed: 1), index: "NEW_JOB" }
+
+  = button_tag class: "group mt-2", type: "button", data: { action: "event-jobs#add" } do
+    i.fa-layers.fa-fw.mr-1
+      i.fa-solid.fa-circle.text-white.group-hover:text-brand-500(data-fa-transform="grow-3")
+      i.fa-regular.fa-plus.text-brand-500.group-hover:text-white
+
+    = t("event_jobs.form.add")
+
+  / Sits inside the event form, so it has no form of its own: its fields have no names and
+  / Enter saves instead of submitting the event. Rendered hidden for clients without script;
+  / the controller lifts that, and a closed <dialog> stays out of sight on its own.
+  dialog.p-0.rounded-lg.shadow-xl.backdrop:bg-black/30(hidden class="w-[calc(100%-2rem)] max-w-sm" data-event-jobs-target="dialog" aria-labelledby="event_job_dialog_title")
+    .p-5.space-y-4.text-sm
+      h4#event_job_dialog_title.font-semibold.text-base(data-event-jobs-target="dialogTitle")
+
+      div
+        label.block.mb-1(for="event_job_dialog_name") = t("event_jobs.form.name")
+        input#event_job_dialog_name.block.w-full.rounded.border.border-stone-300.text-sm(type="text" autocomplete="off" placeholder=t("event_jobs.form.name_placeholder") data-event-jobs-target="nameInput" data-action="keydown.enter->event-jobs#save:prevent")
+
+      .flex.flex-row.gap-4
+        div
+          label.block.mb-1(for="event_job_dialog_needed") = t("event_jobs.form.needed")
+          input#event_job_dialog_needed.block.w-20.rounded.border.border-stone-300.text-sm(type="number" min="1" step="1" data-event-jobs-target="neededInput" data-action="keydown.enter->event-jobs#save:prevent")
+
+        .grow
+          label.block.mb-1(for="event_job_dialog_audience") = t("event_jobs.form.audience")
+          select#event_job_dialog_audience.block.w-full.rounded.border.border-stone-300.text-sm(data-event-jobs-target="audienceInput")
+            - EventJob::AUDIENCES.each do |audience|
+              option(value=audience) = t("event_jobs.audience.#{audience}")
+
+      .flex.justify-end.gap-2.pt-1
+        = button_tag t("global.cancel", default: "Cancel"), type: "button", class: "px-4 py-2 rounded font-medium text-stone-700 hover:bg-stone-100", data: { action: "event-jobs#cancel" }
+        = button_tag t("event_jobs.form.done"), type: "button", class: "px-4 py-2 rounded font-medium bg-brand-500 hover:bg-brand-600 text-white", data: { action: "event-jobs#save" }

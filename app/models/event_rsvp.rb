@@ -14,6 +14,8 @@ class EventRsvp < ApplicationRecord
 
   before_save :enforce_approval_policy
   after_commit :record_rsvp_activity
+  after_save :leave_event_jobs, unless: :going?
+  after_destroy :leave_event_jobs
 
   has_many :documents, as: :documentable, dependent: :destroy
   has_one :unit, through: :unit_membership
@@ -138,5 +140,16 @@ class EventRsvp < ApplicationRecord
 
   def recent?
     updated_at > 1.day.ago
+  end
+
+  def going?
+    accepted? || accepted_pending?
+  end
+
+  # Only someone going can be on one of the event's jobs (#4).
+  def leave_event_jobs
+    EventJobSignup.joins(:event_job)
+      .where(unit_membership_id: unit_membership_id, event_jobs: {event_id: event_id})
+      .destroy_all
   end
 end

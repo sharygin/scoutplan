@@ -1,0 +1,16 @@
+- presenter = EventPresenter.new(@event, @signup.unit_membership)
+
+p = t(".greeting", name: @user.display_first_name)
+
+p
+  - if (by = @signup.confirmed_by).present?
+    = t(".body_by_html", by: by.short_display_name, job: @job.name, event: @event.title, when: presenter.months_and_dates)
+  - else
+    = t(".body_html", job: @job.name, event: @event.title, when: presenter.months_and_dates)
+
+p = t(".change")
+
+p
+  = link_to t(".view", event: @event.title),
+            magic_url_for(@signup.unit_membership, unit_event_url(@unit, @event)),
+            style: "display: block; width: 100%; color: white; background: #16a34a; padding: 10px 0; text-align: center; text-decoration: none; border-radius: 5px; font-weight: bold;"

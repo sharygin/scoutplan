@@ -188,6 +188,7 @@ Rails.application.routes.draw do
       resources :event_attachments, path: "attachments", as: "attachments"
       resources :event_activities
       resources :event_organizers, as: "organizers", path: "organizers"
+      resources :event_job_signups, as: "job_signups", path: "job_signups", only: [:create, :update, :destroy]
       resources :document_types
       resources :email_invitations, only: [:create]
       resources :event_reminders, path: "reminders", as: "reminders", only: [:create]

@@ -1,0 +1,52 @@
+en:
+  # Jobs an event needs filled (#4)
+  event_jobs:
+    audience:
+      anyone: "Anyone going"
+      adults: "Adults going"
+      youth: "Youth going"
+    audience_note:
+      adults: "(adults)"
+      youth: "(youth)"
+    form:
+      heading: "Jobs"
+      hint: "People going can volunteer when they RSVP."
+      add: "Add a job"
+      new: "New job"
+      edit: "Edit job"
+      label: "%{name} · %{count}"
+      name: "Job"
+      name_placeholder: "e.g. Driver"
+      needed: "How many"
+      audience: "Who can do it"
+      done: "Done"
+      remove: "Remove this job"
+    rsvp:
+      heading: "Willing to help"
+      needed: "%{name} · %{count} needed"
+      filled: "%{name} · filled"
+      confirmed: "%{name} · confirmed"
+    show:
+      still_needed: "Still needed: %{jobs}."
+      volunteer_hint: "Volunteer when you RSVP."
+      volunteered_count: "%{count} volunteered"
+      volunteered: "%{name} · volunteered"
+    dashboard:
+      heading: "Jobs"
+      hint: "Confirm a volunteer, or assign anyone who's going."
+      confirmed_count: "%{count} of %{needed} confirmed"
+      volunteered_count: "%{count} volunteered"
+      confirm: "Confirm"
+      unconfirm: "Un-confirm %{name}"
+      remove: "Take %{name} off this job"
+      assign: "Assign"
+      assign_prompt: "Pick someone going"
+      nobody_to_assign: "Everyone going is already on this job."
+  event_job_mailer:
+    confirmation_email:
+      subject: "[%{unit}] You're on as %{job} for %{event}"
+      greeting: "Hi, %{name},"
+      body_html: "You're confirmed as <b>%{job}</b> for <b>%{event}</b>, %{when}."
+      body_by_html: "%{by} has confirmed you as <b>%{job}</b> for <b>%{event}</b>, %{when}."
+      change: "If you can't do it after all, let an organizer know."
+      view: "View %{event}"

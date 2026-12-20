@@ -102,6 +102,8 @@ section.py-4#rsvp_fields
 
     = render partial: "events/partials/form/event_shifts", locals: { member: current_member, f: f }
 
+    = render partial: "events/partials/form/event_jobs", locals: { event: event }
+
 css:
   #rsvp_enabled_fields {
     display: none;
