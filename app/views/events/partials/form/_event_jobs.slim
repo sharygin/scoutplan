@@ -3,9 +3,11 @@
 - labels = { label: t("event_jobs.form.label"), new: t("event_jobs.form.new"), edit: t("event_jobs.form.edit"),
             adults: t("event_jobs.audience_note.adults"), youth: t("event_jobs.audience_note.youth") }
 section.pt-4.border-t.mt-4(data-controller="event-jobs" data-event-jobs-labels-value=labels.to_json)
-  header.flex.flex-row.items-baseline.justify-between
-    h4.font-medium = t("event_jobs.form.heading")
-    p.text-xs.text-stone-500 = t("event_jobs.form.hint")
+  h4.font-medium = t("event_jobs.form.heading")
+  p.mt-1.text-xs.text-stone-600
+    = t("event_jobs.form.hint")
+    br
+    em = t("event_jobs.form.approval")
 
   ul.text-sm.mt-3(data-event-jobs-target="list")
     - event.event_jobs.each_with_index do |job, index|
@@ -24,7 +26,7 @@ section.pt-4.border-t.mt-4(data-controller="event-jobs" data-event-jobs-labels-v
   / Sits inside the event form, so it has no form of its own: its fields have no names and
   / Enter saves instead of submitting the event. Rendered hidden for clients without script;
   / the controller lifts that, and a closed <dialog> stays out of sight on its own.
-  dialog.p-0.rounded-lg.shadow-xl.backdrop:bg-black/30(hidden class="w-[calc(100%-2rem)] max-w-sm" data-event-jobs-target="dialog" aria-labelledby="event_job_dialog_title")
+  dialog.m-auto.p-0.rounded-lg.shadow-xl.backdrop:bg-black/30(hidden class="w-[calc(100%-2rem)] max-w-sm" data-event-jobs-target="dialog" aria-labelledby="event_job_dialog_title")
     .p-5.space-y-4.text-sm
       h4#event_job_dialog_title.font-semibold.text-base(data-event-jobs-target="dialogTitle")
 

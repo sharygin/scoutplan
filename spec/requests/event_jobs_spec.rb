@@ -53,7 +53,10 @@ describe "event jobs", type: :request do
       html = Nokogiri::HTML(response.body)
 
       expect(html.css("[data-event-jobs-target=list] .event-job-text").map(&:text)).to eq(["Driver · 2", "Cashier · 1"])
-      expect(html.at_css("dialog[data-event-jobs-target=dialog][hidden]")).to be_present
+      expect(html.at_css("dialog[data-event-jobs-target=dialog][hidden]")["class"]).to include("m-auto")
+      hint = html.at_css("[data-controller=event-jobs] > p")
+      expect(hint.text).to start_with("People going can volunteer when they RSVP.")
+      expect(hint.at_css("em").text).to eq("Organizer must approve volunteers in Event Dashboard.")
     end
   end
 
