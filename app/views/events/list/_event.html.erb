@@ -32,9 +32,11 @@
       <%= event.category.name %>
 
       <% if event.multiday? %>
-        <span class="ml-2 px-1.5 py-0.5 text-xs font-medium bg-paper-100 text-paper-800 rounded border border-paper-300">
+        <span class="ml-2 px-1.5 py-0.5 text-xs font-medium bg-paper-100 text-paper-800 rounded border border-paper-300 whitespace-nowrap" title="<%= pluralize(event.duration_in_days, 'night') %>">
           <i class="fa-regular fa-moon fa-fw"></i>
-          <%= pluralize(event.duration_in_days, 'night') %>
+          <%# on phones just the moon and the number, so the chips stay on one line %>
+          <span class="sm:hidden"><%= event.duration_in_days %></span>
+          <span class="hidden sm:inline"><%= pluralize(event.duration_in_days, 'night') %></span>
         </span>
       <% end %>
 
