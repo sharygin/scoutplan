@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_20_130000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_21_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -311,7 +311,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_20_130000) do
     t.boolean "includes_activity", default: false, null: false
     t.string "activity_name"
     t.datetime "rsvp_closes_at"
-    t.boolean "send_reminder", default: true, null: false
+    t.boolean "send_reminder"
     t.integer "cost_youth", default: 0, null: false
     t.boolean "online", default: false, null: false
     t.string "website"

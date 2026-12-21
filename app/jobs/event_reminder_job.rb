@@ -8,7 +8,7 @@ class EventReminderJob < ApplicationJob
   def perform(event_id, _legacy_timestamp = nil)
     @event = Event.find(event_id)
     return unless @event.present?
-    return unless @event.event_category.send_reminders?
+    return unless @event.sends_reminder?
 
     @event.remind!
   rescue ActiveRecord::RecordNotFound => e

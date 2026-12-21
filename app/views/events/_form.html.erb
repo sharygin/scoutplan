@@ -33,7 +33,7 @@
              style="<%= "color: #{event.category.color}" if event.category&.color.present? %>"
              data-event-edit-target="categoryGlyph"></i>
 
-          <% category_options = event.unit.event_categories.order(:name).map { |c| [c.name, c.id, {"data-color" => c.color.to_s}] } %>
+          <% category_options = event.unit.event_categories.order(:name).map { |c| [c.name, c.id, {"data-color" => c.color.to_s, "data-reminders" => (c.send_reminders != false).to_s}] } %>
 
           <%# prompt, not include_blank: event_category is a required belongs_to,
               so the placeholder must disappear once one is chosen. New categories

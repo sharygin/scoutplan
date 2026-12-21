@@ -1,0 +1,15 @@
+/ Per-event reminder choice (#8). It starts at the category's default and the event form keeps it
+/ in step with the category until someone flips it. The unit's Event reminders setting is the
+/ master switch: while it's off the switch is locked off and faded, and being disabled it isn't
+/ submitted, so the event keeps whatever it had for when the unit turns reminders on.
+- unit_on = current_unit.settings(:communication).event_reminders == "true"
+- label = unit_on ? t("events.form.reminder.label") : "#{t("events.form.reminder.label")} #{t("events.form.reminder.disabled")}"
+
+.pt-6(data-event-edit-target="reminder"
+      data-follows-category="#{event.new_record? || event.send_reminder.nil?}")
+  = switch(:event, :send_reminder,
+           { label: label,
+             checked: unit_on && event.sends_reminder?,
+             disabled: !unit_on,
+             data: { event_edit_target: "reminderSwitch", action: "change->event-edit#reminderTouched" } },
+           "true", "false")

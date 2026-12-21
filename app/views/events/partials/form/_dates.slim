@@ -67,6 +67,8 @@ section.py-4#date_fields
           | &nbsp;&nbsp;
           = f.select :repeats_until, [], {}, class: "bg-white w-48 rounded text-sm py-1 px-1 inline-block border-paper-400", data: { event_edit_target: "repeatsUntilSelect" }
 
+  = render partial: "events/partials/form/reminder", locals: { event: @event }
+
   datalist#suggested_times
     option(value="9:00 AM")
 
