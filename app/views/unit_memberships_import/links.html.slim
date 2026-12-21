@@ -1,0 +1,58 @@
+- overwrite_count = @counts[:overwritten]
+- confirm = overwrite_count.positive? ? "Overwrite details for #{pluralize(overwrite_count, 'member')}?" : nil
+- ticked_overwrites = Array(params[:overwrite_rows]).filter_map { |key| @import.plan_for(key) }.select(&:overwrite?)
+= turbo_frame_tag "main" do
+  .max-w-4xl.mx-auto.px-4.pb-12.pt-12.md:pt-6
+    = render "header", title: "Family links", step: 4
+
+    = form_with url: import_unit_members_path(current_unit), id: "roster_import_form",
+                data: { turbo_frame: "_top", turbo_confirm: confirm, controller: "roster-links",
+                        action: "change->roster-links#count" } do
+      = roster_import_state(@import, @csv_text, @filename, selections: true)
+
+      - if @suggestions.any?
+        section.rounded-lg.border.border-paper-400.bg-white.dark:bg-stone-800.mb-5
+          header.px-4.py-2.border-b.border-paper-300
+            h2.font-semibold.text-sm = "Suggested family links · #{@suggestions.size}"
+          ul.divide-y.divide-paper-200
+            - @suggestions.each do |suggestion|
+              li.px-4.py-3.flex.gap-3.items-center
+                = check_box_tag "links[]", suggestion.value, suggestion.checked, id: "link_#{suggestion.value.tr(':', '_')}",
+                                class: "rounded border-paper-400 text-brand-500",
+                                data: { roster_links_target: (suggestion.existing ? nil : "link") },
+                                aria: { label: "#{suggestion.child_name} is the child of #{suggestion.parent_name}" }
+                .flex-1.text-sm
+                  span.font-medium = suggestion.child_name
+                  span.text-stone-400.mx-1 is the child of
+                  span.font-medium = suggestion.parent_name
+                  - if suggestion.note
+                    .text-xs.text-stone-500 = suggestion.note
+                span.text-xs.rounded-full.px-2.py-0.5.whitespace-nowrap class=(suggestion.reason == "Parent ID in file" ? "bg-green-100 text-green-800" : "bg-stone-100 text-stone-700")
+                  = suggestion.reason
+        p.text-sm.text-stone-600
+          i.fa-solid.fa-circle-info.text-stone-400.mr-1
+          | Anything you leave unticked can be linked later on the member's page.
+      - else
+        p.text-sm.text-stone-600 No family links to suggest.
+
+      section.rounded-lg.border.border-paper-400.bg-paper-100.dark:bg-stone-800.p-4.mt-6.text-sm
+        h2.font-semibold.mb-1 Ready to import
+        ul.list-disc.ml-5.text-stone-700.dark:text-stone-300
+          li = pluralize(@counts[:new], "new member")
+          li = "#{pluralize(@counts[:filled], 'member')} with blanks filled"
+          - if @counts[:overwrites].positive?
+            li
+              = "#{@counts[:overwritten]} of #{pluralize(@counts[:overwrites], 'overwrite')} ticked"
+              - if ticked_overwrites.any?
+                = " (#{ticked_overwrites.map(&:name).to_sentence})"
+          li data-roster-links-target="total" = pluralize(@suggestions.count { |s| s.checked && !s.existing }, "family link")
+          - if @counts[:skipped].positive?
+            li = "#{pluralize(@counts[:skipped], 'row')} skipped"
+
+      .flex.justify-between.mt-6
+        = submit_tag "Back", name: nil, form: "roster_import_back",
+                     class: "rounded bg-stone-200 hover:bg-stone-300 text-sm font-medium px-4 py-2 text-stone-800 cursor-pointer"
+        = submit_tag "Import", name: nil, class: "rounded bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold px-4 py-2 cursor-pointer"
+
+    = form_with url: import_review_unit_members_path(current_unit), id: "roster_import_back", data: { turbo: false } do
+      = roster_import_state(@import, @csv_text, @filename, selections: true)

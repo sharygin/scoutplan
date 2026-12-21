@@ -1,0 +1,68 @@
+- columns = @import.columns
+- select_classes = "text-sm rounded border-paper-400 py-1.5 pl-2 pr-8 w-full"
+= turbo_frame_tag "main" do
+  .max-w-4xl.mx-auto.px-4.pb-12.pt-12.md:pt-6
+    = render "header", title: "Match columns", step: 2
+
+    = form_with url: import_review_unit_members_path(current_unit), data: { turbo: false } do
+      = hidden_field_tag :csv, Base64.strict_encode64(@csv_text), id: nil
+      = hidden_field_tag :filename, @filename, id: nil
+
+      section.rounded-lg.border.border-paper-400.bg-white.dark:bg-stone-800
+        .px-4.py-3.border-b.border-paper-300.text-sm
+          span.font-semibold = @filename.presence || "Your file"
+          span.text-stone-500 = " · #{pluralize(@import.data_rows.size, 'row')} · #{pluralize(columns.size, 'column')}"
+        table.w-full.text-sm
+          thead.text-xs.text-stone-500.text-left
+            tr
+              th.px-3.py-2 Column in your file
+              th.px-3.py-2.hidden.md:table-cell First values
+              th.px-3.py-2 Import as
+          tbody.divide-y.divide-paper-200
+            - columns.each do |column|
+              tr class=(column[:field].blank? ? "opacity-60" : nil)
+                td.px-3.py-2
+                  .font-medium = column[:header]
+                  .md:hidden.text-xs.text-stone-500.truncate.max-w-40 = column[:samples].join(", ").presence || "blank"
+                td.px-3.py-2.text-stone-500.text-xs.hidden.md:table-cell
+                  - if column[:samples].empty?
+                    em blank
+                  - column[:samples].each do |sample|
+                    div.max-w-48.truncate = sample
+                td.px-3.py-2.w-44.md:w-64
+                  = select_tag "mapping[#{column[:index]}]",
+                               options_for_select([["Don't import", ""]] + RosterImport::FIELDS.map { |field, label| [label, field] }, column[:field]),
+                               class: select_classes, id: "mapping_#{column[:index]}", aria: { label: "Import #{column[:header]} as" }
+                  - if column[:recognized] && column[:field].present?
+                    span.text-xs.text-green-700.whitespace-nowrap
+                      i.fa-solid.fa-check.mr-0.5
+                      | recognized
+              - values = { "member_type" => @import.type_value_map, "status" => @import.status_value_map }[column[:field]]
+              - if values.present?
+                tr
+                  td.hidden.md:table-cell
+                  td.px-3.pb-3 colspan="2"
+                    details.rounded.bg-paper-100.dark:bg-stone-700.px-3.py-2.text-xs.text-stone-700.dark:text-stone-200
+                      summary.flex.flex-wrap.gap-x-5.gap-y-1.cursor-pointer.list-none
+                        span.font-semibold Values found:
+                        - values.each do |value, meaning|
+                          span
+                            = "#{value} → "
+                            b = column[:field] == "status" ? (RosterImport::STATUS_LABELS[meaning] || "ignored") : (meaning || "ignored")
+                        span.text-brand-600.underline change
+                      .grid.grid-cols-2.gap-2.mt-2.max-w-md
+                        - values.each do |value, meaning|
+                          - param = column[:field] == "status" ? "status_values" : "type_values"
+                          - options = column[:field] == "status" ? roster_status_options : roster_type_options
+                          = label_tag nil, value, class: "self-center"
+                          = select_tag "#{param}[#{value}]", options_for_select(options, meaning.to_s), id: nil,
+                                       class: "text-xs rounded border-paper-400 py-1 pl-2 pr-7", aria: { label: "#{value} means" }
+
+      section.rounded-lg.border.border-paper-400.bg-white.dark:bg-stone-800.mt-5.px-4.py-3.text-sm.flex.flex-col.md:flex-row.md:items-center.gap-2
+        = label_tag :default_status, "New members' status when the file doesn't give one", class: "font-medium"
+        = select_tag :default_status, options_for_select(RosterImport::STATUS_LABELS.invert, @import.default_status),
+                     class: "text-sm rounded border-paper-400 py-1.5 pl-2 pr-8 md:ml-auto w-full md:w-56"
+
+      .flex.justify-between.mt-6
+        = link_to "Back", import_unit_members_path(current_unit), class: "rounded bg-stone-200 hover:bg-stone-300 text-sm font-medium px-4 py-2 text-stone-800"
+        = submit_tag "Review changes", name: nil, class: "rounded bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold px-4 py-2 cursor-pointer"

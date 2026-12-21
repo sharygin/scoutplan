@@ -1,38 +1,39 @@
+- export = RosterExport.new(current_unit)
 = turbo_frame_tag "main" do
-  .max-w-lg.mx-auto
-    = form_tag import_unit_members_path(current_unit), multipart: true, data: { turbo: false }
-      = hidden_field_tag :authenticity_token, form_authenticity_token
+  .max-w-4xl.mx-auto.px-4.pb-12.pt-12.md:pt-6
+    = render "header", title: "Import / export roster", step: 1
 
-      header
-        = link_to unit_unit_memberships_path(current_unit),
-                  class: "text-center font-bold no-underline inline-block w-full md:w-fit py-3 md:py-2 text-purple-500 hover:text-purple-600",
-                  id: "cancel_location_button" do
-                  
-          i.fa-stack
-            i.fa-regular.fa-circle.fa-stack-2x
-            i.fa-solid.fa-arrow-left.fa-stack-1x
+    section.rounded-lg.border.border-paper-400.bg-white.dark:bg-stone-800.p-5
+      h2.font-semibold.text-lg
+        i.fa-solid.fa-file-arrow-down.text-brand-500.mr-2
+        | Download the roster
+      p.text-sm.text-stone-600.mt-1 A CSV of every member, active and inactive. Open it in Excel or Google Sheets, edit it, and upload it back below.
+      .overflow-x-auto.mt-3.border.border-paper-300.rounded
+        table.text-xs.w-full.whitespace-nowrap
+          thead.bg-paper-100.text-stone-600
+            tr
+              - RosterExport::HEADERS.each do |header|
+                th.text-left.px-2.py-1 = header
+          tbody.divide-y.divide-paper-200
+            - export.preview_rows.each do |row|
+              tr
+                - row.each_with_index do |cell, index|
+                  td.px-2.py-1 class=(index.in?([0, 9]) ? "font-mono" : nil) = cell
+      p.text-xs.text-stone-500.mt-2 Member ID is the BSA ID when there is one, otherwise a Scoutplan ID (SP-…). Tags and parent IDs are separated by semicolons.
+      = link_to export_unit_members_path(current_unit, format: :csv),
+                class: "inline-block mt-4 rounded bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm px-4 py-2",
+                data: { turbo: false } do
+        i.fa-solid.fa-download.mr-2
+        = "Download #{export.filename}"
 
-          = "Back to member roster"      
-
-        h1.text-4xl.font-bold = t("members.import.title")
-
-      section
-        .py-4
-          = label :roster_file, t("members.import.roster_file"), class: "block font-bold mb-1"
-          = file_field_tag :roster_file, class: "rounded border w-full py-2 px-4"
-
-      footer
-        = submit_tag t("global.next"), class: "rounded bg-brand-500 text-white px-8 py-2 font-bold"
-
-    section.flex.flex-col.gap-3.mt-8
-      ul.list-disc
-        li.py-1
-          | Your import file should be in CSV (not UTF-8) format with a first-row header containing the following columns (in any order):    
-          ul.list-square.ml-8
-            li first_name
-            li last_name
-            li email
-            li phone
-
-        li.py-1 Imported members won't receive any kind of welcome or invitation email. When you're ready, you can subsequently send invitations from the member roster.
-        li.py-1 Imported members will be marked as Active. You can change individual member statuses afterward.
+    section.rounded-lg.border.border-paper-400.bg-white.dark:bg-stone-800.p-5.mt-6
+      h2.font-semibold.text-lg
+        i.fa-solid.fa-file-arrow-up.text-brand-500.mr-2
+        | Upload a roster
+      p.text-sm.text-stone-600.mt-1 Any CSV works: one downloaded above, or an export from Scoutbook or TroopMaster. You'll match its columns next, then review every change before anything is saved. Nobody is removed by an upload.
+      = form_with url: import_match_unit_members_path(current_unit), multipart: true, data: { turbo: false },
+                  class: "mt-3 flex flex-col md:flex-row gap-3 md:items-center" do
+        = file_field_tag :roster_file, accept: ".csv,text/csv", required: true,
+                         class: "flex-1 rounded border border-dashed border-paper-400 px-4 py-2 text-sm text-stone-600 bg-paper-50"
+        = submit_tag "Continue", name: nil,
+                     class: "rounded bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm px-4 py-2 cursor-pointer"
