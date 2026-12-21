@@ -123,6 +123,8 @@
     autocomplete: "off" %>
 </div>
 
+<%= render partial: "events/medical_forms_acknowledgement", locals: { event: event } if event.medical_forms_acknowledgement? %>
+
 <style>
   /* Time-slot chips show only under someone marked Going! (#69) */
   .rsvp-shift-chips { display: none; }

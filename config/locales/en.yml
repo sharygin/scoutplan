@@ -898,11 +898,20 @@ en:
         event_organizers_send_messages: "Event organizers can send messages"
         members_send_messages: "Adult members can send messages"
         youth_send_messages: "Youth members can send messages"
+        medical_forms_acknowledgement: "Ask for an acknowledgement when RSVPing to events that need Form C"
+
+      hints:
+        medical_forms_acknowledgement: "For events of 72 hours or more with an overnight, marking someone Going! needs a ticked box confirming their medical forms."
+        medical_forms_acknowledgement_text: "comes first; your wording follows it. Leave the box blank to use the suggestion (Tab or → fills it in to edit)."
+
+      labels:
+        medical_forms_acknowledgement_text: "Acknowledgement wording"
 
       titles:
         allow_youth_rsvps: "Allow Youth RSVPs"
         public_calendar: "Public Calendar Access"
         message_senders: "Who Can Send Messages"
+        medical_forms_acknowledgement: "Medical Forms on RSVPs"
 
     titles:
       unit_profile:   "Edit your unit information"
@@ -981,3 +990,9 @@ en:
               confirmation: "Your password and confirmation don't match"
             password_confirmation:
               # confirmation: "%{attribute} doesn't match"
+
+  medical_forms_acknowledgement:
+    required: "MED FORMS %{forms} are required."
+    default_text: "I affirm that I have valid forms completed in the past 12 months. I acknowledge that failure to show a valid form may prevent my participation in this event."
+    forms_abc: "A, B and C"
+    missing: "Tick the MED FORMS box to say you have valid forms."

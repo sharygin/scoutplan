@@ -23,4 +23,10 @@ module Event::MedicalForms
 
     all_day? ? nights >= FORM_C_ALL_DAY_NIGHTS : (ends_at - starts_at) >= FORM_C_HOURS.hours
   end
+
+  # RSVPs saying someone is going must confirm the forms: only for form C, and only while the
+  # unit asks for it (Unit Settings > Policies).
+  def medical_forms_acknowledgement?
+    medical_form_c? && unit.medical_forms_acknowledgement?
+  end
 end

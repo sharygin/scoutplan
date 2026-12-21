@@ -1,0 +1,18 @@
+<%# Medical forms acknowledgement on the RSVP sheet (#10). For events needing form C, while the
+    unit asks for it (Unit Settings > Policies), saying anyone is Going! needs this box ticked;
+    FamilyRsvpsController checks it too. Shown only while someone is marked Going!. %>
+<div class="mt-4 hidden" data-controller="medical-forms-ack">
+  <label class="flex items-start gap-2 rounded border border-paper-300 bg-paper-50 p-3 text-sm cursor-pointer">
+    <%= check_box_tag :medical_forms_acknowledged, "1", false,
+                      class: "mt-1 rounded border-paper-400",
+                      data: { medical_forms_ack_target: "checkbox" } %>
+    <span>
+      <span class="font-semibold">
+        <i class="fa-regular fa-clipboard-medical fa-fw" aria-hidden="true"></i>
+        <%= t("medical_forms_acknowledgement.required", forms: t("medical_forms_acknowledgement.forms_abc")) %>
+      </span>
+      <%= event.unit.medical_forms_acknowledgement_text %>
+    </span>
+  </label>
+  <p id="medical_forms_ack_error" class="mt-1 text-sm text-red-600"></p>
+</div>

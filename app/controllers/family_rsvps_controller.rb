@@ -9,6 +9,8 @@ class FamilyRsvpsController < EventContextController
   end
 
   def create
+    return reject_missing_medical_forms_acknowledgement if medical_forms_acknowledgement_missing?
+
     @rsvps = []
 
     params[:unit_memberships]&.each do |unit_membership_id, rsvp_attributes|
@@ -24,6 +26,21 @@ class FamilyRsvpsController < EventContextController
   end
 
   private
+
+  # Events needing medical form C ask whoever marks someone Going! to tick the acknowledgement
+  # (#10, events/_medical_forms_acknowledgement). The sheet makes the box required; this catches
+  # a submission without it.
+  def medical_forms_acknowledgement_missing?
+    return false unless @event.medical_forms_acknowledgement?
+
+    going = params[:unit_memberships]&.values&.any? { |attributes| attributes[:response] == "accepted" }
+    going && params[:medical_forms_acknowledged] != "1"
+  end
+
+  def reject_missing_medical_forms_acknowledgement
+    render turbo_stream: turbo_stream.update("medical_forms_ack_error", t("medical_forms_acknowledgement.missing")),
+      status: :unprocessable_entity
+  end
 
   # Jobs each person offers to help with (#4), sent as event_jobs[member id][] = job ids. Runs
   # after the RSVPs are saved: only someone now going can be on a job (Regrets has already taken
@@ -65,8 +82,8 @@ class FamilyRsvpsController < EventContextController
     rsvp = @event.rsvps.find_or_initialize_by(unit_membership_id: unit_membership_id)
     rsvp.assign_attributes(
       respondent: current_member,
-      response:   rsvp_attributes[:response],
-      note:       params[:note]
+      response: rsvp_attributes[:response],
+      note: params[:note]
     )
 
     # On a shift event, Going! carries the time slots picked, and needs at least one; the form

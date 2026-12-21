@@ -71,9 +71,21 @@ class Unit < ApplicationRecord
     s.key :documents, defaults: {home_layout: "[]"}
     s.key :permissions, defaults: {event_organizers_send_messages: "false", members_send_messages: "false",
                                    youth_send_messages: "false"}
+    s.key :medical_forms, defaults: {rsvp_acknowledgement: "true", acknowledgement_text: ""}
   end
 
   # Unit Settings → Policies: who besides admins may send messages (see MessagePolicy#sender?)
+  # Whether RSVPs to events needing medical form C ask for an acknowledgement (#10).
+  def medical_forms_acknowledgement?
+    settings(:medical_forms).rsvp_acknowledgement.to_s == "true"
+  end
+
+  # The acknowledgement's wording after the bold "MED FORMS ... are required.": the unit's own,
+  # or the default when left blank.
+  def medical_forms_acknowledgement_text
+    settings(:medical_forms).acknowledgement_text.presence || I18n.t("medical_forms_acknowledgement.default_text")
+  end
+
   def event_organizers_send_messages?
     settings(:permissions).event_organizers_send_messages.to_s == "true"
   end
