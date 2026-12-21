@@ -33,6 +33,7 @@ const PRO_SUBSTITUTES = {
   "calendars": "clone",
   "circle-dollar": "dollar-sign",
   "circle-ellipsis": "circle-chevron-down",
+  "clipboard-medical": "notes-medical",
   "cloud-drizzle": "cloud-rain",
   "cloud-fog": "smog",
   "cloud-hail": "cloud-meatball",

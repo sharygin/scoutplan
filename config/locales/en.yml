@@ -327,6 +327,8 @@ en:
       cancelled:            "Cancelled"
       organizer:            "Organizer"
       organizer_title:      "You're an organizer for this event"
+      medical_forms:        "Med forms"
+      medical_forms_title:  "Attendees need medical forms %{forms}"
       description_present:  "This event has notes to read"
       download_pdf:         "Download a Printable PDF"
       show_earlier:         "See earlier past events"
@@ -393,6 +395,9 @@ en:
       reminder:
         label: "Send a reminder before this event starts"
         disabled: "(disabled by admin)"
+      medical_forms:
+        label: "Medical forms required"
+        hint:  "Valid Forms A,B for overnights; also Form C if 72+ hours."
       add_shift:              "Add Time Slot"
       shifts:
         rename: "Rename"

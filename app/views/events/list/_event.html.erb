@@ -37,6 +37,8 @@
           <%= pluralize(event.duration_in_days, 'night') %>
         </span>
       <% end %>
+
+      <%= render partial: "components/medical_forms_badge", locals: { event: event } if event.medical_forms %>
     </p>
 
     <h3 class="font-serif font-bold text-lg mb-1">

@@ -1,0 +1,9 @@
+<%# The forms an event's attendees need (#10): "Med forms AB" or "Med forms ABC", styled like the
+    "N nights" chip. On phones it shortens to the icon and the letters.
+    locals: event; margin (optional) - the left margin class, "ml-2" by default. %>
+<span class="<%= local_assigns.fetch(:margin, "ml-2") %> px-1.5 py-0.5 align-middle font-sans text-xs font-medium uppercase tracking-wider whitespace-nowrap bg-paper-100 text-paper-800 rounded border border-paper-300"
+      title="<%= t("events.index.medical_forms_title", forms: event.medical_forms) %>">
+  <i class="fa-regular fa-clipboard-medical fa-fw" aria-hidden="true"></i>
+  <span class="hidden sm:inline"><%= t("events.index.medical_forms") %></span>
+  <%= event.medical_forms %>
+</span>
