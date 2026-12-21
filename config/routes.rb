@@ -273,6 +273,10 @@ Rails.application.routes.draw do
         post "bulk_update", to: "unit_memberships#bulk_update"
         get  "import",      to: "unit_memberships_import#new"
         post "import",      to: "unit_memberships_import#create"
+        post "import/match",  to: "unit_memberships_import#match",  as: "import_match"
+        post "import/review", to: "unit_memberships_import#review", as: "import_review"
+        post "import/links",  to: "unit_memberships_import#links",  as: "import_links"
+        get  "export",      to: "unit_memberships_import#export", defaults: { format: "csv" }
       end
 
       resources :test_communications, module: :unit_memberships, only: %i[index create]

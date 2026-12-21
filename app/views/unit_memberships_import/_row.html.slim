@@ -1,0 +1,29 @@
+/ one row of the review: plan, checkbox (nil for none), name of the checkbox param
+li.px-4.py-2.flex.gap-3.items-start id="row_#{plan.key}"
+  - if param
+    = check_box_tag "#{param}[]", plan.key, checked, id: "#{param}_#{plan.key}",
+                    class: "rounded border-paper-400 text-brand-500 mt-1", aria: { label: plan.name }
+  .flex-1
+    div
+      span.font-medium = plan.name.presence || "(no name)"
+      span.text-xs.text-stone-500 = " #{meta}"
+    .text-xs.text-stone-700.dark:text-stone-300.mt-0.5.flex.flex-col.gap-0.5
+      - changes.each do |change|
+        - if change.from.blank?
+          span
+            span.text-green-700> +
+            = "#{change.label} #{roster_value(change.field, change.to)}"
+            - if change.field == "bsa_member_id"
+              = " (was SP-#{plan.membership.id})"
+            - if plan.overwrite?
+              span.text-stone-500 = " (fills a blank, applied either way)"
+        - else
+          span
+            = "#{change.label}: "
+            s.text-stone-400 = roster_value(change.field, change.from)
+            = " → "
+            b = roster_value(change.field, change.to)
+      - plan.warnings.each do |warning|
+        span.text-red-700 = warning
+      - if plan.problem?
+        span.text-red-700 = plan.problem
