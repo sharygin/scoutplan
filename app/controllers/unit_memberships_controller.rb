@@ -104,11 +104,11 @@ class UnitMembershipsController < UnitContextController
   end
 
   # POST /bulk_update
-  # when Events index was in bulk mode
+  # Admins only, and only members of this unit: ids from anywhere else are ignored
   def bulk_update
+    authorize UnitMembership, :bulk_update?
     member_params = params.require(:member).permit(:status, :member_type)
-    params[:members].each do |member_id|
-      member = UnitMembership.find(member_id)
+    current_unit.memberships.where(id: Array(params[:members])).find_each do |member|
       member.assign_attributes(member_params)
       member.save!
     end

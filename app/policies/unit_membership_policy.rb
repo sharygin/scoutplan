@@ -34,6 +34,10 @@ class UnitMembershipPolicy < UnitContextPolicy
     admin?
   end
 
+  def bulk_update?
+    admin?
+  end
+
   def calendar?
     edit?
   end
