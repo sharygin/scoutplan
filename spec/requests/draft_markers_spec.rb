@@ -20,8 +20,8 @@ describe "draft events are marked in the schedule", type: :request do
     get list_unit_events_path(unit)
 
     expect(response.body).to include("Klondike Derby")
-    expect(response.body).to include("leaders only")
-    expect(response.body.scan("leaders only").size).to eq(1)
+    expect(response.body.scan("fa-eye-slash").size).to eq(1)
+    expect(response.body).not_to include("leaders only")
   end
 
   it "badges drafts on the calendar" do

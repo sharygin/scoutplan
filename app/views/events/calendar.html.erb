@@ -108,16 +108,16 @@
                 <% styles += " border-top: 1px solid #{border_color}; border-bottom: 1px solid #{border_color};" %>
                 <% styles += " border-left: 3px solid #{event.category.color};" if is_first_day_of_event %>
                 <% styles += " border-right: 1px solid #{border_color};" if is_last_day_of_event %>
-                <% styles += " border-style: dashed; border-color: #0369a1;" if event.draft? %>
+                <% styles += " border-style: dashed; border-color: #f87171;" if event.draft? %>
 
                 <div class="<%= css_classes %>"
                       style="<%= styles %>"
-                      title="<%= if event.cancelled? then "#{event.title} (#{t("events.index.cancelled")})" elsif event.draft? then "#{event.title} (Draft: only admins and organizers can see this event)" else event.title end %>">
+                      title="<%= if event.cancelled? then "#{event.title} (#{t("events.index.cancelled")})" elsif event.draft? then "#{event.title} (#{t("events.index.draft_title")})" else event.title end %>">
 
                   <% path = current_user ? unit_event_path(event.unit, event) : "#" %>
                   
                   <%= link_to path,
-                            class: "inline font-medium text-paper-950",
+                            class: "inline font-medium #{event.draft? ? "text-paper-500" : "text-paper-950"}",
                             data: { turbo_action: "advance" } do %>
 
                     <% if is_first_day_of_event %>

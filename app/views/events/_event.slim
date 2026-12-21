@@ -36,7 +36,7 @@ li.event(class="#{row_classes(event)}" id="#{dom_id(event)}")
                           year: event.starts_at.year,
                           turbo_frame: "modal", turbo_action: "advance" } do
 
-            h4.text-xl.font-semibold.event-title.text-ellipsis
+            h4.text-xl.font-semibold.event-title.text-ellipsis(class=("text-paper-500" if event.draft?))
               i.fa-solid.fa-xs.fa-fw.mr-1(class="fa-#{event&.category&.glyph}" style="color: #{event&.category&.color}")
               = event.title
 

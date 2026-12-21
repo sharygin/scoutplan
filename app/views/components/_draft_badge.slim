@@ -1,11 +1,11 @@
-/ Marks a draft event, which only administrators and event organizers can see.
+/ Marks a draft event, which only administrators and event organizers can see. Styled like the
+/ organizer chip (#68), in red.
 / locals: compact (optional) - the short form, for calendar cells.
-- compact = local_assigns.fetch(:compact, false)
-- if compact
-  span.inline-block.mr-1.px-1.rounded-sm.border.border-dashed.border-sky-700.bg-white.text-sky-800.font-bold.uppercase.align-middle(style="font-size: 10px; line-height: 14px; letter-spacing: 0.04em" title="Draft: only admins and organizers can see this event")
-    | Draft
+- if local_assigns.fetch(:compact, false)
+  span.inline-block.mr-1.px-1.rounded-sm.border.border-red-300.bg-red-50.text-red-800.align-middle(style="font-size: 10px; line-height: 14px" title=t("events.index.draft_title"))
+    i.fa-regular.fa-eye-slash(aria-hidden="true")
+    span.sr-only = t("events.index.draft")
 - else
-  span.inline-flex.items-center.gap-1.mx-1.px-2.py-0.5.rounded.border.border-dashed.border-sky-700.bg-sky-50.text-sky-800.text-xs.font-bold.align-middle(title="Draft: only admins and organizers can see this event")
+  span(class="ml-1 px-1.5 py-0.5 align-middle font-sans text-xs font-medium uppercase tracking-wider whitespace-nowrap bg-red-50 text-red-800 rounded border border-red-300" title=t("events.index.draft_title"))
     i.fa-regular.fa-eye-slash.fa-fw(aria-hidden="true")
-    span.uppercase.tracking-wide Draft
-    span.font-medium.normal-case · leaders only
+    =<> t("events.index.draft")
