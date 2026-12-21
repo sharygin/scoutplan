@@ -271,6 +271,7 @@ Rails.application.routes.draw do
 
       collection do
         post "bulk_update", to: "unit_memberships#bulk_update"
+        post "bulk_destroy", to: "unit_memberships#bulk_destroy"
         get  "import",      to: "unit_memberships_import#new"
         post "import",      to: "unit_memberships_import#create"
         post "import/match",  to: "unit_memberships_import#match",  as: "import_match"

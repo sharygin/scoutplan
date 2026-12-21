@@ -19,5 +19,5 @@
       ul.w-full.divide-y
         - @page.versions.each do |version|
           li.w-full.py-1
-            p = "Updated by #{current_unit.members.find(version.whodunnit).short_display_name}"
+            p = "Updated by #{current_unit.members.find_by(id: version.whodunnit)&.short_display_name || "a former member"}"
             p = version.created_at.in_time_zone.strftime("%b %-d, %Y at %I:%M %p")
