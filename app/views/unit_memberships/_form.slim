@@ -270,8 +270,7 @@
               = u.text_field :bsa_member_id,
                             class: "block w-full border border-paper-400 rounded p-2 placeholder-stone-400 dark:bg-stone-800 dark:border-stone-700",
                             autocomplete: "off",
-                            inputmode: "numeric",
-                            placeholder: t("members.placeholders.optional")
+                            inputmode: "numeric"
      
         = render partial: "unit_memberships/partials/modal/communication_settings_fields", locals: { f: f, member: @target_membership }
 
