@@ -1,38 +1,9 @@
 <%= turbo_frame_tag("main") do %>
-  <header class="px-2 pt-2 top-0 left-0 right-0 sticky bg-paper-50 dark:bg-stone-900 z-10">
-    <div class="flex flex-row justify-between">
-      <div class="left"></div>
-
-      <div class="right">
-        <% if user_signed_in? %>
-          <details class="group">
-            <summary class="dropdown-button inline-block hover:bg-stone-100 p-2 rounded dark:hover:text-stone-300 text-sm text-stone-500 cursor-pointer group-open:bg-stone-100">
-              <i class="fa-light fa-sliders mr-2 fa-fw"></i>
-              View
-            </summary>
-
-            <aside class="block w-60 mt-1 p-2 absolute bg-white text-stone-700 right-2 rounded dropdown-menu animate-pop-open drop-shadow-overhead border border-stone-300 text-sm" data-controller="mouse-capture">
-              <nav>
-                <%= label_tag :display_inactive_members, class: "block px-2 py-2 rounded hover:bg-stone-100 rounded flex flex-row gap-1 items-center" do %>
-                  <%= check_box_tag :display_inactive_members, "1",
-                        params[:display_inactive_members],
-                        class: "mr-2 peer hidden",
-                        data: { turbo_stream: "true" } %>
-                  <i class="fa-regular fa-fw fa-check text-transparent peer-checked:text-brand-500"></i>
-                  Show inactive members
-                <% end # label_tag %>
-              </nav>
-            </aside>
-          </details>
-        <% end %>
-      </div>
-    </div>
-  </header>
-
-  <div class="max-w-7xl mx-auto px-2 pb-4" data-controller="local-search">
+  <div class="max-w-7xl mx-auto px-2 pb-4"
+       data-controller="local-search<%= " member-bulk-edit" if @bulk_edit %>">
     <%= render partial: "layouts/flash" %>
 
-    <header class="mb-4 md:mt-0 top-0 pt-12 md:pt-4 bg-paper-50 pb-4">
+    <header class="mb-4 md:mt-0 top-0 pt-12 md:pt-6 bg-paper-50 pb-4">
       <div class="flex flex-col md:flex-row justify-between md:items-center">
         <div class="left flex flex-row items-baseline gap-6">
           <h1 class="text-2xl font-semibold">
@@ -48,19 +19,10 @@
             </span>
             Add a Member
           <% end %>
-
-          <% if policy(:unit_membership_import).new? %>
-            <%= link_to import_unit_members_path(@current_unit),
-                        class: "text-stone-500 text-sm rounded px-2 py-1 -ml-2 hover:bg-stone-100 dark:hover:bg-stone-800",
-                        data: { turbo_action: "advance" } do %>
-              <i class="fa-solid fa-arrow-right-arrow-left mr-1 text-brand-500"></i>
-              Import / export
-            <% end %>
-          <% end %>
         </div>
 
-        <div class="right">
-          <div class="relative text-sm search-support">
+        <div class="right flex flex-row items-center gap-2 mt-3 md:mt-0">
+          <div class="relative text-sm search-support grow md:grow-0 md:w-72">
             <i class="fa-regular fa-magnifying-glass absolute left-3 text-stone-400" style="top:50%;transform:translateY(-50%);"></i>
 
             <%= search_field_tag(:search,
@@ -72,9 +34,19 @@
               placeholder: "Search members...",
               data: { local_search_target: "query", action: "input->local-search#perform change->local-search#perform" }) %>
           </div>
+
+          <%= render "unit_memberships/options_menu" if @bulk_edit %>
         </div>
       </div>
     </header>
+
+    <% if @bulk_edit %>
+      <div class="bulk-only rounded bg-paper-100 border border-paper-300 px-3 py-2 text-sm mb-4 items-center gap-2">
+        <i class="fa-solid fa-list-check text-brand-500"></i>
+        <span class="font-medium">Bulk edit</span>
+        <span class="text-stone-500">Tick members, then choose Edit.</span>
+      </div>
+    <% end %>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
       <% ("A".."Z").each do |letter| %>
@@ -90,11 +62,13 @@
           </div>
 
           <ol class="flex flex-col gap-2">
-            <%= render members %>
+            <%= render partial: "unit_memberships/unit_membership", collection: members, locals: { bulk: @bulk_edit } %>
           </ol>
         </section>
       <% end %>
     </div>
+
+    <%= render "unit_memberships/bulk_edit" if @bulk_edit %>
   </div>
 
   <style>
@@ -124,6 +98,29 @@
 
     section.member-index:has(.member-not-inactive) {
       display: block;
+    }
+
+    .bulk-only,
+    .bulk-select {
+      display: none;
+    }
+
+    .bulk-editing .bulk-only,
+    .bulk-editing .bulk-select {
+      display: flex;
+    }
+
+    .bulk-editing li.member > a {
+      padding-left: 2.25rem;
+    }
+
+    .bulk-editing {
+      padding-bottom: 6rem;
+    }
+
+    .bulk-editing li.member:has(.bulk-select input:checked) > a {
+      background-color: var(--color-brand-100);
+      border-color: var(--color-brand-300);
     }
   </style>
 

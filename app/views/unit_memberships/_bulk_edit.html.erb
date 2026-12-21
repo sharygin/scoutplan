@@ -1,0 +1,67 @@
+<%# Bulk edit: the selection bar, and the panel that edits or deletes the ticked members %>
+<div class="bulk-only fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-1rem)] md:w-auto bg-white border border-paper-300 rounded-lg drop-shadow-overhead px-3 py-2 flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+  <span class="font-semibold"><span data-member-bulk-edit-target="count">0</span> selected</span>
+  <button type="button" class="text-brand-600 hover:underline cursor-pointer" data-action="member-bulk-edit#selectShown">Select all shown</button>
+  <button type="button" class="text-stone-500 hover:underline cursor-pointer" data-action="member-bulk-edit#clear">Clear</button>
+  <span class="grow md:grow-0"></span>
+  <button type="button" class="rounded bg-stone-200 hover:bg-stone-300 font-medium px-3 py-1.5 cursor-pointer" data-action="member-bulk-edit#cancel">Cancel</button>
+  <button type="button" class="rounded bg-brand-500 hover:bg-brand-600 text-white font-semibold px-3 py-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-default"
+          data-member-bulk-edit-target="editButton" data-action="member-bulk-edit#open" disabled>Edit members</button>
+</div>
+
+<dialog data-member-bulk-edit-target="dialog"
+        class="m-auto w-[calc(100%-1rem)] max-w-xl bg-paper-50 rounded-lg drop-shadow-overhead border border-paper-300 backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+        aria-labelledby="bulk_edit_title">
+  <%= form_with url: bulk_update_unit_members_path(current_unit), id: "bulk_edit_form",
+                data: { turbo_frame: "_top" } do %>
+    <header class="px-5 py-3 border-b border-paper-300 flex justify-between items-center">
+      <h2 id="bulk_edit_title" class="font-semibold text-lg" data-member-bulk-edit-target="title">Edit members</h2>
+      <button type="button" class="text-stone-500 hover:text-stone-900 cursor-pointer" aria-label="Close" data-action="member-bulk-edit#close">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </header>
+    <p class="px-5 py-2 text-xs text-stone-500" data-member-bulk-edit-target="names"></p>
+
+    <div class="px-5 divide-y divide-paper-200">
+      <%= bulk_edit_row("Type") { bulk_edit_choices("member[member_type]", [["Adult", "adult"], ["Youth", "youth"]]) } %>
+      <%= bulk_edit_row("Role") { bulk_edit_choices("member[role]", [["Member", "member"], ["Event organizer", "event_organizer"], ["Admin", "admin"]]) } %>
+      <%= bulk_edit_row("Status") { bulk_edit_choices("member[status]", [["Active", "active"], ["Family & Friends", "registered"], ["Inactive", "inactive"]]) } %>
+      <%= bulk_edit_row("Add tags") do %>
+        <%= text_field_tag :add_tags, nil, id: "bulk_add_tags", autocomplete: "off",
+                           class: "text-sm rounded border border-paper-400 w-full px-3 py-1.5",
+                           aria: { label: "Add tags" } %>
+      <% end %>
+      <div data-member-bulk-edit-target="removeRow">
+        <%= bulk_edit_row("Remove tags") do %>
+          <div class="flex flex-wrap gap-1.5" data-member-bulk-edit-target="tags"></div>
+        <% end %>
+      </div>
+      <%= bulk_edit_row("Email messages") { bulk_edit_choices("communication[via_email]", [["On", "true"], ["Off", "false"]]) } %>
+      <%= bulk_edit_row("Text messages") { bulk_edit_choices("communication[via_sms]", [["On", "true"], ["Off", "false"]]) } %>
+    </div>
+
+    <div class="px-5 pt-3 pb-4 flex justify-end gap-2">
+      <button type="button" class="rounded bg-stone-200 hover:bg-stone-300 text-sm font-medium px-4 py-2 cursor-pointer" data-action="member-bulk-edit#close">Cancel</button>
+      <%= submit_tag "Save changes", name: nil, class: "rounded bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold px-4 py-2 cursor-pointer" %>
+    </div>
+
+    <div class="mx-5 mb-5 rounded-lg border border-red-200 bg-red-50 p-3">
+      <h3 class="text-xs text-red-900/70 mb-2">Danger zone</h3>
+      <button type="submit" formaction="<%= bulk_destroy_unit_members_path(current_unit) %>"
+              class="w-full flex flex-row items-center gap-2 -mx-1 px-1 py-1 rounded text-sm text-red-700 hover:text-red-900 hover:bg-red-100 cursor-pointer"
+              data-member-bulk-edit-target="deleteButton">
+        <i class="fa-regular fa-trash-can fa-fw shrink-0"></i>
+        <span data-member-bulk-edit-target="deleteLabel">Delete members…</span>
+      </button>
+    </div>
+  <% end %>
+
+  <template data-member-bulk-edit-target="tagTemplate">
+    <label class="cursor-pointer">
+      <input type="checkbox" name="remove_tags[]" class="peer sr-only">
+      <span class="inline-flex items-center gap-1 rounded-full bg-paper-200 px-2 py-0.5 text-xs peer-checked:bg-red-100 peer-checked:text-red-800 peer-checked:line-through">
+        <span data-name></span><i class="fa-solid fa-xmark text-stone-500"></i>
+      </span>
+    </label>
+  </template>
+</dialog>
