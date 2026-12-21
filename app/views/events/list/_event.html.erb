@@ -40,9 +40,10 @@
     </p>
 
     <h3 class="font-serif font-bold text-lg mb-1">
-      <span class="<%= "line-through text-paper-500" if event.cancelled? %>"><%= event.title %></span>
+      <span class="<%= "line-through text-paper-500" if event.cancelled? %><%= "text-paper-500" if event.draft? %>"><%= event.title %></span>
       <%= render partial: "components/organizer_badge" if organizing?(event) %>
       <%= render partial: "components/cancelled_badge" if event.cancelled? %>
+      <%= render partial: "components/draft_badge" if event.draft? %>
     </h3>
     
     <div class="flex gap-4">

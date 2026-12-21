@@ -323,6 +323,7 @@ en:
       show_all:             "Show everything"
       no_events:            "No events are planned right now."
       draft:                "Draft"
+      draft_title:          "Draft: only admins and organizers can see this event"
       cancelled:            "Cancelled"
       organizer:            "Organizer"
       organizer_title:      "You're an organizer for this event"

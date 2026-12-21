@@ -1,0 +1,11 @@
+/ Marks a draft event, which only administrators and event organizers can see. Styled like the
+/ organizer chip (#68), in red.
+/ locals: compact (optional) - the short form, for calendar cells.
+- if local_assigns.fetch(:compact, false)
+  span.inline-block.mr-1.px-1.rounded-sm.border.border-red-300.bg-red-50.text-red-800.align-middle(style="font-size: 10px; line-height: 14px" title=t("events.index.draft_title"))
+    i.fa-regular.fa-eye-slash(aria-hidden="true")
+    span.sr-only = t("events.index.draft")
+- else
+  span(class="ml-1 px-1.5 py-0.5 align-middle font-sans text-xs font-medium uppercase tracking-wider whitespace-nowrap bg-red-50 text-red-800 rounded border border-red-300" title=t("events.index.draft_title"))
+    i.fa-regular.fa-eye-slash.fa-fw(aria-hidden="true")
+    =<> t("events.index.draft")
