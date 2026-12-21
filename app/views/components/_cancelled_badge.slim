@@ -1,4 +1,10 @@
 / Marks a cancelled event. Styled like the organizer chip (#68).
-span(class="ml-1 px-1.5 py-0.5 align-middle font-sans text-xs font-medium uppercase tracking-wider whitespace-nowrap bg-sky-50 text-sky-800 rounded border border-sky-300")
-  i.fa-regular.fa-calendar-xmark.fa-fw(aria-hidden="true")
-  =<> t("events.index.cancelled")
+/ locals: compact (optional) - the icon-only form, for calendar cells.
+- if local_assigns.fetch(:compact, false)
+  span.inline-block.mr-1.px-1.rounded-sm.border.border-sky-300.bg-sky-50.text-sky-800.align-middle(style="font-size: 10px; line-height: 14px" title=t("events.index.cancelled"))
+    i.fa-regular.fa-calendar-xmark(aria-hidden="true")
+    span.sr-only = t("events.index.cancelled")
+- else
+  span(class="ml-1 px-1.5 py-0.5 align-middle font-sans text-xs font-medium uppercase tracking-wider whitespace-nowrap bg-sky-50 text-sky-800 rounded border border-sky-300")
+    i.fa-regular.fa-calendar-xmark.fa-fw(aria-hidden="true")
+    =<> t("events.index.cancelled")
