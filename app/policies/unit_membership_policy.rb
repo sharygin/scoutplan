@@ -38,6 +38,10 @@ class UnitMembershipPolicy < UnitContextPolicy
     admin?
   end
 
+  def bulk_destroy?
+    admin?
+  end
+
   def calendar?
     edit?
   end

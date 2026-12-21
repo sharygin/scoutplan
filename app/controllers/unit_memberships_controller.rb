@@ -3,7 +3,7 @@
 # rubocop:disable Metrics/ClassLength
 class UnitMembershipsController < UnitContextController
   # before_action :find_unit, only: %i[index new create bulk_update invite]
-  before_action :find_membership, except: %i[index new create bulk_update email_availability]
+  before_action :find_membership, except: %i[index new create bulk_update bulk_destroy email_availability]
 
   def index
     authorize UnitMembership
@@ -12,6 +12,9 @@ class UnitMembershipsController < UnitContextController
       {parent_relationships: {parent_unit_membership: :user}},
       {child_relationships: {child_unit_membership: :user}}
     ).order("users.last_name, users.first_name ASC")
+    # only admins can show inactive members, so nobody else is sent them
+    @bulk_edit = policy(UnitMembership).bulk_update?
+    @current_unit_memberships = @current_unit_memberships.excluding_inactive unless @bulk_edit
     @page_title = current_unit.name, t("members.titles.index", unit_name: "")
     @membership = current_unit.memberships.build
     @membership.build_user
@@ -107,17 +110,28 @@ class UnitMembershipsController < UnitContextController
   # Admins only, and only members of this unit: ids from anywhere else are ignored
   def bulk_update
     authorize UnitMembership, :bulk_update?
-    member_params = params.require(:member).permit(:status, :member_type)
-    current_unit.memberships.where(id: Array(params[:members])).find_each do |member|
-      member.assign_attributes(member_params)
-      member.save!
-    end
+    result = MemberBulkEdit.new(current_unit, current_member, params[:members]).update(
+      attributes: params.fetch(:member, {}).permit(:status, :member_type, :role),
+      add_tags: params[:add_tags],
+      remove_tags: params[:remove_tags],
+      communication: params.fetch(:communication, {}).permit(:via_email, :via_sms)
+    )
+    redirect_after_bulk(result, "updated")
+  end
 
-    flash[:notice] = t("members.bulk_update.success_message")
-    redirect_to unit_members_path(current_unit)
+  # POST /bulk_destroy
+  def bulk_destroy
+    authorize UnitMembership, :bulk_destroy?
+    result = MemberBulkEdit.new(current_unit, current_member, params[:members]).destroy
+    redirect_after_bulk(result, "deleted")
   end
 
   private
+
+  def redirect_after_bulk(result, verb)
+    flash[:notice] = (["#{helpers.pluralize(result.count, "member")} #{verb}."] + result.notes).join(" ")
+    redirect_to unit_members_path(current_unit), status: :see_other
+  end
 
   def load_family_members
     scope = current_unit.unit_memberships.excluding_inactive.joins(:user)
