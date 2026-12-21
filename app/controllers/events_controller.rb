@@ -413,7 +413,7 @@ class EventsController < UnitContextController
                                       :all_day, :starts_at_date, :starts_at_time, :ends_at_date, :ends_at_time, :repeats,
                                       :repeats_until, :departs_from, :status, :venue_phone, :message_audience,
                                       :max_total_attendees, :min_headcount_adult, :min_headcount_youth,
-                                      :rsvp_closes_at, :rsvp_opens_at, :shift_name,
+                                      :rsvp_closes_at, :rsvp_opens_at, :shift_name, :send_reminder,
                                       :note, :cost_youth, :cost_adult, :online, :website, :online_url,
                                       :notify_members, :notify_recipients, :notify_message, :document_library_ids,
                                       :cover_photo, packing_list_ids: [], attachments: [], private_attachments: [], tag_list: [],

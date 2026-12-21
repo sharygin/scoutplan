@@ -30,7 +30,7 @@
 
     article.py-4
       = switch(:event_category, :send_reminders,
-              { label: "Send reminders for events in this category",
+              { label: "Send reminders by default for events in this category (if a unit admin has turned on event reminders)",
                 checked: @event_category.send_reminders },
               "true", "false")
 

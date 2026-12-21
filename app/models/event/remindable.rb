@@ -11,8 +11,17 @@ module Event::Remindable
   # so the database is the source of truth and the queue is only a short-range timer. These
   # methods answer "when should this fire, if at all" and return nil when it shouldn't.
 
+  # The event's own choice (the Reminder switch on the event form), or its category's default when
+  # it hasn't made one. The unit's Event reminders setting is the master switch over both and is
+  # checked when the notifier delivers (EventReminderNotifier#feature_enabled?).
+  def sends_reminder?
+    return send_reminder unless send_reminder.nil?
+
+    event_category.nil? || event_category.send_reminders != false
+  end
+
   def reminder_run_time
-    return nil unless published? && !started?
+    return nil unless published? && !started? && sends_reminder?
 
     unit.datetime_in_business_hours(starts_at - REMINDER_LEAD_TIME)
   end

@@ -35,4 +35,15 @@ RSpec.describe EventReminderJob, type: :job do
     @event_with_rsvps.event_category.update!(send_reminders: false)
     expect { EventReminderJob.perform_now(@event_with_rsvps.id, @event_with_rsvps.updated_at) }.not_to have_enqueued_job
   end
+
+  it "sends when the event turns reminders on over its category's default" do
+    @event_with_rsvps.event_category.update!(send_reminders: false)
+    @event_with_rsvps.update!(send_reminder: true)
+    expect { EventReminderJob.perform_now(@event_with_rsvps.id) }.to have_enqueued_job
+  end
+
+  it "doesn't send when the event turns reminders off" do
+    @event_with_rsvps.update!(send_reminder: false)
+    expect { EventReminderJob.perform_now(@event_with_rsvps.id) }.not_to have_enqueued_job
+  end
 end

@@ -387,6 +387,9 @@ en:
         response_received: "Your family has fully responded. Thank you!"
 
     form:
+      reminder:
+        label: "Send a reminder before this event starts"
+        disabled: "(disabled by admin)"
       add_shift:              "Add Time Slot"
       timezone_prompt:        "Dates and times are %{timezone_name}"
       delete_caption:         "Delete this event"
@@ -811,8 +814,8 @@ en:
       digest_note_none:   "No note for the next newsletter."
       digest_note_once:   "Appears in the next newsletter only."
       digest_note_kept:   "Appears in every newsletter until you change it."
-      event_reminders: "Send an email and text message about 12 hours before an event starts"
-      event_reminders_details: "Reminders are sent between 9 am and 6 pm on the day of or the day before an event starts, depending on start time."
+      event_reminders: "Enable email and text message reminders before events start (day before for morning events; same day for afternoon events)."
+      event_reminders_details: "This turns ALL reminders on or off for the whole unit. While it's on, each event has its own reminder setting, which starts at its category's default."
       digest:         "Send a weekly message with the coming week's schedule, news, and RSVPs."
       rsvp_nag:       "Send a gentle nudge to members with outstanding RSVPs."
       rsvp_last_call: "Sends a reminder to non-respondents the day before RSVPs close for an event."

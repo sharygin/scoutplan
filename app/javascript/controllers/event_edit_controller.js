@@ -7,7 +7,8 @@ export default class extends Controller {
   static targets = [ "deleteform", "fileinput", "privatefileinput", "documentLibraryIds", "startsAtDate", "endsAtDate", "rsvpClosesAt", "repeatsUntilSelect",
       "submit", "categorySelect", "title", "newTagPrompt", "newTagName", "tagNotFoundPrompt", "tagListWrapper", "removeCoverPhotoField", "coverPhotoThumbnail",
       "coverPhotoFile", "coverPhotoThumbnailImage",
-      "addressBook", "locationType", "eventLocationDetails", "categoryGlyph"
+      "addressBook", "locationType", "eventLocationDetails", "categoryGlyph",
+      "reminder", "reminderSwitch"
    ];
   static values = { seasonEndDate: String, unitId: String, eventId: String };
 
@@ -211,6 +212,7 @@ export default class extends Controller {
 
   async updateCategory(event) {
     this.recolourCategoryGlyph(event.target);
+    this.followCategoryReminders(event.target);
 
     let category = event.target.value;
     if (category != "_new") { return; }
@@ -220,6 +222,21 @@ export default class extends Controller {
 
     let nameField = document.querySelector("#event_category_name");
     nameField.focus();
+  }
+
+  // The Reminder switch starts at the chosen category's default and follows it until someone
+  // flips the switch (#8). While the unit has reminders off it's disabled and left alone.
+  followCategoryReminders(select) {
+    if (!this.hasReminderSwitchTarget || this.reminderSwitchTarget.disabled) { return; }
+
+    const reminders = select.selectedOptions[0]?.dataset.reminders;
+    if (reminders !== undefined && this.reminderTarget.dataset.followsCategory === "true") {
+      this.reminderSwitchTarget.checked = reminders === "true";
+    }
+  }
+
+  reminderTouched() {
+    this.reminderTarget.dataset.followsCategory = "false";
   }
 
   // the rail shows the category as a coloured dot instead of a label: solid and
