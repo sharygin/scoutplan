@@ -10,14 +10,8 @@ class User < ApplicationRecord
   has_many  :unit_memberships, dependent: :destroy
   has_many  :units, through: :unit_memberships
   has_many  :events, through: :units
-  has_many  :parent_relationships,
-            foreign_key: "child_unit_membership_id",
-            class_name:  "MemberRelationship",
-            dependent:   :destroy
-  has_many  :child_relationships,
-            foreign_key: "parent_unit_membership_id",
-            class_name:  "MemberRelationship",
-            dependent:   :destroy
+  # Family links belong to memberships (UnitMembership#parent_relationships and
+  # #child_relationships), which clean them up when a membership goes.
 
   before_validation :check_email
   before_validation :check_password
