@@ -122,6 +122,7 @@
 
                     <% if is_first_day_of_event %>
                       <%= render partial: "components/draft_badge", locals: { compact: true } if event.draft? %>
+                      <%= render partial: "components/cancelled_badge", locals: { compact: true } if event.cancelled? %>
 
                       <% unless event.all_day? %>
                         <span class="text-paper-600"><%= event.starts_at.strftime("%-I:%M %p") %></span>
