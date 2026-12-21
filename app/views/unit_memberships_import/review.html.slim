@@ -1,0 +1,82 @@
+- plans = @import.plans
+- reviewed = params[:reviewed].present?
+- ticked_new = reviewed ? Array(params[:new_rows]) : plans.select(&:new?).map(&:key)
+- ticked_overwrites = reviewed ? Array(params[:overwrite_rows]) : []
+- groups = { new: plans.select(&:new?), fill: plans.select(&:fill?), overwrite: plans.select(&:overwrite?), problem: plans.select(&:problem?) }
+- not_in_file = @import.not_in_file
+- chips = [[groups[:new].size, "new", "bg-green-100 text-green-800", "new"],
+           [groups[:fill].size, "fill blanks", "bg-sky-100 text-sky-800", "fill"],
+           [groups[:overwrite].size, "would overwrite", "bg-amber-100 text-amber-900", "overwrite"],
+           [groups[:problem].size, groups[:problem].size == 1 ? "problem" : "problems", "bg-red-100 text-red-800", "problem"],
+           [plans.count(&:unchanged?), "unchanged", "bg-stone-100 text-stone-600", nil],
+           [not_in_file.size, "not in file", "bg-stone-100 text-stone-600", "not_in_file"]]
+- section_classes = "rounded-lg border bg-white dark:bg-stone-800 mb-5"
+- new_meta = ->(plan) { ["row #{plan.line}", roster_member_type_label(plan.values["member_type"]), (plan.values["status"] ? RosterImport::STATUS_LABELS[plan.values["status"]] : "#{RosterImport::STATUS_LABELS[@import.default_status]} (default)"), plan.values["member_id"], plan.values["email"], (RosterExport.display_phone(plan.values["phone"]) if plan.values["phone"]), ("existing Scoutplan account" if plan.existing_user)].compact.join(" · ") }
+- match_meta = ->(plan) { ["row #{plan.line}", (plan.matched_by == :email ? "matched by email" : plan.values["member_id"])].join(" · ") }
+
+= turbo_frame_tag "main" do
+  .max-w-4xl.mx-auto.px-4.pb-12.pt-12.md:pt-6
+    = render "header", title: "Review changes", step: 3
+
+    = form_with url: import_links_unit_members_path(current_unit), data: { turbo: false } do
+      = roster_import_state(@import, @csv_text, @filename)
+      = hidden_field_tag :reviewed, "1", id: nil
+
+      .flex.flex-wrap.gap-2.mb-5
+        - chips.each do |count, label, color, anchor|
+          - next if count.zero?
+          = link_to "#{count} #{label}", (anchor ? "##{anchor}" : "#"), class: "rounded-full px-3 py-1 text-xs font-semibold #{color}", data: { turbo: false }
+
+      - if groups[:new].any?
+        section.border-green-300 class=section_classes id="new"
+          header.px-4.py-2.border-b.border-paper-300
+            h2.font-semibold.text-sm = "New members · #{groups[:new].size}"
+          ul.divide-y.divide-paper-200.text-sm
+            - groups[:new].each do |plan|
+              - extra = []
+              - extra << RosterImport::Change.new(field: "nickname", from: nil, to: plan.values["nickname"]) if plan.values["nickname"]
+              - extra << RosterImport::Change.new(field: "tags", from: nil, to: plan.values["tags"]) if plan.values["tags"]
+              = render "row", plan: plan, param: "new_rows", checked: ticked_new.include?(plan.key), meta: new_meta.call(plan),
+                       changes: extra + Array(plan.values["parent_ids"]).map { |id| RosterImport::Change.new(field: "parent_ids", from: nil, to: id) }
+
+      - if groups[:fill].any?
+        section.border-sky-300 class=section_classes id="fill"
+          header.px-4.py-2.border-b.border-paper-300
+            h2.font-semibold.text-sm = "Fill blanks · #{groups[:fill].size}"
+          ul.divide-y.divide-paper-200.text-sm
+            - groups[:fill].each do |plan|
+              = render "row", plan: plan, param: nil, checked: false, meta: match_meta.call(plan), changes: plan.fills
+
+      - if groups[:overwrite].any?
+        section.border-amber-300 class=section_classes id="overwrite"
+          header.px-4.py-2.border-b.border-paper-300
+            h2.font-semibold.text-sm = "Would overwrite · #{groups[:overwrite].size}"
+          ul.divide-y.divide-paper-200.text-sm
+            - groups[:overwrite].each do |plan|
+              = render "row", plan: plan, param: "overwrite_rows", checked: ticked_overwrites.include?(plan.key),
+                       meta: match_meta.call(plan), changes: plan.overwrites + plan.fills
+
+      - if groups[:problem].any?
+        section.border-red-300 class=section_classes id="problem"
+          header.px-4.py-2.border-b.border-paper-300
+            h2.font-semibold.text-sm = "Problems · #{groups[:problem].size}"
+            p.text-xs.text-stone-500 Skipped.
+          ul.divide-y.divide-paper-200.text-sm
+            - groups[:problem].each do |plan|
+              = render "row", plan: plan, param: nil, checked: false, meta: "row #{plan.line} · skipped", changes: []
+
+      - if not_in_file.any?
+        section.border-paper-400 class=section_classes id="not_in_file"
+          header.px-4.py-2.border-b.border-paper-300
+            h2.font-semibold.text-sm = "Not in file · #{not_in_file.size}"
+            p.text-xs.text-stone-500 For information only. Uploads never remove or deactivate anyone.
+          ul.divide-y.divide-paper-200.text-sm
+            - not_in_file.each do |member|
+              li.px-4.py-2
+                span.font-medium = member.full_name
+                span.text-xs.text-stone-500 = " #{RosterExport.member_id(member)}"
+
+      .flex.justify-between.mt-6
+        = submit_tag "Back", name: nil, formaction: import_match_unit_members_path(current_unit),
+                     class: "rounded bg-stone-200 hover:bg-stone-300 text-sm font-medium px-4 py-2 text-stone-800 cursor-pointer"
+        = submit_tag "Family links", name: nil, class: "rounded bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold px-4 py-2 cursor-pointer"
