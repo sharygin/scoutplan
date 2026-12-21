@@ -80,7 +80,7 @@ describe "event_cancellation", type: :feature do
       end
 
       visit calendar_unit_events_path(@unit, year: event.starts_at.year, month: event.starts_at.month)
-      expect(page).to have_css(".event-cancelled.line-through", text: "Graymoor")
+      expect(page).to have_css(".event-cancelled .line-through", text: "Graymoor")
 
       visit unit_event_path(@unit, event)
       expect(page).to have_content(I18n.t("events.show.cancelled_banner"))
