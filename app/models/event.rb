@@ -7,6 +7,7 @@ class Event < ApplicationRecord
   include Icalendarable
   include Onlineable
   include Remindable
+  include MedicalForms
   include Notifiable
   extend DateTimeAttributes
 

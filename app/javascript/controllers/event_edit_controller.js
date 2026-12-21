@@ -7,7 +7,7 @@ export default class extends Controller {
       "submit", "categorySelect", "title", "newTagPrompt", "newTagName", "tagNotFoundPrompt", "tagListWrapper", "removeCoverPhotoField", "coverPhotoThumbnail",
       "coverPhotoFile", "coverPhotoThumbnailImage",
       "addressBook", "locationType", "eventLocationDetails", "categoryGlyph",
-      "reminder", "reminderSwitch"
+      "reminder", "reminderSwitch", "medicalForms", "medicalFormsSwitch"
    ];
   static values = { seasonEndDate: String, unitId: String, eventId: String };
 
@@ -106,6 +106,16 @@ export default class extends Controller {
     if (startsAt < rsvpClosesAt) { this.rsvpClosesAtTarget.value = startsAt; }
     if (startsAt > endsAt) { this.endsAtDateTarget.value = startsAt; }
     this.populateRepeatUntilSelectOptions();
+  }
+
+  // Medical forms (#10): when the dates take in a night, switch them on. Runs whenever a date
+  // changes, after updateStartsAt; it never switches them off, so the organizer has the last word.
+  checkMedicalForms() {
+    if (!this.hasMedicalFormsSwitchTarget) { return; }
+
+    const startsAt = this.startsAtDateTarget.value;
+    const endsAt = this.endsAtDateTarget.value;
+    if (startsAt && endsAt && endsAt > startsAt) { this.medicalFormsSwitchTarget.checked = true; }
   }
 
   async populateRepeatUntilSelectOptions() {

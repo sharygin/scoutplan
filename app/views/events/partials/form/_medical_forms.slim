@@ -1,0 +1,10 @@
+/ Medical forms (#10). The event form switches this on whenever the dates take in a night; the
+/ organizer can still switch it off. Which forms (AB or ABC) follows from the dates.
+.pt-6(data-event-edit-target="medicalForms")
+  = switch(:event, :medical_forms_required,
+           { label: t("events.form.medical_forms.label"),
+             checked: event.medical_forms_required?,
+             data: { event_edit_target: "medicalFormsSwitch" } },
+           "true", "false")
+  p.mt-1.text-xs.text-stone-600
+    = t("events.form.medical_forms.hint")

@@ -20,6 +20,28 @@ header.mb-6.mt-4
              { label: t(".buttons.public_calendar"), checked: current_unit.public_calendar? },
              "true", "false")  
 
+  / RSVP acknowledgement for events needing medical form C (#10). The wording is what follows the
+  / bold "MED FORMS ... are required."; left blank, the default (its placeholder) is used.
+  article.pb-8
+    h3.font-bold.mb-1 = t(".titles.medical_forms_acknowledgement")
+    p.mb-2 = t(".hints.medical_forms_acknowledgement")
+    = switch("settings[medical_forms]", "rsvp_acknowledgement",
+             { label: t(".buttons.medical_forms_acknowledgement"), checked: current_unit.medical_forms_acknowledgement? },
+             "true", "false")
+    label.block.mt-3.text-sm.font-medium(for="settings_medical_forms_acknowledgement_text")
+      = t(".labels.medical_forms_acknowledgement_text")
+    p.text-xs.text-stone-600.mb-1
+      span.font-semibold = t("medical_forms_acknowledgement.required", forms: t("medical_forms_acknowledgement.forms_abc"))
+      = " "
+      = t(".hints.medical_forms_acknowledgement_text")
+    = text_area_tag "settings[medical_forms][acknowledgement_text]",
+                    current_unit.settings(:medical_forms).acknowledgement_text,
+                    id: "settings_medical_forms_acknowledgement_text",
+                    rows: 3,
+                    placeholder: t("medical_forms_acknowledgement.default_text"),
+                    class: "w-full max-w-2xl rounded border border-paper-400 p-2 text-sm",
+                    data: { controller: "accept-suggestion", action: "keydown->accept-suggestion#accept" }
+
   / only meaningful while the messages feature is on; hidden settings keep their values
   - if Flipper.enabled?(:messages, current_member)
     article.pb-8
