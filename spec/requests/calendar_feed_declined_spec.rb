@@ -24,4 +24,18 @@ RSpec.describe "Hiding declined events from the calendar feed", type: :request d
     expect(feed).to include("Campout")
     expect(feed).not_to include("Hike")
   end
+
+  it "keeps an event a youth hopes to attend, until everyone has declined" do
+    youth = create(:unit_membership, unit: unit, member_type: "youth", allow_youth_rsvps: true)
+    member.child_relationships.create!(child_unit_membership: youth)
+    unit.update!(allow_youth_rsvps: true)
+    hike = event("Hike", 10.days.from_now)
+    hike.update!(allow_youth_rsvps: true)
+    hike.rsvps.create!(unit_membership: member, respondent: member, response: :declined)
+    rsvp = hike.rsvps.create!(unit_membership: youth, respondent: youth, response: :accepted_pending)
+
+    expect(feed).to include("Hike")
+    rsvp.update!(response: :declined_pending)
+    expect(feed).not_to include("Hike")
+  end
 end

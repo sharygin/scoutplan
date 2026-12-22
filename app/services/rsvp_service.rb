@@ -70,10 +70,8 @@ class RsvpService < ApplicationService
     return false unless event.requires_rsvp?
     return false unless family_fully_responded?
 
-    responses = family_rsvps.map(&:response)
-    return false if responses.include? "accepted"
-
-    true
+    # a youth's RSVP awaiting a parent's approval is still a plan to go
+    family_rsvps.none? { |rsvp| rsvp.accepted? || rsvp.accepted_pending? }
   end
 
   def family_responses_in_words
