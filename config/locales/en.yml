@@ -817,6 +817,11 @@ en:
       title: "Notifications"
       
   profiles:
+    form:
+      youth_rsvps:
+        title:       "Event RSVPs"
+        description: "Let these youth RSVP to events on their own. You'll be notified, and their responses are tentative until you approve them."
+        no_email:    "%{name} needs an email address, with email turned on, to RSVP."
     index:
       info:     "Personal information"
       alerts:   "Alerts"

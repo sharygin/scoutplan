@@ -41,18 +41,8 @@ describe "user profile", type: :feature do
         .to eq(@youth_member.phone.phony_formatted(country_code: "US"))
     end
 
-    describe "youth RSVP switch" do
-      it "is show if feature enabled for unit" do
-        expect(page).to have_content("Allow #{@youth_member.first_name} to RSVP for events")
-      end
-
-      it "is hidden if feature disabled for unit" do
-        @unit.update(allow_youth_rsvps: false)
-        puts @unit.inspect
-        path = edit_profile_path(@youth_member)
-        visit path
-        expect(page).not_to have_content("Allow #{@youth_member.first_name} to RSVP for events")
-      end
+    it "leaves the RSVP permission to the parent's own profile" do
+      expect(page).not_to have_content("Event RSVPs")
     end
   end
 

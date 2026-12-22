@@ -15,6 +15,7 @@ class ProfilesController < ApplicationController
 
   def edit
     authorize @profile
+    @youth = own_youth
   end
 
   def alerts
@@ -32,11 +33,15 @@ class ProfilesController < ApplicationController
   def update
     authorize @profile
     if @member.update(profile_params)
-      update_settings if policy(@profile).edit?
+      if policy(@profile).edit?
+        update_settings
+        update_youth_rsvps
+      end
       redirect_to root_path, notice: "Member settings have been updated"
     else
       # update! raised here, so a bad value (a blank name, a mistyped BSA ID)
       # was a server error rather than the form again with what to fix
+      @youth = own_youth
       render :edit, status: :unprocessable_entity
     end
   end
@@ -87,11 +92,30 @@ class ProfilesController < ApplicationController
 
   def member_params
     params.require(:unit_membership).permit(
-      :allow_youth_rsvps,
       :ical_suppress_declined,
       :roster_display_email, :roster_display_phone,
       user_attributes: [:id, :first_name, :last_name, :nickname, :bsa_member_id, :email, :phone, :password, :password_confirmation, :first_day_of_week]
     )
+  end
+
+  # the signed-in parent's own children, and only on the parent's own profile
+  def own_youth
+    return [] unless @member.user == current_user
+
+    @member.children.includes(:user).select { |child| child.youth? && !child.status_inactive? }
+           .sort_by(&:display_first_name)
+  end
+
+  # youth_rsvps: { child's membership id => "true" or "false" }
+  def update_youth_rsvps
+    return unless params[:youth_rsvps].present?
+
+    own_youth.each do |child|
+      allow = params[:youth_rsvps][child.id.to_s]
+      next if allow.nil? || (allow == "true" && !child.contactable_via?(:email))
+
+      child.update!(allow_youth_rsvps: allow)
+    end
   end
 
   def setting_params
