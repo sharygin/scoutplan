@@ -49,6 +49,9 @@ class ProfilesController < ApplicationController
   end
 
   def perform_password_update
+    # the same people who may open the change-password page
+    authorize @profile, :security?
+
     if @member.update(member_params.merge(password_changed_at: Time.now))
       redirect_to root_path, notice: "Password updated"
     else
