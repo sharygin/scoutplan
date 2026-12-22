@@ -15,7 +15,7 @@
 - match_meta = ->(plan) { ["row #{plan.line}", (plan.matched_by == :email ? "matched by email" : plan.values["member_id"])].join(" · ") }
 
 = turbo_frame_tag "main" do
-  .max-w-4xl.mx-auto.px-4.pb-12.pt-12.md:pt-6
+  .max-w-4xl.mx-auto.px-4.pb-12.pt-4.md:pt-6
     = render "header", title: "Review changes", step: 3
 
     = form_with url: import_links_unit_members_path(current_unit), data: { turbo: false } do

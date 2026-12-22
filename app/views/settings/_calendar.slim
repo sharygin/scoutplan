@@ -1,12 +1,10 @@
-/ How events appear in subscribed calendars (#57). The left padding keeps the back link clear of the
-/ menu button on narrow screens.
+/ How events appear in subscribed calendars (#57).
 - calendar = current_unit.settings(:calendar)
 - field = "rounded border border-paper-400 p-2"
 
-.px-4.pb-8(class="lg:px-0")
+.pb-8
   header.mb-6.mt-4
-    .pl-8(class="lg:pl-0")
-      = render partial: "settings/back_to_settings"
+    = render partial: "settings/back_to_settings"
     h1.font-bold.text-4xl.mb-4
       = t("settings.titles.calendar")
       .text-sm.font-bold.uppercase.tracking-wider

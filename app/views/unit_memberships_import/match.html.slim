@@ -1,7 +1,7 @@
 - columns = @import.columns
 - select_classes = "text-sm rounded border-paper-400 py-1.5 pl-2 pr-8 w-full"
 = turbo_frame_tag "main" do
-  .max-w-4xl.mx-auto.px-4.pb-12.pt-12.md:pt-6
+  .max-w-4xl.mx-auto.px-4.pb-12.pt-4.md:pt-6
     = render "header", title: "Match columns", step: 2
 
     = form_with url: import_review_unit_members_path(current_unit), data: { turbo: false } do

@@ -2,7 +2,7 @@
 - confirm = overwrite_count.positive? ? "Overwrite details for #{pluralize(overwrite_count, 'member')}?" : nil
 - ticked_overwrites = Array(params[:overwrite_rows]).filter_map { |key| @import.plan_for(key) }.select(&:overwrite?)
 = turbo_frame_tag "main" do
-  .max-w-4xl.mx-auto.px-4.pb-12.pt-12.md:pt-6
+  .max-w-4xl.mx-auto.px-4.pb-12.pt-4.md:pt-6
     = render "header", title: "Family links", step: 4
 
     = form_with url: import_unit_members_path(current_unit), id: "roster_import_form",

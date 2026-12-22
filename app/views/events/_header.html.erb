@@ -1,5 +1,7 @@
-<header class="sticky top-0 bg-paper-50 z-10">
-  <div class="px-6 py-4 flex flex-wrap justify-between items-center gap-3 border-b border-paper-300">
+<%# Pinned whole on wider screens. On phones that took a third of the screen, so there the heading and
+    buttons scroll away and only :header_extra stays: "contents" lets it stick past this header. %>
+<header class="contents md:block md:sticky md:top-0 bg-paper-50 md:z-10">
+  <div class="relative z-[11] bg-paper-50 px-6 py-4 flex flex-wrap justify-between items-center gap-3 border-b border-paper-300">
     <div>
       <p class="uppercase tracking-widest text-xs text-paper-700 font-medium mb-1">Schedule</p>
       <%= yield :header_title %>

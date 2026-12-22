@@ -1,0 +1,15 @@
+<% return unless Flipper.enabled?(:inbox, current_member) %>
+
+<%= link_to unit_notifications_path(current_unit),
+            id: id,
+            class: "nav-icon-button group-[.notifications]/controller:text-paper-900 group-[.notifications]/controller:bg-paper-200",
+            title: t("main_nav.notifications"),
+            "aria-label": t("main_nav.notifications"),
+            data: { sidebar_class: "notifications", action: "sidebar#activate" } do %>
+  <span class="fa-layers fa-fw">
+    <i class="fa-regular fa-bell"></i>
+    <% if current_member.notifications.unread.any? %>
+      <i class="fa-solid fa-circle text-xs text-brand-500" data-fa-transform="shrink-6 up-10 right-10"></i>
+    <% end %>
+  </span>
+<% end %>

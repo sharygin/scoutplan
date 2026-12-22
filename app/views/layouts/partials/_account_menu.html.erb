@@ -1,0 +1,25 @@
+<%# The member's name (their initials where there isn't room), opening their preferences, their other
+    units and signing out. %>
+<details class="nav-account relative" data-sidebar-target="account">
+  <summary class="cursor-pointer bg-white rounded-full border border-paper-300 text-brand-700"
+           aria-label="<%= t("main_nav.account", name: current_member.short_display_name) %>">
+    <span class="nav-account-name"><%= current_member.short_display_name %><i class="fa-solid fa-chevron-down ml-2"></i></span>
+    <span class="nav-account-initials"><%= nav_initials(current_member) %></span>
+  </summary>
+
+  <div class="nav-account-menu absolute w-64 rounded bg-white border border-brand-200 shadow-lg overflow-hidden">
+    <%= render partial: "layouts/partials/user_menu_items" %>
+
+    <% if current_member.units.many? %>
+      <div class="border-t border-paper-300 py-2">
+        <p class="px-4 py-1 text-xs text-paper-700"><%= t("main_nav.switch_units") %></p>
+        <% current_member.units.each do |unit| %>
+          <%= link_to unit, class: "block px-4 py-3 md:py-2 hover:bg-stone-100", data: { turbo_frame: "_top" } do %>
+            <i class="fa-solid fa-circle fa-xs fa-fw mr-2 <%= unit == current_unit ? "text-brand-500" : "invisible" %>"></i>
+            <%= unit.name %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</details>
