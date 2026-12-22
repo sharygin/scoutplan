@@ -57,6 +57,7 @@ RSpec.describe "Youth and their profiles", type: :request do
       patch profile_path(youth), params: {
         unit_membership: {allow_youth_rsvps: "true",
                           user_attributes: {id: youth.user.id, first_day_of_week: 1, email: "mine@example.com"}},
+        youth_rsvps: {youth.id => "true"},
         settings: {communication: {via_email: "false"}}
       }
       youth.reload
@@ -92,9 +93,8 @@ RSpec.describe "Youth and their profiles", type: :request do
         info_unit_member_path(parent))
 
       patch profile_path(youth), params: {
-        unit_membership: {allow_youth_rsvps: "true", user_attributes: {id: youth.user.id, email: "kid@example.com"}}
+        unit_membership: {user_attributes: {id: youth.user.id, email: "kid@example.com"}}
       }
-      expect(youth.reload.allow_youth_rsvps).to be(true)
       expect(youth.user.reload.email).to eq("kid@example.com")
     end
   end

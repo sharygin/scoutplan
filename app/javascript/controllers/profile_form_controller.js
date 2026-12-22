@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = [ "emailField", "phoneField", "viaEmailField", "viaSmsField", "youthRsvpsField" ];
+  static targets = [ "emailField", "phoneField", "viaEmailField", "viaSmsField" ];
 
   connect() {
     this.changeSettings();
@@ -17,17 +17,6 @@ export default class extends Controller {
     if (!validEmail) { this.viaEmailFieldTarget.checked = false; }
     this.viaSmsFieldTarget.disabled = !validPhone;
     if (!validPhone) { this.viaSmsFieldTarget.checked = false; }
-
-    const viaEmail = this.viaEmailFieldTarget.checked;
-    const viaSms = this.viaSmsFieldTarget.checked;
-    const contactable = viaEmail || viaSms;
-
-    if (this.hasYouthRsvpsFieldTarget) {
-      this.youthRsvpsFieldTarget.disabled = !contactable;
-      if (!contactable) {
-        this.youthRsvpsFieldTarget.checked = false;
-      }
-    }
   }
 
   switchProfile(event) {
