@@ -1,12 +1,11 @@
 = turbo_frame_tag "main"
   .max-w-3xl.mx-auto
-    = render partial: "settings/back_to_settings"
-
-    header.mb-2
-    h1.font-bold.text-4xl
-      .text-sm.font-bold.uppercase.tracking-wider
-        = current_unit.name
-      = t("settings.titles.communications")
+    header.mb-6.mt-4
+      = render partial: "settings/back_to_settings"
+      h1.font-bold.text-4xl.mb-4
+        = t("settings.titles.communications")
+        .text-sm.font-bold.uppercase.tracking-wider
+          = current_unit.name
 
     = form_with model: current_unit do |f|
 
@@ -14,10 +13,11 @@
         | Scoutplan can automatically send messages via email and SMS (your members choose) at regular intervals. 
         | Choose the types of messages you want to send.
 
-      fieldset.grid.grid-cols-1.md:grid-cols-2.gap-2.pb-2
+      fieldset.grid.grid-cols-1.md:grid-cols-2.gap-2.pb-2.items-start
         = render "settings/automated_messages/digest", f: f
-        = render "settings/automated_messages/event_reminders"
-        = render "settings/automated_messages/rsvp_nag"
+        .flex.flex-col.gap-2
+          = render "settings/automated_messages/event_reminders"
+          = render "settings/automated_messages/rsvp_nag"
 
       footer.py-4.sticky.bottom-0.bg-white.dark:bg-stone-900.border-t.border-stone-400.md:border-0
         = f.submit t("settings.buttons.save"),
