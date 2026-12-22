@@ -16,6 +16,9 @@ module Event::Icalendarable
 
   def to_ical_event
     ical_event = Icalendar::Event.new
+    ical_event.uid           = ical_uid
+    ical_event.dtstamp       = ical_datetime(ical_updated_at)
+    ical_event.last_modified = ical_datetime(ical_updated_at)
     ical_event.summary     = ical_title
     ical_event.dtstart     = ical_starts_at
     ical_event.dtend       = ical_ends_at
@@ -29,6 +32,17 @@ module Event::Icalendarable
     add_alarms(ical_event)
 
     ical_event
+  end
+
+  # The same on every refresh, so calendar apps update the event they have instead of
+  # replacing it with a new one
+  def ical_uid
+    "event-#{id}@#{ENV.fetch("APP_HOST")}"
+  end
+
+  # when anything shown in the calendar last changed; renaming a location doesn't touch its events
+  def ical_updated_at
+    [self, unit, description, *event_locations, *event_locations.map(&:location)].filter_map { |r| r&.updated_at }.max
   end
 
   def ical_filename
