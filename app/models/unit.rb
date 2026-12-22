@@ -56,6 +56,21 @@ class Unit < ApplicationRecord
                                meeting_location: nil, meeting_address: nil }
     s.key :utilities, defaults: { fire_scheduled_tasks: false }
     s.key :documents, defaults: { home_layout: "[]" }
+    s.key :calendar, defaults: { name: "", show_prefix: "true", prefix: "", reminder: "1h" }
+  end
+
+  # Unit Settings → Calendar: how events appear in the calendars people subscribe to. A blank name
+  # or prefix follows the unit's name.
+  def calendar_name
+    settings(:calendar).name.presence || name
+  end
+
+  def calendar_prefix
+    settings(:calendar).prefix.presence || short_name if calendar_prefix?
+  end
+
+  def calendar_prefix?
+    settings(:calendar).show_prefix.to_s == "true"
   end
 
   # Rendered HTML of the digest note, or nil when there isn't one. The digest job snapshots this

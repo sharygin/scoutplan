@@ -25,6 +25,12 @@
         i.fa-regular.fa-fw.fa-calendar-lines-pen.mr-2
         = "Event Categories"
 
+      = link_to unit_setting_path(current_unit, category: "calendar"),
+                class: "block px-2 py-3 font-medium hover:bg-stone-100 dark:hover:bg-black",
+                data: { turbo_action: "advance" } do
+        i.fa-regular.fa-fw.fa-calendar-days.mr-2
+        = t("settings.titles.calendar")
+
       = link_to unit_locations_path(current_unit),
                 class: "block px-2 py-3 font-medium hover:bg-stone-100 dark:hover:bg-black",
                 data: { turbo_action: "advance" } do
