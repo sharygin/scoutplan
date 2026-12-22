@@ -7,6 +7,10 @@ class ProfilesController < ApplicationController
 
   def index
     authorize @profile
+    # relatives whose profiles the viewer may open: a parent's children, but not a youth's parents
+    @family = @member.family(include_self: false).select do |relative|
+      policy(UnitMembershipProfile.new(relative)).index?
+    end
   end
 
   def edit
@@ -27,8 +31,8 @@ class ProfilesController < ApplicationController
 
   def update
     authorize @profile
-    if @member.update!(member_params)
-      update_settings
+    if @member.update!(profile_params)
+      update_settings if policy(@profile).edit?
       redirect_to root_path, notice: "Member settings have been updated"
     else
       render edit
@@ -50,7 +54,7 @@ class ProfilesController < ApplicationController
     # the same people who may open the change-password page
     authorize @profile, :security?
 
-    if @member.update(member_params.merge(password_changed_at: Time.now))
+    if @member.update(password_params.merge(password_changed_at: Time.now))
       redirect_to root_path, notice: "Password updated"
     else
       render "security"
@@ -64,6 +68,19 @@ class ProfilesController < ApplicationController
     @unit = @member.unit
     @current_member = @unit.membership_for(current_user)
     @profile = UnitMembershipProfile.new(@member)
+  end
+
+  # youth can save what's on their display page; the rest is for their parents
+  def profile_params
+    policy(@profile).edit? ? member_params : display_params
+  end
+
+  def display_params
+    params.require(:unit_membership).permit(user_attributes: [:id, :first_day_of_week])
+  end
+
+  def password_params
+    params.require(:unit_membership).permit(user_attributes: [:id, :password, :password_confirmation])
   end
 
   def member_params
