@@ -72,6 +72,7 @@ class Unit < ApplicationRecord
     s.key :permissions, defaults: {event_organizers_send_messages: "false", members_send_messages: "false",
                                    youth_send_messages: "false"}
     s.key :medical_forms, defaults: {rsvp_acknowledgement: "true", acknowledgement_text: ""}
+    s.key :calendar, defaults: {name: "", show_prefix: "true", prefix: "", reminder: "1h"}
   end
 
   # Unit Settings → Policies: who besides admins may send messages (see MessagePolicy#sender?)
@@ -96,6 +97,20 @@ class Unit < ApplicationRecord
 
   def youth_send_messages?
     settings(:permissions).youth_send_messages.to_s == "true"
+  end
+
+  # Unit Settings → Calendar: how events appear in the calendars people subscribe to. A blank name
+  # or prefix follows the unit's name.
+  def calendar_name
+    settings(:calendar).name.presence || name
+  end
+
+  def calendar_prefix
+    settings(:calendar).prefix.presence || short_name if calendar_prefix?
+  end
+
+  def calendar_prefix?
+    settings(:calendar).show_prefix.to_s == "true"
   end
 
   # Rendered HTML of the digest note, or nil when there isn't one. The digest job snapshots this

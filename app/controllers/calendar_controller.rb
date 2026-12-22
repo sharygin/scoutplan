@@ -28,7 +28,7 @@ class CalendarController < ApplicationController
 
   def build_calendar
     @cal = Icalendar::Calendar.new
-    @cal.append_custom_property("X-WR-CALNAME", @unit.name) # needed for Microsoft
+    @cal.append_custom_property("X-WR-CALNAME", @unit.calendar_name) # needed for Microsoft
     @cal.append_custom_property("X-WR-TIMEZONE", tzid) # needed for Google Calendar
   end
 

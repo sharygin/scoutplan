@@ -7,6 +7,9 @@ module Event::Icalendarable
 
   FILE_EXTENSION_ICAL = ".ics"
 
+  # Unit Settings → Calendar → Reminder; "none" isn't here, so it adds no alarm
+  ICAL_REMINDERS = { "1h" => "-PT1H", "1d" => "-P1D" }.freeze
+
   def to_ical
     cal = Icalendar::Calendar.new
     cal.append_custom_property("METHOD", "PUBLISH")
@@ -42,7 +45,7 @@ module Event::Icalendarable
 
   # when anything shown in the calendar last changed; renaming a location doesn't touch its events
   def ical_updated_at
-    [self, unit, description, *event_locations, *event_locations.map(&:location)].filter_map { |r| r&.updated_at }.max
+    [self, unit, unit.settings(:calendar), description, *event_locations, *event_locations.map(&:location)].filter_map { |r| r&.updated_at }.max
   end
 
   def ical_filename
@@ -50,17 +53,20 @@ module Event::Icalendarable
   end
 
   def ical_title
-    res = "#{unit.short_name} - #{title}"
+    res = [unit.calendar_prefix, title].compact.join(" - ")
     res += " (DRAFT)" if draft?
     res += " (CANCELLED)" if cancelled?
     res
   end
 
   def add_alarms(ical_event)
+    trigger = ICAL_REMINDERS[unit.settings(:calendar).reminder]
+    return unless trigger
+
     ical_event.alarm do |a|
       a.action = "DISPLAY"
       a.summary = ical_event.summary
-      a.trigger = "-PT1H" # 1 hour before
+      a.trigger = trigger
     end
   end
 

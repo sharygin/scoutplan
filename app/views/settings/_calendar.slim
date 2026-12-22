@@ -1,0 +1,62 @@
+/ How events appear in subscribed calendars (#57). The left padding keeps the back link clear of the
+/ menu button on narrow screens.
+- calendar = current_unit.settings(:calendar)
+- field = "rounded border border-paper-400 p-2"
+
+.px-4.pb-8(class="lg:px-0")
+  header.mb-6.mt-4
+    .pl-8(class="lg:pl-0")
+      = render partial: "settings/back_to_settings"
+    h1.font-bold.text-4xl.mb-4
+      = t("settings.titles.calendar")
+      .text-sm.font-bold.uppercase.tracking-wider
+        = current_unit.name
+
+  p.mb-8.text-stone-600 = t(".intro")
+
+  = form_with model: current_unit do |f|
+    article.pb-8
+      label.block.font-bold.mb-1(for="settings_calendar_name") = t(".name")
+      p.mb-2 = t(".name_hint")
+      = text_field_tag "settings[calendar][name]", calendar.name,
+                       id: "settings_calendar_name",
+                       maxlength: 100,
+                       autocomplete: "off",
+                       placeholder: current_unit.name,
+                       class: "#{field} w-full"
+
+    article.pb-8 data-controller="calendar-prefix" data-action="input->calendar-prefix#update" data-calendar-prefix-title-value=t(".example_title")
+      label.block.font-bold.mb-1(for="settings_calendar_prefix") = t(".prefix")
+      p.mb-2 = t(".prefix_hint")
+      = switch("settings[calendar]", "show_prefix",
+               { label: t(".show_prefix"), checked: current_unit.calendar_prefix?,
+                 data: { calendar_prefix_target: "switch" } },
+               "true", "false")
+      = text_field_tag "settings[calendar][prefix]", calendar.prefix,
+                       id: "settings_calendar_prefix",
+                       maxlength: 20,
+                       autocomplete: "off",
+                       placeholder: current_unit.short_name,
+                       class: "#{field} w-32 mt-3 block",
+                       data: { calendar_prefix_target: "prefix" }
+      p.text-sm.text-stone-600.mt-2
+        = t(".example_label")
+        = " "
+        span.font-semibold.text-stone-900 data-calendar-prefix-target="example"
+          = [current_unit.calendar_prefix, t(".example_title")].compact.join(" - ")
+
+    article.pb-8
+      label.block.font-bold.mb-1(for="settings_calendar_reminder") = t(".reminder")
+      p.mb-2 = t(".reminder_hint")
+      = select_tag "settings[calendar][reminder]",
+                   options_for_select(["none", *Event::Icalendarable::ICAL_REMINDERS.keys].map { |key| [t(".reminders.#{key}"), key] },
+                                      calendar.reminder),
+                   id: "settings_calendar_reminder",
+                   class: "#{field} w-60"
+
+    footer.py-4
+      = f.submit t("settings.buttons.save"),
+                 class: "rounded font-bold bg-lime-600 hover:bg-lime-700 text-white px-4 py-2"
+
+javascript:
+  document.title = "Calendar Settings · #{current_unit.name}"

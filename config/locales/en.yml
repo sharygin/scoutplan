@@ -892,6 +892,22 @@ en:
       one: "%{count} event"
       other: "%{count} events"
     
+    calendar:
+      intro: "How your unit's events appear in the calendars people subscribe to. Changes show up when each calendar app next refreshes, which can take a day."
+      name: "Calendar name"
+      name_hint: "What the calendar is called in Google, Apple or Outlook. Leave blank to use the unit's name."
+      prefix: "Event prefix"
+      prefix_hint: "Tells unit events apart from others on a family's calendar. Leave blank to use the unit's initials."
+      show_prefix: "Start event titles with a prefix"
+      example_label: "Events will look like:"
+      example_title: "Campout"
+      reminder: "Reminder"
+      reminder_hint: "When calendar apps remind people about an event. Some apps, including Google, use each person's own setting instead."
+      reminders:
+        none: "None"
+        1h: "1 hour before"
+        1d: "1 day before"
+
     policies:
       buttons:
         allow_youth_rsvps: "Allow youth members to tentatively RSVP for events"
@@ -918,6 +934,7 @@ en:
       unit_profile:   "Edit your unit information"
       communications: "Automated messages"
       event_reminders: "Event reminders"
+      calendar:       "Calendar"
       policies:       "Policies"
       rsvp_nag:       "RSVP prompts"
       rsvp_last_call: "RSVP last calls"
