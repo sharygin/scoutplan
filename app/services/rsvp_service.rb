@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 class RsvpService < ApplicationService
-  attr_accessor :unit_membership, :event
+  attr_accessor :unit_membership
+  attr_reader :event
 
   def initialize(user_or_unit_membership, event = nil)
     @unit_membership = user_or_unit_membership
@@ -10,6 +11,12 @@ class RsvpService < ApplicationService
     end
     @event = event
     super()
+  end
+
+  # callers go through many events with one service, and the family's RSVPs belong to one of them
+  def event=(event)
+    @event = event
+    @family_rsvps = nil
   end
 
   def active_family_members
