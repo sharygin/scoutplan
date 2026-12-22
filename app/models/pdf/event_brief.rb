@@ -1,12 +1,10 @@
 # frozen_string_literal: true
 
-class Pdf::EventBrief < Prawn::Document
+class Pdf::EventBrief < Pdf::Base
   MAX_COLUMN_COUNT = 3
   MAX_ROW_COUNT = 10
   GUTTER = 20
   MONTH_HEADER_HEIGHT = 2
-  COLOR_TEXT_LIGHT = "888888"
-  COLOR_BRAND = "E66425"
   PAGE_HEADER_HEIGHT = 50
 
   def initialize(event)
