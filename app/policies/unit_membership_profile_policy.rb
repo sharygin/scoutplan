@@ -10,6 +10,7 @@ class UnitMembershipProfilePolicy < ApplicationPolicy
   end
 
   ### Controller actions
+  # personal info, contact details and the like: adults for themselves, parents for their children
   def alerts?
     edit?
   end
@@ -22,18 +23,26 @@ class UnitMembershipProfilePolicy < ApplicationPolicy
   end
 
   def index?
-    edit?
+    edit? || own?
   end
 
+  # youth may also open their own display and password pages
   def display?
-    edit?
+    edit? || own?
   end
 
   def security?
-    edit?
+    edit? || own?
   end
 
+  # which attributes are saved still depends on edit?; see ProfilesController#profile_params
   def update?
-    edit?
+    edit? || own?
+  end
+
+  private
+
+  def own?
+    profile.member.user == user
   end
 end
