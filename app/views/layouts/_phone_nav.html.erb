@@ -1,0 +1,30 @@
+<%# The menu on phones: a bar at the top of the page, which scrolls away with it, and a menu that
+    drops down from the bar. The panel starts [hidden] so its links are out of the way (of keyboards
+    and screen readers too) until it opens. %>
+<% cache nav_cache_key do %>
+  <div id="phone_nav" class="md:hidden relative z-20 has-[details[open]]:z-40 text-sm text-brand-700" data-sidebar-target="phoneNav">
+    <div class="h-12 px-1.5 flex items-center gap-0.5 bg-paper-100 border-b border-paper-300">
+      <%= button_tag type: "button", class: "nav-icon-button group/toggle", title: t("main_nav.menu"), "aria-label": t("main_nav.menu"),
+            "aria-expanded": "false", "aria-controls": "phone_menu",
+            data: { action: "sidebar#togglePhoneMenu", sidebar_target: "phoneToggle" } do %>
+        <span class="group-aria-expanded/toggle:hidden"><i class="fa-regular fa-bars fa-fw"></i></span>
+        <span class="hidden group-aria-expanded/toggle:inline"><i class="fa-regular fa-xmark fa-fw"></i></span>
+      <% end %>
+
+      <div class="grow min-w-0 px-1 truncate font-semibold"><%= current_unit.name %></div>
+
+      <%= link_to new_unit_search_path(current_unit), class: "nav-icon-button", title: t("main_nav.search"), "aria-label": t("main_nav.search"),
+                  data: { turbo_frame: "modal", action: "sidebar#closePhoneMenu" } do %>
+        <i class="fa-regular fa-magnifying-glass fa-fw"></i>
+      <% end %>
+
+      <%= render partial: "layouts/partials/inbox_button", locals: { id: "phone_inbox_button" } %>
+      <%= render partial: "layouts/partials/account_menu" %>
+    </div>
+
+    <nav id="phone_menu" hidden data-sidebar-target="phoneMenu"
+         class="absolute inset-x-0 top-full p-2 bg-paper-50 border-b border-paper-300 shadow-xl">
+      <%= render partial: "layouts/partials/nav_links" %>
+    </nav>
+  </div>
+<% end %>

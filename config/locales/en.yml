@@ -110,6 +110,13 @@ en:
     communication: "Messages"
     wiki:          "Wiki"
     settings:      "Unit Settings"
+    search:        "Search"
+    notifications: "Notifications"
+    menu:          "Menu"
+    toggle:        "Open or collapse the menu"
+    account:       "Account menu for %{name}"
+    switch_units:  "Switch units"
+    back_to_top:   "Back to top"
 
   profile:
     edit: "Settings"

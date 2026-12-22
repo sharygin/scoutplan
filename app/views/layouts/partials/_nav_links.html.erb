@@ -1,0 +1,39 @@
+<%# The sections of the site, for the side menu and the phone one. %>
+<% nav_link = lambda do |path, name, icon, sidebar_class, active| %>
+  <%= link_to path, class: "nav-link #{active}",
+              data: { turbo_frame: "main", turbo_action: "advance", sidebar_class: sidebar_class, action: "sidebar#activate" } do %>
+    <i class="fa-regular fa-<%= icon %> fa-fw"></i>
+    <span class="nav-label"><%= name %></span>
+  <% end %>
+<% end %>
+
+<%# the highlight for the current section is spelled out in full so Tailwind finds the classes %>
+<% if policy(:event).index? %>
+  <% nav_link.call(unit_events_path(current_unit), t("main_nav.events"), "calendar-alt", "events",
+                   "group-[.events]/controller:text-paper-900 group-[.events]/controller:bg-paper-200") %>
+<% end %>
+
+<% if policy(:unit_membership).index? %>
+  <% nav_link.call(unit_members_path(current_unit), t("main_nav.members"), "users", "unit-memberships",
+                   "group-[.unit-memberships]/controller:text-paper-900 group-[.unit-memberships]/controller:bg-paper-200") %>
+<% end %>
+
+<% if policy(:event).plan? && Flipper.enabled?(:planner, current_member) %>
+  <% nav_link.call(unit_plans_path(current_unit), t("main_nav.planner"), "pen-ruler", "plans",
+                   "group-[.plans]/controller:text-paper-900 group-[.plans]/controller:bg-paper-200") %>
+<% end %>
+
+<% if policy(:message).new? && Flipper.enabled?(:messages, current_member) %>
+  <% nav_link.call(unit_messages_path(current_unit), t("main_nav.communication"), "envelope", "messages",
+                   "group-[.messages]/controller:text-paper-900 group-[.messages]/controller:bg-paper-200") %>
+<% end %>
+
+<% if (policy(:unit_document).index? && current_unit.documents.any?) || policy(:unit_document).create? %>
+  <% nav_link.call(unit_documents_path(current_unit), t("main_nav.document_library"), "books", "documents",
+                   "group-[.documents]/controller:text-paper-900 group-[.documents]/controller:bg-paper-200") %>
+<% end %>
+
+<% if policy(:unit).edit? %>
+  <% nav_link.call(unit_settings_path(current_unit), t("main_nav.settings"), "cog", "settings",
+                   "group-[.settings]/controller:text-paper-900 group-[.settings]/controller:bg-paper-200") %>
+<% end %>

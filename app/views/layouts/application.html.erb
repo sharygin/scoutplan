@@ -69,14 +69,19 @@
   </head>
 
   <body data-controller="label-update" class="has-[section[role='dialog']]:background-green-500 dark:bg-paper-900 dark:text-paper-200 text-paper-900 group/controller <%= controller_name.gsub('_', '-') %> <%= action_name %> <%= yield :body_classes %> h-full group/sidebar sidebar-open">
-    <div class="flex flex-row h-full">
-      <div class="z-10 fixed inset-0 bg-black/50 hidden group-[.sidebar-open]/sidebar:block group-[.sidebar-open]/sidebar:md:hidden"></div>
+    <%# before the first paint, so a narrow window doesn't show the menu open and then collapse it %>
+    <script>if (window.innerWidth < 1000) { document.body.classList.remove("sidebar-open"); }</script>
 
-      <aside class="z-20 fixed md:relative shrink-0 w-80 bg-paper-100 h-lvh transition-all md:fixedz p-3 -ml-80 group-[.sidebar-open]/sidebar:ml-0" data-controller="sidebar">
+    <div class="flex flex-row h-full" data-controller="sidebar"
+         data-action="click@window->sidebar#clickAway keydown.esc@window->sidebar#escape turbo:frame-load->sidebar#pageLoaded">
+      <aside class="main-menu z-20 has-[details[open]]:z-40 hover:z-40 shrink-0 bg-paper-100 h-lvh p-3">
         <%= render partial: "layouts/nav" %>
       </aside>
 
-      <main class="w-full h-lvh grow overflow-y-auto bg-paper-50">
+      <main class="w-full min-w-0 h-lvh grow overflow-y-auto bg-paper-50"
+            data-sidebar-target="main" data-action="scroll->sidebar#placeBackToTop">
+        <%= render partial: "layouts/phone_nav" %>
+
         <%= turbo_frame_tag :flash do %>
           <%= render partial: "layouts/flash" %>
         <% end %>
@@ -84,6 +89,12 @@
         <%= render partial: "layouts/password_prompt" %>
         <%= turbo_frame_tag :main do %>
           <%= yield %>
+        <% end %>
+
+        <%= button_tag type: "button", hidden: true, title: t("main_nav.back_to_top"), "aria-label": t("main_nav.back_to_top"),
+              class: "md:hidden fixed right-4 bottom-5 z-10 h-11 w-11 rounded-full bg-white border border-paper-300 shadow-lg text-paper-800",
+              data: { sidebar_target: "backToTop", action: "sidebar#backToTop" } do %>
+          <i class="fa-regular fa-arrow-up fa-fw"></i>
         <% end %>
       </main>
     </div>
