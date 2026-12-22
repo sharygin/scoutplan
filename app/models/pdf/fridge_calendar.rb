@@ -1,13 +1,11 @@
 # frozen_string_literal: true
 
 # rubocop:disable Metrics/ClassLength
-class Pdf::FridgeCalendar < Prawn::Document
+class Pdf::FridgeCalendar < Pdf::Base
   MAX_COLUMN_COUNT = 3
   MAX_ROW_COUNT = 10
   GUTTER = 20
   MONTH_HEADER_HEIGHT = 2
-  COLOR_TEXT_LIGHT = "888888"
-  COLOR_BRAND = "E66425"
   PAGE_HEADER_HEIGHT = 50
 
   def initialize(unit, events)
@@ -120,6 +118,7 @@ class Pdf::FridgeCalendar < Prawn::Document
     formatted_text [
       { text: month_header, size: 16, styles: [:bold], color: COLOR_BRAND, kerning: true }
     ]
+    move_down 3
     self.line_width = 1
     stroke_horizontal_rule
   end
@@ -132,13 +131,13 @@ class Pdf::FridgeCalendar < Prawn::Document
     stroke_horizontal_rule if @current_row > 0
     move_down 10
 
-    # date and day
+    # date and day, raised so the tops of the date and title line up
     formatted_text_box(
       [
         { text: @presenter.dates_to_s, size: 21, styles: [:bold] },
         { text: "\n" + @presenter.days_to_s.upcase, size: 9, styles: [:bold], color: COLOR_TEXT_LIGHT }
       ],
-      at: [0, cursor]
+      at: [0, cursor + 6]
     )
 
     # title and location
@@ -148,7 +147,7 @@ class Pdf::FridgeCalendar < Prawn::Document
         { text: @event.title, size: 10, styles: [:bold] },
         { text: "\n#{@event.location}", styles: [:bold], size: 10, color: COLOR_TEXT_LIGHT }
       ],
-      at: [70, cursor]
+      at: [70, cursor + 3]
     )
 
     move_down 25

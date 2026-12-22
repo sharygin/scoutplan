@@ -1,13 +1,13 @@
-class Pdf::EventRoster < Prawn::Document
+class Pdf::EventRoster < Pdf::Base
   attr_reader :event, :unit
 
   def initialize(event)
     super(page_layout: :portrait)
     @event = event
     @unit = @event.unit
-    @current_row = 3
+    @current_row = 4 # clears the four header lines
     render_header
-    define_grid(columns: 6, rows: 35, gutter: 10)
+    define_grid(columns: 6, rows: 35, gutter: 5) # a line of text has to fit in a row
     render_roster
   end
 
