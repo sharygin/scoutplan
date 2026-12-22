@@ -64,10 +64,21 @@
     = link_to "Forgot your password?", new_password_path(resource_name), class: "block py-4 text-blue-500 font-bold hover:underline"
 
 javascript:
+  // The password box is only hidden while signing in with email, so whatever was typed or
+  // autofilled there would still be sent, and be taken for a password sign-in.
+  function clearUnusedPassword() {
+    if (!document.body.classList.contains("showing-password")) {
+      document.querySelector("#user_password").value = "";
+    }
+  }
+
+  document.querySelector("#user_password").form.addEventListener("submit", clearUnusedPassword);
+
   document.querySelectorAll(".toggle-password-link").forEach(function(elem) {
     elem.addEventListener("click", function(e) {
       e.preventDefault();
       document.body.classList.toggle("showing-password");
+      clearUnusedPassword();
 
       var emailInput = document.querySelector("#user_email");
       if (emailInput.value) {
