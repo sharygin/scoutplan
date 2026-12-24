@@ -64,5 +64,17 @@
           i.fa-regular.fa-fw.fa-puzzle-piece.mr-2
           = "Integrations"
 
+    / For whoever runs the site, not the unit's admins: the same people the page lets in
+    - if current_user.super_admin?
+      = link_to "/flipper",
+                id: "feature_switches_link",
+                class: "mt-6 flex flex-row items-center gap-2 rounded-lg border border-dashed border-brand-500 bg-brand-50 px-3 py-3 text-brand-700 hover:bg-brand-100",
+                target: "_blank", rel: "noopener" do
+        i.fa-solid.fa-fw.fa-toggle-on
+        div
+          .font-medium = t("settings.feature_switches.label")
+          .text-xs = t("settings.feature_switches.hint")
+        i.fa-regular.fa-fw.fa-arrow-up-right-from-square.ml-auto
+
   javascript:
     document.title = "Settings · #{current_unit.name}"
