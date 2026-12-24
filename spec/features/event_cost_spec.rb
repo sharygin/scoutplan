@@ -86,8 +86,8 @@ describe "event cost", type: :feature do
       visit edit_unit_event_path(@unit, event_with(adult: 0, youth: 0))
       text = page.text
 
-      expect(text.index("Open RSVP from")).to be < text.index("Minimum adult headcount")
-      expect(text.index("Minimum youth headcount")).to be < text.index("There is a cost to attend")
+      expect(text.index("Open RSVP from")).to be < text.index("Minimum headcount")
+      expect(text.index("Minimum headcount")).to be < text.index("There is a cost to attend")
     end
   end
 end

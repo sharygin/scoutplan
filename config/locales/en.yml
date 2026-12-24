@@ -281,7 +281,16 @@ en:
           title: "Event location"
 
         headcount_limit:
-          limit_headcount: "Limit headcount to "
+          limit_headcount: "Limit headcount"
+
+        rsvp:
+          open_from: "Open RSVP from"
+          open_to: "to"
+          minimum_headcount: "Minimum headcount"
+          min_headcount_youth: "youth"
+          min_headcount_adult: "adults"
+          reminders_with_prompts: "Families who haven't answered are prompted every %{day} at %{hour}, with a last call the day before RSVPs close."
+          reminders_last_call: "Families who haven't answered get a last call the day before RSVPs close."
 
       show:
         costs:

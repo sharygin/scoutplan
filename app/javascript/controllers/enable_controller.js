@@ -22,7 +22,7 @@ export default class extends Controller {
     if (on) {
       this.inputTarget.focus();
     } else {
-      this.inputTarget.value = "";
+      this.inputTargets.forEach((input) => { input.value = ""; });
     }
   }
 }

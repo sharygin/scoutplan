@@ -1,12 +1,13 @@
-- switch_options = { checked: event.limits_headcount?, label: t(".limit_headcount"), data: { action: "change->enable#change" }}
+.min-h-10.text-sm.flex.flex-row.flex-wrap.items-center.gap-3(data-controller="enable")
+  = switch("", :limit_headcount,
+           { checked: event.limits_headcount?,
+             label: t(".limit_headcount"),
+             data: { action: "change->enable#toggle" } }, "true", "false")
 
-.py-0.field-wrapper.flex.flex-row.gap-2.items-center(data-controller="enable")
-  = switch("", :limit_headcount, switch_options, "true", "false")
-
-  = f.text_field :max_total_attendees,
-                class: "text-sm w-24 border border-paper-400 dark:border-stone-700 rounded bg-white dark:bg-black p-1 placeholder-stone-300 disabled:text-stone-300 disabled:placeholder-stone-200",
-                disabled: !event.limits_headcount?,
-                inputmode: :numeric,
-                min: 0,
-                autocomplete: false,
-                data: { enable_target: "input" }
+  div(data-enable-target="field" class=("hidden" unless event.limits_headcount?))
+    = f.number_field :max_total_attendees,
+                   class: "text-sm w-16 border border-paper-400 rounded bg-white p-1",
+                   min: 0,
+                   autocomplete: "off",
+                   "aria-label": t(".limit_headcount"),
+                   data: { enable_target: "input" }
