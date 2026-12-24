@@ -1,0 +1,29 @@
+en:
+  # Packing lists on events (#32); the lists' own pages are in en.yml
+  packing_lists:
+    items:
+      one: "1 item"
+      other: "%{count} items"
+    show:
+      heading:
+        one: "Packing list"
+        other: "Packing lists"
+    form:
+      heading: "Packing lists"
+      add: "Add a packing list"
+      add_another: "Add another packing list"
+      search: "Search packing lists"
+      not_found: "Packing list not found"
+      new: "New packing list"
+      edit: "Edit packing list"
+      remove: "Remove %{name}"
+      name: "Name"
+      items: "Items, one per line"
+      items_hint: "To add a note, put it after a dash: Water bottles - at least 2 liters"
+      shared:
+        one: "1 other event uses this list and will change too."
+        other: "%{count} other events use this list and will change too."
+      save: "Save list"
+      save_as_new: "Save as a new list"
+      cancel: "Cancel"
+      failed: "The list couldn't be saved. Please try again."
