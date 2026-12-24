@@ -1,4 +1,4 @@
-class EventOrganizerAssignmentNotifier < Noticed::Event
+class EventOrganizerAssignmentNotifier < ScoutplanNotifier
   deliver_by :email do |config|
     config.mailer = "EventOrganizerMailer"
     config.method = :assignment_email
