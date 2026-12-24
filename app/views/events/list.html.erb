@@ -1,8 +1,8 @@
 <%= turbo_frame_tag :main, data: { controller: "event-filter" } do %>
   <%= content_for :header_title do %>
-    <h1 class="md:text-3xl font-semibold font-serif">
+    <h1 class="md:text-3xl font-semibold!">
       Upcoming
-      <span class="block font-sans text-sm text-paper-700">
+      <span class="block text-sm text-paper-700">
         <%= @start_date.strftime("%B %Y") %> to <%= @end_date.strftime("%B %Y") %>
       </span>
     </h1>

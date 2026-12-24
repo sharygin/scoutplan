@@ -17,7 +17,7 @@
       <%= render partial: "events/show/cover_photo", locals: { event: event } %>
     </div>
   <% else %>
-    <h1 class="font-serif text-3xl font-medium mt-3"><%= event.title %></h1>
+    <h1 class="text-3xl font-semibold! mt-3"><%= event.title %></h1>
   <% end %>
 
   <% if event.short_description.present? %>

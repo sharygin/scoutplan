@@ -21,7 +21,7 @@ li.event-rsvp.px-6.py-4.border-l-5.flex.flex-col.md:flex-row.gap-4.justify-betwe
       i.fa-regular.fa-fw(class="fa-#{event.category.glyph}" style="color: #{event.category.color}")
       = " #{event.category.name}"
 
-    h3.font-serif.font-bold.text-lg.mb-1
+    h3.font-bold.text-lg.mb-1
       = link_to event.title, unit_event_path(event.unit, event), class: "hover:underline", data: turbo_data
 
     .flex.flex-wrap.gap-x-4.gap-y-1

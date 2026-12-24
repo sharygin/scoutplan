@@ -3,9 +3,9 @@
     .px-6.py-4.flex.flex-wrap.justify-between.items-center.gap-3.border-b.border-paper-300
       div
         p.uppercase.tracking-widest.text-xs.text-paper-700.font-medium.mb-1 Schedule
-        h1.md:text-3xl.font-semibold.font-serif
+        h1(class="md:text-3xl font-semibold!")
           = t("events.my_rsvps.title")
-          span.block.font-sans.text-sm.text-paper-700
+          span.block.text-sm.text-paper-700
             = t("events.my_rsvps.subtitle")
 
       = link_to list_unit_events_path(current_unit),
