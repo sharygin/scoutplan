@@ -411,7 +411,7 @@ class Event < ApplicationRecord
   end
 
   def packing_lists
-    unit.packing_lists.where("id IN (?)", packing_list_ids.reject(&:zero?).uniq)
+    unit.packing_lists.where(id: packing_list_ids).order(:name)
   end
 
   def packing_list_items

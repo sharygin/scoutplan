@@ -1,0 +1,66 @@
+/ Packing lists for the event (#32), chosen from the unit's. Whoever may edit the lists can also
+/ do so here, or make a new one, in a dialog that leaves the event form as it is.
+- lists = current_unit.packing_lists.includes(:packing_list_items).order(:name)
+- editable = policy(:packing_list).edit?
+- return if lists.empty? && !editable
+
+.rail-group.relative(data-controller="packing-lists"
+                     data-packing-lists-url-value=unit_packing_lists_path(current_unit)
+                     data-packing-lists-event-id-value=event.id
+                     data-packing-lists-labels-value={new: t("packing_lists.form.new"), edit: t("packing_lists.form.edit"), failed: t("packing_lists.form.failed")}.to_json)
+  h3.text-xs.text-paper-600.mb-2 = t("packing_lists.form.heading")
+
+  / so that the event can be left without any
+  = hidden_field_tag "event[packing_list_ids][]", "", id: nil
+
+  ul.text-xs(data-packing-lists-target="chips")
+    - lists.each do |list|
+      = render "events/partials/form/packing_list_chip", packing_list: list, event: event, selected: event.packing_list_ids.include?(list.id)
+
+  details.relative.text-xs(data-controller="dismissable" data-packing-lists-target="adder")
+    summary.cursor-pointer.list-none.text-paper-600.hover:text-paper-900.rounded.px-1.py-1
+      span.rail-empty
+        i.fa-light.fa-plus.fa-fw.mr-1
+        = t("packing_lists.form.add")
+      span.rail-add
+        i.fa-light.fa-plus.fa-fw.mr-1
+        = t("packing_lists.form.add_another")
+
+    .absolute.bg-white.text-sm.w-72.border.rounded-lg.drop-shadow-overhead.pt-2.mt-1.z-10(class="max-w-[calc(100vw-1rem)]" data-dismissable-target="floating" data-controller="searchable-list")
+      .px-2
+        input.block.w-full.rounded.px-2.py-2.mb-2.text-sm.border.border-stone-200.placeholder-stone-400(type="search" autocomplete="off" placeholder=t("packing_lists.form.search") aria-label=t("packing_lists.form.search") data-searchable-list-target="searchField" data-action="input->searchable-list#search keydown.enter->packing-lists#ignore:prevent")
+
+      ul.max-h-72.overflow-y-auto(data-packing-lists-target="options")
+        - lists.each do |list|
+          = render "events/partials/form/packing_list_option", packing_list: list, selected: event.packing_list_ids.include?(list.id)
+
+      p.p-2.text-stone-500.hidden(data-searchable-list-target="valueNotFoundPrompt") = t("packing_lists.form.not_found")
+
+      - if editable
+        button.block.w-full.text-left.p-2.font-semibold.border-t.border-stone-200.rounded-b-lg.cursor-pointer.hover:bg-stone-100(type="button" data-action="packing-lists#add")
+          i.fa-light.fa-plus.fa-fw.text-stone-500.mr-2
+          = t("packing_lists.form.new")
+
+  - if editable
+    / Inside the event form, so like the jobs' dialog its fields have no names, and Enter saves the
+    / list rather than submitting the event
+    dialog.m-auto.p-0.rounded-lg.shadow-xl.backdrop:bg-black/30(hidden class="w-[calc(100%-2rem)] max-w-md" data-packing-lists-target="dialog" aria-labelledby="packing_list_dialog_title")
+      .p-5.space-y-4.text-sm
+        h4#packing_list_dialog_title.font-semibold.text-base(data-packing-lists-target="title")
+
+        div
+          label.block.mb-1(for="packing_list_dialog_name") = t("packing_lists.form.name")
+          input#packing_list_dialog_name.block.w-full.rounded.border.border-stone-300.text-sm(type="text" autocomplete="off" data-packing-lists-target="name" data-action="keydown.enter->packing-lists#save:prevent")
+
+        div
+          label.block.mb-1(for="packing_list_dialog_items") = t("packing_lists.form.items")
+          textarea#packing_list_dialog_items.block.w-full.rounded.border.border-stone-300.text-sm(rows="10" aria-describedby="packing_list_dialog_hint" data-packing-lists-target="items")
+          p#packing_list_dialog_hint.mt-1.text-xs.text-stone-600 = t("packing_lists.form.items_hint")
+
+        p.text-xs.text-amber-700(data-packing-lists-target="shared")
+        p.text-red-600.hidden(role="alert" data-packing-lists-target="error")
+
+        .flex.flex-row.flex-wrap.items-center.justify-end.gap-2.pt-1
+          button.mr-auto.py-2.font-medium.text-brand-600.hover:text-brand-700.cursor-pointer(type="button" data-packing-lists-target="copy" data-action="packing-lists#saveAsNew") = t("packing_lists.form.save_as_new")
+          button.px-4.py-2.rounded.font-medium.text-stone-700.hover:bg-stone-100.cursor-pointer(type="button" data-action="packing-lists#cancel") = t("packing_lists.form.cancel")
+          button.px-4.py-2.rounded.font-medium.bg-brand-500.hover:bg-brand-600.text-white.cursor-pointer(type="button" data-action="packing-lists#save") = t("packing_lists.form.save")

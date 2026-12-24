@@ -24,6 +24,8 @@
     <%= render partial: "events/partials/show/description" %>
     <%= render partial: "events/partials/show/locations", locals: { event: @event } %>
     <%= render partial: "events/partials/show/weather" %>
+    <%# after the weather, which bears on what to bring; opened, a long list only moves the attachments %>
+    <%= render partial: "events/partials/show/packing_lists", locals: { event: @event } %>
     <%= render partial: "events/partials/show/attachments", locals: { event: @event } %>
   </div>
 

@@ -1,0 +1,6 @@
+li(data-packing-list-id=packing_list.id)
+  label.search-item.flex.flex-row.items-center.px-2.py-2.rounded.cursor-pointer.hover:bg-stone-100
+    i.fa-light.fa-backpack.fa-fw.text-stone-500.mr-1
+    = packing_list.name
+    span.ml-2.text-xs.text-stone-500 = t("packing_lists.items", count: packing_list.packing_list_items.size)
+    input.ml-auto(type="checkbox" name="event[packing_list_ids][]" value=packing_list.id checked=selected data-action="packing-lists#toggle")

@@ -26,7 +26,6 @@ export default class extends Controller {
 
   connect() {
     this.searchItemCssValue = this.searchItemClassValue || ".search-item";
-    this.searchItems = this.element.querySelectorAll(this.searchItemCssValue);
     this.newValueParam = this.newValueParamValue || "value";
     this.newValueMethod = this.newValueMethodValue || "post";
   }
@@ -36,7 +35,8 @@ export default class extends Controller {
     var hits = 0;
     var exactMatch = false;
 
-    this.searchItems.forEach(function(searchItem) {
+    // looked up each time: items can be added while the page is open
+    this.element.querySelectorAll(this.searchItemCssValue).forEach(function(searchItem) {
       if(query == "") {
         searchItem.classList.remove("hidden");
       } else if (searchItem.textContent.toLowerCase() === query.toLowerCase()) {
