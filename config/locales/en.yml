@@ -330,6 +330,10 @@ en:
           min_headcount_youth: "youth"
           min_headcount_adult: "adults"
           reminders_with_prompts: "Families who haven't answered are prompted every %{day} at %{hour}, with a last call the day before RSVPs close."
+          reminders_prompts_only: "Families who haven't answered are prompted every %{day} at %{hour}."
+          reminders_none: "Reminders to answer are off in the unit's automated messages."
+          confirmations: "Confirm each RSVP"
+          confirmations_hint: "Email or text a confirmation when someone answers or changes an answer. Parents are always asked to approve a youth's RSVP."
           reminders_last_call: "Families who haven't answered get a last call the day before RSVPs close."
 
       show:
@@ -488,7 +492,7 @@ en:
         declined_pending: "Not going (pending approval)"
       actions:
         respond: "Respond Now"
-        complete: "Complete"
+        complete: "Finish"
         change: "Change"
 
     show:
@@ -912,22 +916,20 @@ en:
       event_reminders: "Enable email and text message reminders before events start (day before for morning events; same day for afternoon events)."
       event_reminders_details: "This turns ALL reminders on or off for the whole unit. While it's on, each event has its own reminder setting, which starts at its category's default."
       digest:         "Send a weekly message with the upcoming announcements, events, and RSVPs. 1 week ahead for SMS, up to 60 days for emails."
-      rsvp_nag:       "Send a gentle nudge to members with outstanding RSVPs."
-      rsvp_last_call: "Sends a reminder to non-respondents the day before RSVPs close for an event."
+      rsvp_nag:       "Once a week, remind families who haven't finished an RSVP."
+      rsvp_last_call: "The day before RSVPs close, to anyone who hasn't answered. Not sent for events starting 4 or more days after that."
       event_organizer_digest: "Send a daily summary of new RSVPs to event organizers."
 
     icons:
       event_reminders: "fa-hand-point-ribbon"
       digest:         "fa-calendar-week"
       rsvp_nag:       "fa-bell"
-      rsvp_last_call: "fa-door-open"
       event_organizer_digest: "fa-clipboard-list"
 
     icon_colors:
       event_reminders: "text-rose-600"
       digest:         "text-purple-600"
       rsvp_nag:       "text-yellow-600"
-      rsvp_last_call: "text-indigo-500"
       event_organizer_digest: "text-cyan-500"
 
     labels:
@@ -937,7 +939,7 @@ en:
       event_reminders: "Send event reminders"
       digest:         "Send weekly newsletters"
       rsvp_nag:       "Send RSVP prompts"
-      rsvp_last_call: "Send RSVP last call reminders"
+      rsvp_last_call: "Send RSVP last calls"
       event_organizer_digest: "Send event organizer roundups"
       digest_day_of_week: "Send on"
       digest_hour_of_day: "Send at"
@@ -999,7 +1001,6 @@ en:
       calendar:       "Calendar"
       policies:       "Policies"
       rsvp_nag:       "RSVP prompts"
-      rsvp_last_call: "RSVP last calls"
       digest:         "Weekly newsletters"
       event_organizer_digest: "Event organizer roundups"
 

@@ -3,7 +3,7 @@
 # The Mailer class for sending email relating to specific events
 #
 class UserMailer < ApplicationMailer
-  layout "user_mailer"
+  layout "basic_mailer"
 
   def session_email
     @magic_link = params[:magic_link]

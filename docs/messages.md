@@ -1,0 +1,52 @@
+# Messages Scoutplan sends
+
+Every email and text the app sends, what triggers it, who gets it, and where to change it.
+"Texts" are SMS through Twilio. The wording is in `config/locales/message_cards.en.yml` (and
+`jobs.en.yml` for jobs), the emails in `app/views/*_mailer/`, and the texts in
+`app/views/sms_notifications/`.
+
+## What applies to all of them
+
+- `:deliver_email` in `/flipper` is the master switch for email. While it is off, none is sent.
+- Each member chooses email, text or both on their profile. A youth is only contacted if a parent
+  can be too.
+- Dates and times are in the unit's time zone.
+- Links sign the member in, and stop working after seven days. Calendar links download an `.ics` file.
+- Newsletters, prompts, last calls and reminders are scheduled by `ScheduledJobDispatcherJob`, which
+  runs every six hours in production (`config/recurring.yml`).
+
+## Automated messages
+
+| Message | Sent when | To | Email, text | Where to change it |
+|---|---|---|---|---|
+| **Weekly newsletter** (`WeeklyDigestNotifier`) | Once a week, on the unit's day and hour | All members | Both | Settings > Automated messages: on/off, day, hour, how far ahead, how many events, and a note at the top. A member's "RSVPs for all events" switch adds counts to every event. |
+| **RSVP prompt** (`RsvpNagNotifier`) | Once a week, on the unit's day and hour, about the next open event only | Everyone in a family where somebody active hasn't answered, so a half-finished RSVP is still prompted | Both | Settings > Automated messages > RSVP prompts: on/off, day, hour |
+| **RSVP last call** (`RsvpLastCallNotifier`) | Once per event, 36 hours before the end of the day RSVPs close, moved to between 9 AM and 6 PM. Not sent for events that start four or more days after RSVPs close. | Active members who haven't answered, and the parents of any youth among them | Both | Settings > Automated messages > RSVP prompts > Send RSVP last calls. It doesn't depend on the weekly prompts. |
+| **Event reminder** (`EventReminderNotifier`) | 12 hours before the start, moved to between 9 AM and 6 PM | With RSVPs: those going, and the parents of any youth. Without: all active members. An event with tags reaches only members with those tags. | Both | Settings > Automated messages > Event reminders turns all of them on or off. Each event has its own switch, which starts at its category's default. |
+
+## Sent when somebody does something
+
+| Message | Sent when | To | Email, text | Where to change it |
+|---|---|---|---|---|
+| **RSVP confirmation** (`EventRsvpConfirmation`) | An answer is given or changed, before the event starts | The member the answer is for | Both | The event's RSVPs section > Confirm each RSVP. Off to start with. |
+| **RSVP approval** (`EventRsvpConfirmation`) | A youth answers for themselves; again when a parent has approved it | The youth's whole family; then the youth | Both | Always sent. Whether youth can RSVP is set in Settings > Policies, on the event and on the youth's profile. |
+| **Event cancelled** (`EventCancellationNotifier`) | An event is cancelled, unpublished or deleted from the Cancel Event dialog | The audience picked there | Both | The dialog: who is told, and a note |
+| **Job confirmed** (`EventJobConfirmationNotifier`) | An organizer confirms a volunteer or assigns someone to a job | That member | Email | Always sent |
+| **Organizer assigned** (`EventOrganizerAssignmentNotifier`) | Somebody else makes a member an organizer of an event | That member | Email | Always sent |
+| **Message** (`MessageNotifier`) | A message is sent, or its scheduled time comes | The recipients chosen. A preview goes only to its author. | Both; the text says to check email | Settings > Policies sets who can send messages |
+| **Sign-in link** (`UserMailer#session_email`) | Somebody asks to sign in by email. The link lasts an hour. | That person | Email | Always sent |
+| **Verification code** (`UserMailer#new_user_email`) | Somebody sets up a new unit | That person | Email | Always sent |
+
+Some texts are also sent in reply to a text from a member (`app/texters/`), such as a list of events
+or help.
+
+## In the code, but never sent
+
+- **Organizer event brief** (`OrganizerPrepNotifier`): nothing schedules `OrganizerPrepJob`.
+- **Unrecognized inbound mail** (`OverflowMailNotifier`): names a mailer method that doesn't exist, so
+  it fails instead of reaching the unit's admins.
+- **RSVPs are open** (`NotifyRsvpOpeningJob`) and the **organizers' daily RSVP email**
+  (`EventRsvpOrganizerNotifier`): nothing uses them. The newsletter's organizer row replaced the
+  second.
+- **Member alert switches**: a member's profile saves a choice for each kind of message, but only the
+  email and text choices are used when sending.

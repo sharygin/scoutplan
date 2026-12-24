@@ -15,13 +15,13 @@ RSpec.describe WeeklyDigestMailer, type: :mailer do
   describe "RSVP prompt" do
     it "prompts for unresponded events" do
       mail = WeeklyDigestMailer.with(recipient: @member, unit: @unit).weekly_digest_notification
-      expect(mail.body.encoded).to have_content("Your RSVP is needed")
+      expect(mail.html_part.body.decoded).to have_content("Respond Now")
     end
 
     it "doesn't prompt when events are fully responded" do
       @event.rsvps.create!(unit_membership: @member, response: "accepted", respondent: @member)
       mail = WeeklyDigestMailer.with(recipient: @member, unit: @unit).weekly_digest_notification
-      expect(mail.body.encoded).not_to have_content("Your RSVP is needed")
+      expect(mail.html_part.body.decoded).not_to have_content("Respond Now")
     end
   end
 
@@ -66,21 +66,22 @@ RSpec.describe WeeklyDigestMailer, type: :mailer do
   end
 
   describe "layout" do
-    it "has no unit-name banner and headings for Upcoming Events" do
+    it "has no unit-name banner and a heading for Upcoming events" do
       mail = WeeklyDigestMailer.with(recipient: @member, unit: @unit).weekly_digest_notification
       html = mail.html_part.body.decoded
       expect(html).not_to include("This week at")
-      expect(html).to include("Upcoming Events")
+      expect(html).to include("Upcoming events")
       expect(html).not_to include("Announcements")
       expect(mail.text_part.body.decoded).to include("UPCOMING EVENTS")
     end
 
-    it "heads the note with Announcements, above Upcoming Events" do
+    it "starts straight into the note, above Upcoming events" do
       mail = WeeklyDigestMailer.with(recipient: @member, unit: @unit, digest_note_html: "<div>Popcorn</div>")
                                .weekly_digest_notification
       html = mail.html_part.body.decoded
-      expect(html.index("Announcements")).to be < html.index("Upcoming Events")
-      expect(mail.text_part.body.decoded).to include("ANNOUNCEMENTS")
+      expect(html).not_to include("Announcements")
+      expect(html.index("Popcorn")).to be < html.index("Upcoming events")
+      expect(mail.text_part.body.decoded).to start_with("Popcorn")
     end
   end
 

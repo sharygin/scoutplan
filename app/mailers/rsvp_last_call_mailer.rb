@@ -18,7 +18,8 @@ class RsvpLastCallMailer < ApplicationMailer
     @recipient = params[:recipient]
     @event = params[:event]
     @unit = @event.unit
-    @unanswered = FamilyRsvp.new(@recipient, @event).unanswered_members.map(&:member).presence || [@recipient]
+    @card = MailEventCard.new(@event, @recipient)
+    @unanswered = @card.family_rsvp.unanswered_members.map(&:member).presence || [@recipient]
   end
 
   def subject

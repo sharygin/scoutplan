@@ -1,7 +1,4 @@
-<%= t(".greeting", name: @user.display_first_name) %>
+<% by = @signup.confirmed_by&.short_display_name -%>
+<%= I18n.t(by ? "body_by_html" : "body_html", scope: "event_job_mailer.confirmation_email", name: @user.display_first_name, by: by, job: @job.name).gsub(%r{</?b>}, "") %> <%= t(".change") %>
 
-<%= strip_tags(@signup.confirmed_by ? t(".body_by_html", by: @signup.confirmed_by.short_display_name, job: @job.name, event: @event.title, when: EventPresenter.new(@event, @signup.unit_membership).months_and_dates) : t(".body_html", job: @job.name, event: @event.title, when: EventPresenter.new(@event, @signup.unit_membership).months_and_dates)) %>
-
-<%= t(".change") %>
-
-<%= magic_url_for(@signup.unit_membership, unit_event_url(@unit, @event)) %>
+<%= render "mailer_components/event_card", card: @card, actions: false %>

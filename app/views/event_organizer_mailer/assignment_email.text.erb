@@ -1,0 +1,4 @@
+<% by = @event_organizer.assigned_by&.short_display_name -%>
+<%= I18n.t(by ? "body_by_html" : "body_html", scope: "event_organizer_mailer.assignment_email", name: @user.display_first_name, by: by).gsub(%r{</?b>}, "") %> <%= t(".dashboard") %> <%= t(".jobs") %>
+
+<%= render "mailer_components/event_card", card: @card, actions: false %>

@@ -1,0 +1,10 @@
+<%= [@wording.greeting, @wording.answer, @wording.approval].compact.join(" ") %>
+
+<%= render "mailer_components/event_card", card: @card, family: true, approve: @wording.approver? %>
+<% @wording.places.each do |place| -%>
+<%= place %>
+<% end -%>
+<% if @wording.contacts.any? -%>
+<%= t(".questions", contacts: @wording.contacts.map { |member| "#{member.display_name}: #{[member.email, member.phone.presence&.phony_formatted(country_code: "US")].compact.join(", ")}" }.join("; ")) %>
+<% end -%>
+<%= render "mailer_components/calendar_link", member: @recipient, event: @event if @wording.going? %>

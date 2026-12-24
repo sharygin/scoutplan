@@ -1,13 +1,4 @@
-section(style="padding: 1rem 0; border-top: 1px solid #ddd;")
-  h1(style="margin: 0 0 2rem 0; font-size: 2rem;") Right this way...
-
-  p(style="margin-bottom: 2rem;") You requested a sign-in link, and here it is!
-  
-  p
-    = link_to "Sign in to Scoutplan",
-              magic_link_url(token: @magic_link.token),
-              class: "button button-green text-lg"
-
-footer(style="border-top: 1px solid #ddd; padding: 1rem 0;")
-  p(style="font-size:90%; color: #888; margin: 0;")
-    | The link in this email is personalized for you and is valid for one hour. Please don't forward this email to others or share links.
+h1(style="margin: 0 0 10px; font-size: 24px; line-height: 1.25; font-weight: 600;") = t(".heading")
+p(style=mail_p_style) = t(".body")
+p(style=mail_p_style) = link_to t(".button"), magic_link_url(token: @magic_link.token), style: mail_button_style
+p(style="margin: 22px 0 0; font-size: 13px; color: #{mail_color(:muted)};") = t(".note")

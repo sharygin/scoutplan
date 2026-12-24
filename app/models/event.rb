@@ -276,7 +276,10 @@ class Event < ApplicationRecord
     jobs = unfilled_jobs
     return if jobs.empty?
 
-    jobs.map { |job| "#{job.remaining_phrase} (#{I18n.t("event_jobs.show.volunteered_count", count: job.volunteered_count)})" }.to_sentence
+    jobs.map do |job|
+      volunteers = " (#{I18n.t("event_jobs.show.volunteered_count", count: job.volunteered_count)})" if job.volunteered_count.positive?
+      "#{job.remaining_phrase}#{volunteers}"
+    end.to_sentence
   end
 
   ### temporal state

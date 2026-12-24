@@ -1,5 +1,5 @@
-Heads up: <%= @title %> on <%= @starts_at.strftime("%B %-d") %> <%= t("event_cancellation.cancelled", count: @later) %>
-<% if @note.present? %>
+Hi, <%= @member.first_name %>, <%= @title %> on <%= @starts_at.strftime("%A, %B %-d") %> <%= t("event_cancellation.cancelled", count: @later) %>
+<% if @note.present? -%>
 
 <%= @note %>
-<% end %>
+<% end -%>

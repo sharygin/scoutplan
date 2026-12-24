@@ -1,0 +1,55 @@
+/ The event a message is about: what, when and where, the button to answer, optionally a row with each
+/ family member's answer as a mark, and a last row for its organizers. Locals: card (MailEventCard), and
+/ optionally description, family (true, or :answered for only once somebody has answered), actions (false for messages that don't ask for anything) and approve.
+- event = card.event
+- muted = mail_color(:muted)
+- line = mail_color(:line)
+- action = local_assigns.fetch(:actions, true) && card.action
+- closed = local_assigns.fetch(:actions, true) && card.closed?
+- family = event.requires_rsvp? && (local_assigns[:family] == :answered ? card.family_rsvp.event_rsvps.any? : local_assigns[:family])
+- rsvp_url = unit_event_url(event.unit, event, variation: "rsvp")
+
+table(width="100%" cellpadding=0 cellspacing=0 role="presentation" style="margin: 0 0 12px; background-color: #ffffff; border: 1px solid #{line}; border-radius: 4px; border-collapse: separate; font-size: 15px; line-height: 1.45;")
+  / the title has the first line to itself; the button lines up with the bottom of the details
+  tr
+    td(colspan="2" style="padding: 12px 14px 0;")
+      = magic_link_to card.member, event.title, unit_event_url(event.unit, event), style: "color: #{mail_color(:ink)}; font-size: 16px; font-weight: 600; text-decoration: underline;"
+  tr
+    td(valign="top" style="padding: 0 14px 12px;")
+      div(style="color: #{muted};")
+        = card.dates
+        - if card.times
+          | , 
+          span(style="white-space: nowrap;") = card.times
+      - if card.location
+        div(style="color: #{muted};") = card.location
+      - if local_assigns[:description].present?
+        div(style="margin-top: 4px;") = description
+      - card.notes.each do |note|
+        div(style="color: #{muted};") = note
+    - if action || closed
+      td(align="right" valign="bottom" width="128" style="padding: 0 14px 12px 0;")
+        - if action
+          - label = local_assigns[:approve] ? t("mail_event_card.approve") : t("events.my_rsvps.actions.#{action}")
+          = magic_link_to card.member, label, rsvp_url, style: mail_button_style(solid: local_assigns[:approve] || action == :respond)
+        div(style="margin-top: 3px; font-size: 13px; line-height: 1.35; color: #{muted}; white-space: nowrap;")
+          = closed ? t("events.my_rsvps.closed") : rsvp_closes_label(event)
+  - if family
+    tr
+      td(colspan="2" style="padding: 7px 14px; border-top: 1px solid #{line}; font-size: 14px;")
+        - card.family_rsvp.shown_members.each do |member|
+          - mark, color, answer = mail_response(member)
+          span(style="white-space: nowrap; margin-right: 14px;")
+            span(title=answer style="color: #{color}; font-weight: 700;") = mark
+            = " #{member.display_first_name}"
+          = " "
+  - if card.organizer? || card.tally?
+    tr
+      td(colspan="2" style="padding: 7px 14px; border-top: 1px solid #{line}; font-size: 14px; color: #{muted};")
+        - if card.organizer?
+          b(style="font-weight: 600; color: #{mail_color(:ink)};") = t("mail_event_card.organizer")
+          = " · " if card.tally?
+        - if card.tally?
+          = card.tally
+          = " · "
+          = magic_link_to card.member, t("mail_event_card.dashboard"), dashboard_unit_event_url(event.unit, event), style: "#{mail_link_style} white-space: nowrap;"

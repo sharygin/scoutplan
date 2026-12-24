@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe EventRsvp::Notifiable, type: :concern do
   before do
-    @event = FactoryBot.create(:event, :published, :requires_rsvp)
+    @event = FactoryBot.create(:event, :published, :requires_rsvp, rsvp_confirmations: true)
     @unit = @event.unit
     @member = FactoryBot.create(:member, :adult, unit: @unit)
     @organizer = FactoryBot.create(:member, :adult, unit: @unit)

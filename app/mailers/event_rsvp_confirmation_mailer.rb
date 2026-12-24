@@ -8,7 +8,6 @@ class EventRsvpConfirmationMailer < ApplicationMailer
   def event_rsvp_confirmation
     return if @recipient.anonymous_email?
 
-    attach_files if @rsvp.accepted?
     @presenter = RsvpMailPresenter::Factory.build(@rsvp, @recipient)
     mail(to:       @presenter.to_address,
          from:     @presenter.from_address,
@@ -18,25 +17,14 @@ class EventRsvpConfirmationMailer < ApplicationMailer
 
   private
 
-  def attach_files
-    attachments[@event.ical_filename] = ics_attachment
-  end
-
-  def ics_attachment
-    {
-      mime_type:           "multipart/mixed",
-      content_type:        "text/calendar; method=PUBLISH; charset=UTF-8; component=VEVENT",
-      content_disposition: "attachment; filename=#{@event.ical_filename}",
-      content:             @event.to_ical
-    }
-  end
-
   def setup
     @rsvp = params[:event_rsvp]
     @recipient = params[:recipient]
     @event = @rsvp.event
     @member = @rsvp.unit_membership
     @unit = @rsvp.unit
+    @card = MailEventCard.new(@event, @recipient)
+    @wording = EventRsvpConfirmationWording.new(@rsvp, @recipient)
   end
 end
 

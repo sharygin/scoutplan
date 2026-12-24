@@ -1,9 +1,3 @@
-<% content_for :left_column do %>
-  <h1>Event Cancelled</h1>
+<p style="<%= mail_p_style %>">Hi, <%= @member.first_name %>, <%= @title %> on <%= @starts_at.strftime("%A, %B %-d") %> <%= t("event_cancellation.cancelled", count: @later) %></p>
 
-  <p>Heads up: <%= @title %> on <%= @starts_at.strftime("%B %-d") %> <%= t("event_cancellation.cancelled", count: @later) %></p>
-
-  <% if @note.present? %>
-    <%= simple_format(@note) %>
-  <% end %>
-<% end %>
+<%= simple_format(@note, style: mail_p_style) if @note.present? %>

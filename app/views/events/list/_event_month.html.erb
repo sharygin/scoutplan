@@ -7,6 +7,6 @@
   </h2>
 
   <ol class="flex flex-col gap-2">
-    <%= render partial: "events/list/event", collection: events, locals: { presenter: presenter, rsvp_tally: rsvp_tally } %>
+    <%= render partial: "events/list/event", collection: events, locals: { presenter: presenter, rsvp_tally: rsvp_tally, my_rsvps: local_assigns[:my_rsvps] } %>
   </ol>
 </li>

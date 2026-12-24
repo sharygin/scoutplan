@@ -11,7 +11,7 @@
 class EventSeriesUpdate
   ATTRIBUTES = %w[title event_category_id short_description requires_rsvp includes_activity activity_name all_day status
     max_total_attendees min_headcount_adult min_headcount_youth shift_name send_reminder medical_forms_required
-    cost_youth cost_adult online website online_url packing_list_ids allow_youth_rsvps].freeze
+    rsvp_confirmations     cost_youth cost_adult online website online_url packing_list_ids allow_youth_rsvps].freeze
 
   # The events that were updated, and those that kept something of their own
   attr_reader :updated, :kept

@@ -2,7 +2,7 @@
 
 require "rails_helper"
 
-# The "RSVPs so far" line on digest event cards (#66): organizers see it on their events,
+# The organizers' row on digest event cards (#66): organizers see it on their events,
 # members with the member sheet's "RSVPs for all events" switch on see it on every event.
 RSpec.describe WeeklyDigestMailer, type: :mailer do
   let(:unit) { FactoryBot.create(:unit) }
@@ -20,13 +20,13 @@ RSpec.describe WeeklyDigestMailer, type: :mailer do
     Nokogiri::HTML(mail.html_part.body.decoded)
   end
 
-  # The text of +title+'s card, or nil if the digest doesn't list it
+  # +title+'s card, or nil if the digest doesn't list it
   def card(member, title)
-    html_for(member).css("td").find { |td| td.css("td").empty? && td.text.include?(title) }
+    html_for(member).css("table").find { |table| table.css("table").empty? && table.text.include?(title) }
   end
 
   def rsvp_line?(member, title)
-    card(member, title).text.include?("RSVPs so far")
+    card(member, title).text.include?("Dashboard")
   end
 
   def all_rsvps!(member)
@@ -46,9 +46,8 @@ RSpec.describe WeeklyDigestMailer, type: :mailer do
 
     campout_card = card(organizer, "Spring Campout")
 
-    # Non-breaking spaces keep each count with its label when the line wraps
-    expect(campout_card.text.tr("\u00a0", " ")).to include("RSVPs so far: 1 adult, 1 youth going · 1 not going · 0 no reply")
-    link = campout_card.css("a").find { |a| a.text == "RSVP dashboard" }
+    expect(campout_card.text.squish).to include("Organizer · 2 going · 1 declined · 0 pending")
+    link = campout_card.css("a").find { |a| a.text == "Dashboard" }
     token = link["href"].split("/").last
     expect(MagicLink.find_by(token: token).path).to include("/schedule/#{campout.id}/dashboard")
     expect(rsvp_line?(organizer, "Day Hike")).to be(false)
@@ -62,7 +61,7 @@ RSpec.describe WeeklyDigestMailer, type: :mailer do
   end
 
   it "shows no counts to a member who organizes nothing and hasn't switched it on" do
-    expect(html_for(reader).text).not_to include("RSVPs so far", "RSVP dashboard")
+    expect(html_for(reader).text).not_to include("pending", "Dashboard")
   end
 
   it "shows no counts on events that don't take RSVPs" do
@@ -83,7 +82,6 @@ RSpec.describe WeeklyDigestMailer, type: :mailer do
   it "lists the events in the plain-text email too" do
     mail = described_class.with(recipient: organizer, unit: unit).weekly_digest_notification
 
-    expect(mail.text_part.body.decoded).to include("* Spring Campout")
-      .and include("RSVPs so far: 0\u00a0adults")
+    expect(mail.text_part.body.decoded).to include("Spring Campout").and include("Organizer: 0 going")
   end
 end

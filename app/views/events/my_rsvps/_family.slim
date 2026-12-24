@@ -1,0 +1,25 @@
+/ The foot of a My RSVPs card (#75): each family member's answer and confirmed jobs, and the button to
+/ give or change them. Solid while nobody has answered; outlined once somebody has.
+- family_rsvp = FamilyRsvp.new(current_member, event)
+- jobs = event.event_jobs.includes(:signups).to_a
+
+div(class="flex items-start gap-3 -mx-2 -mb-2 mt-1 p-2 border-t border-stone-200 bg-paper-50 rounded-b")
+  ul(class="grow min-w-0 space-y-0.5")
+    - family_rsvp.shown_members.each do |member|
+      - icon, color = { "accepted" => %w[fa-check text-green-700], "accepted_pending" => %w[fa-check text-green-700], "unknown" => %w[fa-ghost text-stone-400] }.fetch(member.response.to_s, %w[fa-times text-red-700])
+      li.family-member-rsvp
+        i.fa-fw.mr-1(class=[icon, color, member.rsvp ? "fa-solid" : "fa-regular"])
+        span.font-medium.text-stone-900 = member.display_first_name
+        span(class=(member.rsvp ? color : "text-stone-500")) = " · #{t("events.my_rsvps.responses.#{member.response}")}"
+        - jobs.select { |job| job.signup_for(member)&.confirmed? }.each do |job|
+          span(class="inline-block ml-1.5 px-1.5 py-0.5 text-xs font-medium uppercase tracking-wider bg-fuchsia-50 text-fuchsia-800 rounded border border-fuchsia-300") = job.name
+
+  div(class="shrink-0 text-right")
+    - if !event.rsvp_open?
+      span.text-stone-500 = t("events.my_rsvps.closed")
+    - elsif policy(event).rsvp?
+      - solid = family_rsvp.action == :respond
+      = link_to t("events.my_rsvps.actions.#{family_rsvp.action}"), new_unit_event_family_rsvp_path(current_unit, event),
+                class: ["inline-block px-3 py-1.5 rounded font-medium whitespace-nowrap border border-brand-500", solid ? "text-white bg-brand-500 hover:bg-brand-600" : "text-brand-600 bg-white hover:bg-brand-100"],
+                data: { turbo_frame: "modal" }
+      p(class="mt-1 text-xs text-stone-500 whitespace-nowrap") = rsvp_closes_label(event)

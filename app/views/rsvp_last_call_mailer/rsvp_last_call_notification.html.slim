@@ -1,6 +1,4 @@
-p(style="margin-bottom:2rem;")
-  | Hi, #{@recipient.first_name}, RSVPs for #{@event.title} are closing soon, and we haven't heard about #{member_list(@unanswered, @recipient)}. Can you let us know your plans (even if you're not attending)?
+p(style=mail_p_style)
+  = t(".body", name: @recipient.first_name, event: @event.title, when: string_for_time_internal_from_day(@event.rsvp_closes_at), names: member_list(@unanswered, @recipient))
 
-p(style="text-align:center; margin-bottom:2rem;")
-  = magic_link_to(@recipient, "RSVP Now", rsvp_unit_event_url(@unit, @event), class: "button button-rsvp")
-
+= render "mailer_components/event_card", card: @card, family: true
