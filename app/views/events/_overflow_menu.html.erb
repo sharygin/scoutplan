@@ -20,7 +20,7 @@
   <% end # button_tag %>
 
   <nav data-dropdown-target="menu"
-       class="hidden z-30 block mt-1 px-6 py-4 text-sm text-stone-700 absolute inset-x-6 sm:left-auto sm:right-0 sm:w-80 rounded-lg dropdown-menu animate-pop-open \
+       class="hidden z-30 block mt-1 px-6 py-4 text-sm absolute inset-x-6 sm:left-auto sm:right-0 sm:w-72 rounded-lg dropdown-menu animate-pop-open \
         drop-shadow-overhead border border-paper-300 text-paper-700 bg-paper-50">
     <dl class="space-y-2">
       <dt class="text-xs text-paper-500 uppercase font-semibold tracking-widest">Subscribe</dt>
@@ -30,10 +30,7 @@
                     class: "block -mx-4 px-4 py-2 rounded hover:bg-paper-100 rounded flex items-center gap-3",
                     data: { turbo: true, turbo_frame: "modal" } do %>
           <i class="fa-regular fa-rss text-paper-500 fa-lg"></i>
-          <div class="text-xs text-paper-700">
-              <div class="font-semibold text-paper-900 text-sm">Add to Apple Calendar</div>
-              Live feed, auto-updates
-          </div>
+          <span class="font-semibold text-paper-900">Add to Apple Calendar</span>
         <% end %>
       </dd>
 
@@ -42,10 +39,7 @@
                     class: "block -mx-4 px-4 py-2 rounded hover:bg-paper-100 rounded flex items-center gap-3",
                     target: "_blank", rel: "noopener" do %>
           <i class="fa-regular fa-calendar text-paper-500 fa-lg"></i>
-          <div class="text-xs text-paper-700">
-              <div class="font-semibold text-paper-900 text-sm">Add to Google Calendar</div>
-              Live feed, auto-updates
-          </div>
+          <span class="font-semibold text-paper-900">Add to Google Calendar</span>
         <% end %>
       </dd>
 
@@ -57,10 +51,7 @@
                             clipboard_feedback_text_value: "Copied to clipboard",
                             action: "clipboard#copy" } do %>
           <i class="fa-regular fa-link text-paper-500 fa-lg"></i>
-          <div class="text-xs text-paper-700">
-              <div class="font-semibold text-paper-900 text-sm">Copy Webcal URL</div>
-              <span data-clipboard-target="feedback">For other calendar apps</span>
-          </div>
+          <span class="font-semibold text-paper-900" data-clipboard-target="feedback">Copy Webcal URL</span>
         <% end %>
       </dd>      
 
@@ -73,10 +64,7 @@
               class: "block -mx-4 px-4 py-2 rounded hover:bg-paper-100 rounded flex items-center gap-3",
               data: { turbo_action: "advance" } do %>
           <i class="fa-regular fa-print text-paper-500 fa-lg"></i>
-          <div class="text-xs text-paper-700">
-              <div class="font-semibold text-paper-900 text-sm">Print upcoming events</div>
-              Download a PDF
-          </div>
+          <span class="font-semibold text-paper-900">Print upcoming events</span>
         <% end %>
       </dd>
 
@@ -86,10 +74,7 @@
                       class: "block -mx-4 px-4 py-2 rounded hover:bg-paper-100 rounded flex items-center gap-3",
                       data: { turbo_action: "advance" } do %>
             <i class="fa-regular fa-calendar-arrow-down text-paper-500 fa-lg"></i>
-            <div class="text-xs text-paper-700">
-              <div class="font-semibold text-paper-900 text-sm">Print next season</div>
-              Admins only
-            </div>
+            <span class="font-semibold text-paper-900">Print next season</span>
           <% end %>
         <% end %>
       </dd>
