@@ -16,12 +16,14 @@ class RsvpLastCallJob < ApplicationJob
 
   private
 
+  # Everyone who hasn't answered, and the parents of any youth among them, once each. The email
+  # names who in the family is missing.
   def recipients
-    event.non_respondents
+    unanswered = event.non_respondents.to_a
+    (unanswered + unanswered.select(&:youth?).flat_map(&:parents).reject(&:status_inactive?)).uniq
   end
 
   def should_run?
     event.rsvp_open?
   end
-
 end

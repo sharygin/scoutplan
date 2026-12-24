@@ -2,6 +2,7 @@ class RsvpLastCallMailer < ApplicationMailer
   layout "basic_mailer"
 
   helper ApplicationHelper
+  helper GrammarHelper
 
   attr_reader :recipient, :event, :unit
 
@@ -17,6 +18,7 @@ class RsvpLastCallMailer < ApplicationMailer
     @recipient = params[:recipient]
     @event = params[:event]
     @unit = @event.unit
+    @unanswered = FamilyRsvp.new(@recipient, @event).unanswered_members.map(&:member).presence || [@recipient]
   end
 
   def subject
