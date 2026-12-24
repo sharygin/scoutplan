@@ -1,0 +1,8 @@
+/ How many places on jobs are filled; opens the Jobs section below it
+- filled, needed = event_dashboard.job_places
+- met = filled >= needed
+.px-4.py-2.shrink-0.text-xs.border-b.border-stone-200
+  label.cursor-pointer.hover:underline(for="dashboard_jobs" class=(met ? "text-stone-600" : "text-amber-700 font-medium"))
+    i.fa-solid.fa-fw.mr-1(class=(met ? "fa-circle-check text-lime-700" : "fa-triangle-exclamation"))
+    = t("event_dashboard.checks.#{met ? "jobs_met" : "jobs"}", count: filled, needed: needed)
+    i.jobs-chevron.fa-solid.fa-chevron-down.fa-xs.ml-1

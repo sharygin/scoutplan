@@ -16,11 +16,21 @@ class EventRsvpPolicy < UnitContextPolicy
   end
 
   def destroy?
-    admin? || organizer?
+    organize?
   end
 
   def edit?
     create?
+  end
+
+  # Members answer for themselves and their family until RSVPs close; organizers any time,
+  # including after the event to correct who came.
+  def update?
+    organize? || (create? && !event.rsvp_deadline_passed?)
+  end
+
+  def organize?
+    admin? || organizer? || event.organizer?(membership)
   end
 
   # rubocop:disable Metrics/AbcSize

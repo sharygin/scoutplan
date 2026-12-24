@@ -12,6 +12,13 @@ class FamilyRsvpPolicy < UnitContextPolicy
     create?
   end
 
+  # Opening or answering for a family: their own, or any as an organizer
+  def show?
+    family_rsvp.unit_membership == @membership ||
+      EventPolicy.new(@membership, @event).organize? ||
+      @membership.children.include?(family_rsvp.unit_membership)
+  end
+
   def create?
     rsvp = EventRsvp.new(event: @event, unit_membership: @membership)
     EventRsvpPolicy.new(@membership, rsvp).create?

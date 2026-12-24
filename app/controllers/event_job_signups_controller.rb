@@ -40,8 +40,8 @@ class EventJobSignupsController < EventContextController
   def respond
     respond_to do |format|
       format.turbo_stream do
-        render turbo_stream: turbo_stream.replace("event_jobs_dashboard",
-          partial: "event_jobs/dashboard", locals: {event: @event.reload})
+        @event_dashboard = EventDashboard.new(@event.reload)
+        render "event_dashboard/update"
       end
       format.html { redirect_to dashboard_unit_event_path(current_unit, @event) }
     end

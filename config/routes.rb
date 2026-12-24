@@ -195,6 +195,7 @@ Rails.application.routes.draw do
       resources :locations, module: :events
       member do
         get "dashboard", to: "event_dashboard#index", as: "dashboard"
+        get "dashboard/history", to: "event_dashboard#history", as: "dashboard_history"
         get "rsvp",      to: "events#show", as: "rsvp", defaults: { variation: "rsvp" }
         get "organizer_package"
       end

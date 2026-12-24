@@ -8,10 +8,10 @@ class EventRsvpsController < EventContextController
   end
 
   def create
-    event_rsvp_params = params[:event_rsvp].permit(:unit_membership_id, :response)
-    event_rsvp_params[:respondent] = current_member
-    @rsvp = @event.rsvps.find_or_create_by!(event_rsvp_params)
-    @event_dashboard = EventDashboard.new(@event)
+    # One RSVP per person: someone who answered since the dashboard was opened is changed, not added
+    member = current_unit.unit_memberships.find(params[:event_rsvp][:unit_membership_id])
+    @rsvp = @event.rsvps.find_or_initialize_by(unit_membership: member)
+    save_response
   end
 
   def popup
@@ -24,11 +24,12 @@ class EventRsvpsController < EventContextController
 
   def update
     if params[:event_rsvp][:response] == "delete"
+      authorize @rsvp
       @rsvp.destroy
+      render_dashboard
     else
-      @rsvp.update(params[:event_rsvp].permit(:unit_membership_id, :response))
+      save_response
     end
-    @event_dashboard = EventDashboard.new(@event)
   end
 
   def new
@@ -47,7 +48,20 @@ class EventRsvpsController < EventContextController
   private
 
   def find_rsvp
-    @rsvp = EventRsvp.find(params[:id])
+    @rsvp = @event.rsvps.find(params[:id])
+  end
+
+  # Whoever moves the card is the respondent, so an organizer correcting a youth's own RSVP
+  # settles it rather than sending it back for approval
+  def save_response
+    authorize @rsvp, :update?
+    @rsvp.update!(response: params[:event_rsvp][:response], respondent: current_member)
+    render_dashboard
+  end
+
+  def render_dashboard
+    @event_dashboard = EventDashboard.new(@event.reload)
+    render "event_dashboard/update"
   end
 
   def send_event_roster

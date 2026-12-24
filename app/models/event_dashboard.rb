@@ -63,7 +63,55 @@ class EventDashboard
     @non_invitee_count ||= @event.non_invitees.count
   end
 
+  # What is wrong with who is going, by what it is about (:youth, :adults, :total), as
+  # [label key, number needed or allowed]. Two active adults is the Safeguarding Youth minimum for
+  # any event; a higher minimum on the event takes its place.
+  def warnings
+    @warnings ||= {youth: youth_warning, adults: adults_warning, total: total_warning}.compact
+  end
+
+  # Places on jobs that a confirmed person has taken, and how many there are
+  def job_places
+    jobs = event.event_jobs.includes(:signups).to_a
+    [jobs.sum { |job| [job.confirmed_count, job.needed].min }, jobs.sum(&:needed)]
+  end
+
+  def job_signups_for(member)
+    @job_signups ||= EventJobSignup.joins(:event_job).includes(:event_job).where(event_jobs: {event_id: event.id})
+      .order("event_jobs.id").group_by(&:unit_membership_id)
+    @job_signups.fetch(member.id, [])
+  end
+
+  def shift_groups
+    going = acceptances.to_a
+    groups = event.event_shifts.map { |shift| [shift, going.select { |rsvp| rsvp.event_shift_ids.include?(shift.id) }] }
+    unassigned = going - groups.flat_map(&:last)
+    groups << [nil, unassigned] if unassigned.any?
+    groups
+  end
+
   def active_count
     @active_count ||= accepted_adult_count + accepted_youth_count + declines_count + non_respondent_count
+  end
+
+  private
+
+  SAFE_ADULTS = 2
+
+  def youth_warning
+    [:minimum, event.min_headcount_youth] if event.requires_youth_headcount? && accepted_youth_count < event.min_headcount_youth
+  end
+
+  def adults_warning
+    if event.requires_adult_headcount? && accepted_adult_count < event.min_headcount_adult && event.min_headcount_adult >= SAFE_ADULTS
+      return [:minimum, event.min_headcount_adult]
+    end
+
+    active = acceptances.count { |rsvp| rsvp.unit_membership.adult? && rsvp.unit_membership.status_active? }
+    [:safe_adults, SAFE_ADULTS] if active < SAFE_ADULTS
+  end
+
+  def total_warning
+    [:maximum, event.max_total_attendees] if event.limits_headcount? && acceptance_count > event.max_total_attendees
   end
 end

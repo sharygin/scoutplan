@@ -243,6 +243,12 @@ class Event < ApplicationRecord
     requires_rsvp
   end
 
+  # Whether it is too late for a member to change an RSVP. Unlike rsvp_open?, being full doesn't
+  # count: someone going to a full event can still give up their place.
+  def rsvp_deadline_passed?
+    cancelled? || rsvp_closes_at.past?
+  end
+
   def rsvp_closed?
     !rsvp_open?
   end

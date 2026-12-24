@@ -1,0 +1,10 @@
+/ Youth and adults going, each with a caution when the event needs more, or has too many
+span.whitespace-nowrap = t("event_dashboard.columns.youth", count: event_dashboard.accepted_youth_count)
+= rsvp_warning(event_dashboard, :youth)
+= " · "
+span.whitespace-nowrap = t("event_dashboard.columns.adults", count: event_dashboard.accepted_adult_count)
+= rsvp_warning(event_dashboard, :adults)
+- if event_dashboard.event.limits_headcount?
+  = " · "
+  span.whitespace-nowrap = t("event_dashboard.columns.spots", count: event_dashboard.acceptance_count, limit: event_dashboard.event.max_total_attendees)
+  = rsvp_warning(event_dashboard, :total)

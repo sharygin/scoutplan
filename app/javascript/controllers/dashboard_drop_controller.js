@@ -1,132 +1,77 @@
 import { Controller } from "@hotwired/stimulus"
 import { FetchRequest } from "@rails/request.js"
+
+// Dragging a name to another list on the event dashboard changes that person's RSVP. The server
+// answers with the whole dashboard redrawn, so nothing is moved here.
+const RESPONSES = { rsvps_accepted_column: "accepted", rsvps_declined_column: "declined" }
+
 export default class extends Controller {
-  draggedElem = null;
+  static values = { unitId: String, eventId: String }
 
-  static values = { unitId: String, eventId: String };
-  
+  dragstart(event) {
+    this.item = event.target.closest(".member-item")
+    this.origin = this.item.closest(".member-column")
+    event.dataTransfer.effectAllowed = "move"
+    event.dataTransfer.setData("text/plain", this.item.id) // Firefox needs some data to drag
+    this.element.classList.add(`dragging-from-${this.kind(this.origin)}`)
+  }
+
+  dragend() {
+    this.element.classList.remove("dragging-from-members", "dragging-from-accepted", "dragging-from-declined")
+    this.highlight(null)
+    this.item = this.origin = null
+  }
+
   dragover(event) {
-    const columnElem = event.target.closest(".member-column");
-
-    if (columnElem == null) {
-      event.dataTransfer.dropEffect = "none";
-      return;
-    }
-
-    // don't drop an object into its own column
-    if (columnElem == this.draggedElem.closest(".member-column")) {
-      event.dataTransfer.dropEffect = "none";
-      return;
-    }
-    
-    // don't drop a unit membership into a unit membership column
-    if (columnElem.id.startsWith("members") && this.draggedElem.id.startsWith("unit_membership")) {
-      event.dataTransfer.dropEffect = "move";
-      return;
-    }
-
-    if (!columnElem) { return;}
-    
-    event.preventDefault();
-    event.dataTransfer.dropEffect = "move";
-    const dropGroup = columnElem.dataset.dropGroup;
-    if (dropGroup) {
-      const dropGroupElems = document.querySelectorAll(`[data-drop-group="${dropGroup}"]`);
-      dropGroupElems.forEach(function(elem) {
-        elem.classList.toggle("droptarget", true);
-      });
-    }
-    columnElem.classList.toggle("droptarget", true);
-  }
-
-  drag(event) {
-    this.draggedElem = event.target;
-  }
-
-  dragend(event) {
-    this.element.classList.toggle("dragging", false);
-    this.element.classList.toggle("dragging-from-members", false);
-    this.element.classList.toggle("dragging-from-accepted", false);
-    this.element.classList.toggle("dragging-from-declined", false);    
-  }
-
-  dragenter(event) {
-
+    const column = this.dropColumn(event)
+    this.highlight(column)
+    if (column) event.preventDefault() // allows the drop
   }
 
   dragleave(event) {
-    event.preventDefault();
-    const columnElem = event.target.closest(".member-column");
-    if (!columnElem) { return; }
-
-    const dropGroup = columnElem.dataset.dropGroup;
-    if (dropGroup) {
-      const dropGroupElems = document.querySelectorAll(`[data-drop-group="${dropGroup}"]`);
-      dropGroupElems.forEach(function(elem) {
-        elem.classList.toggle("droptarget", false);
-      });
-    }    
-    columnElem.classList.toggle("droptarget", false);
-  }
-
-  dragstart(event) {
-    this.element.classList.toggle("dragging", true);
-    const fromColumn = event.target.closest(".member-column");
-    this.element.classList.toggle("dragging-from-members", fromColumn.id.startsWith("members"));
-    this.element.classList.toggle("dragging-from-accepted", fromColumn.id.startsWith("rsvps_accepted"));
-    this.element.classList.toggle("dragging-from-declined", fromColumn.id.startsWith("rsvps_declined"));
-    event.dataTransfer.dropEffect = "move";
-    event.dataTransfer.setData("text/plain", event.target.parentElement.id);
+    if (!this.element.contains(event.relatedTarget)) this.highlight(null)
   }
 
   drop(event) {
-    const columnElem = event.target.closest(".member-column");
-    var response = null;
-    if (!columnElem) { return; }
-    switch(columnElem.id) {
-      case "rsvps_accepted_column":
-        response = "accepted";
-        break;
-      case "rsvps_declined_column":
-        response = "declined";
-        break;
-      default:
-        response = "delete";
-        break;
+    const column = this.dropColumn(event)
+    if (!column) return
+
+    event.preventDefault()
+    const response = RESPONSES[column.id] || "delete"
+    const { rsvpId, memberId } = this.item.dataset
+    if (rsvpId) {
+      this.send("patch", `${this.path}/${rsvpId}`, { response })
+    } else {
+      this.send("post", this.path, { response, unit_membership_id: memberId })
     }
-
-    const idParts = event.dataTransfer.getData("text/plain").split("_");
-    const id = idParts.pop();
-    const objectType = idParts.join("_");
-
-    switch(objectType) {
-      case "unit_membership":
-        this.createRsvp(id, response);
-        break;
-      case "event_rsvp":
-        this.updateRsvp(id, response);
-        break;
-    }
-
-    columnElem.classList.toggle("droptarget", false);
   }
 
-  async createRsvp(unitMembershipId, response) {
-    const formData = new FormData();
-    formData.append("event_rsvp[response]", response);
-    formData.append("event_rsvp[unit_membership_id]", unitMembershipId);
-    const request = new FetchRequest("post", this.path, { body: formData, responseKind: "turbo-stream" });
-    await request.perform();
+  // The list under the pointer, if dropping there would change anything. No Response and Family &
+  // Friends count as one: which of them someone returns to depends on their membership.
+  dropColumn(event) {
+    const column = event.target.closest(".member-column")
+    if (!column || !this.item || this.kind(column) === this.kind(this.origin)) return null
+    return column
   }
 
-  async updateRsvp(eventRsvpId, response) {
-    const formData = new FormData();
-    formData.append("event_rsvp[response]", response);
-    const request = new FetchRequest("patch", this.path + `/${eventRsvpId}`, { body: formData, responseKind: "turbo-stream" });
-    await request.perform();
+  kind(column) {
+    return column.id.startsWith("members") ? "members" : column.id.split("_")[1]
+  }
+
+  highlight(target) {
+    const group = target?.dataset.dropGroup
+    this.element.querySelectorAll(".member-column").forEach((column) => {
+      column.classList.toggle("droptarget", column === target || (!!group && column.dataset.dropGroup === group))
+    })
+  }
+
+  send(method, url, fields) {
+    const body = new FormData()
+    Object.entries(fields).forEach(([name, value]) => body.append(`event_rsvp[${name}]`, value))
+    return new FetchRequest(method, url, { body, responseKind: "turbo-stream" }).perform()
   }
 
   get path() {
-    return `/u/${this.unitIdValue}/schedule/${this.eventIdValue}/event_rsvps`;
+    return `/u/${this.unitIdValue}/schedule/${this.eventIdValue}/event_rsvps`
   }
 }

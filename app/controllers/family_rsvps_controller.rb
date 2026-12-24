@@ -9,6 +9,9 @@ class FamilyRsvpsController < EventContextController
   end
 
   def create
+    authorize FamilyRsvp.new(@member, @event), :show?
+    return reject_closed if rsvps_closed_to_member?
+
     return reject_missing_medical_forms_acknowledgement if medical_forms_acknowledgement_missing?
 
     @rsvps = []
@@ -23,9 +26,19 @@ class FamilyRsvpsController < EventContextController
 
   def show
     @family_rsvp = FamilyRsvp.new(@member, @event)
+    authorize @family_rsvp
   end
 
   private
+
+  # A page left open past the deadline can still send its form; organizers can change RSVPs any time.
+  def rsvps_closed_to_member?
+    @event.rsvp_deadline_passed? && !policy(@event).organize?
+  end
+
+  def reject_closed
+    head :unprocessable_entity
+  end
 
   # Events needing medical form C ask whoever marks someone Going! to tick the acknowledgement
   # (#10, events/_medical_forms_acknowledgement). The sheet makes the box required; this catches
@@ -70,7 +83,8 @@ class FamilyRsvpsController < EventContextController
   end
 
   def delete_rsvp(unit_membership_id)
-    @event.rsvps.find_by(unit_membership_id: unit_membership_id)&.destroy
+    rsvp = @event.rsvps.find_by(unit_membership_id: unit_membership_id)
+    rsvp.destroy if rsvp && policy(rsvp).update?
   end
 
   def process_params(unit_membership_id, rsvp_attributes)

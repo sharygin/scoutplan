@@ -3,6 +3,9 @@ class EventRsvp < ApplicationRecord
 
   include Notifiable
 
+  # Who changed an RSVP or attendance record and when, shown to organizers on the event dashboard
+  has_paper_trail ignore: [:updated_at]
+
   # Deliberately not `touch: true`. That moved events.updated_at, which EventReminderJob,
   # RsvpLastCallJob and OrganizerPrepJob all read as a staleness guard -- so every RSVP scheduled a
   # duplicate reminder that later bailed, and every RSVP took a write on the shared event row.
@@ -46,6 +49,13 @@ class EventRsvp < ApplicationRecord
     return unless event&.persisted?
 
     event.update_column(:rsvps_updated_at, Time.current)
+  end
+
+  # Every recorded change to an event's RSVPs, newest first, including ones since cleared
+  def self.history_for(event)
+    PaperTrail::Version.where(item_type: name)
+      .where("COALESCE(object->>'event_id', object_changes->'event_id'->>1) = ?", event.id.to_s)
+      .order(id: :desc)
   end
 
   ### validations
@@ -113,7 +123,6 @@ class EventRsvp < ApplicationRecord
   def enforce_approval_policy
     return unless requires_approval?
 
-    puts "I am here"
     self.response = case response
                     when "accepted" then "accepted_pending"
                     when "declined" then "declined_pending"
