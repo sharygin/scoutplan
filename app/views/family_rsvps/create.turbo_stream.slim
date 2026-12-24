@@ -1,50 +1,18 @@
-// invoked from Events#list, Events#show, and EventDashboard#index
-// hence, we will stream responses that target all three
+/ Answered from the event dashboard, the event page or the schedule; each stream is for whichever
+/ of them is open, and does nothing on the others.
 
-// THESE STREAMS TARGET EventDashboard#index
-- @rsvps.each do |rsvp|
+/ The dashboard lists everyone's answers, so only those who can open it are sent it
+- if policy(@event_dashboard).index?
+  = turbo_stream.replace "event_dashboard_body", method: :morph do
+    = render "event_dashboard/body", event_dashboard: @event_dashboard
 
-  // remove from wherever the RSVP currently is
-  = turbo_stream.remove dom_id(rsvp)
-  = turbo_stream.remove dom_id(rsvp.unit_membership)
-
-  // add to the appropriate column
-  - if rsvp.persisted?
-    = turbo_stream.append("rsvps_#{rsvp.response}") do
-      = render partial: "event_dashboard/rsvp",
-              locals:  { rsvp: rsvp }
-  - elsif rsvp.member.status_active?
-    = turbo_stream.append("members_active") do
-      = render partial: "event_dashboard/member",
-              locals:  { member: rsvp.member }
-  - elsif rsvp.member.status_registered?
-    = turbo_stream.append("members_registered") do
-      = render partial: "event_dashboard/member",
-              locals:  { member: rsvp.member }
-
-  = turbo_stream.replace("rsvps_accepted_header") do
-    = render partial: "event_dashboard/header_accepted", locals: { event_dashboard: @event_dashboard }
-
-  = turbo_stream.replace("rsvps_declined_header") do
-    = render partial: "event_dashboard/header_declined", locals: { event_dashboard: @event_dashboard }
-
-  = turbo_stream.replace("members_active_header") do
-    = render partial: "event_dashboard/header_active", locals: { event_dashboard: @event_dashboard }
-
-  = turbo_stream.replace("members_registered_header") do
-    = render partial: "event_dashboard/header_registered", locals: { event_dashboard: @event_dashboard }        
-
-// clear the RSVP popup (animation is handled client-side by rsvp-submit controller)
+/ close the form: a popup's (its animation is rsvp-submit's), or the frame it was opened in
 = turbo_stream.update "rsvp_popup", ""
-
-// or close the frame the form was opened in: over the list, or over the dashboard
 - if %w[modal modal_2].include?(turbo_frame_request_id)
   = turbo_stream.update turbo_frame_request_id, ""
 
-// THIS STREAM TARGETS Events#list VIEW
 = turbo_stream.replace dom_id(@event) do
   = render "events/list/event", event: @event, presenter: @presenter, rsvp_tally: EventRsvpTally.new(current_unit, [@event])
 
-// THIS STREAM TARGETS Events#show VIEW
 = turbo_stream.replace "rsvp_section" do
-  = render partial: "events/partials/show/rsvp", locals: { event: @event }
+  = render "events/partials/show/rsvp", event: @event

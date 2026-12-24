@@ -215,21 +215,55 @@ en:
       delete_activity:  "Remove this activity"
       reorder:          "Drag to change order or move to another event"
 
+  family_rsvps:
+    header:
+      closed: "RSVPs are closed. As an organizer you can still change them."
+
   event_dashboard:
     index:
       page_title: "Event Dashboard - %{event_title}"
-
-    dropdown:
-      edit: "Change event details"
-      payments: "Event payment history"
-      pdf: "Download printable attendee roster"
-      filter_names_placeholder: "Type to filter names"
-
-    header:
-      title: "Event Dashboard"
+      close: "Close"
+      dashboard: "Dashboard"
+    checks:
+      jobs: "%{count} of %{needed} jobs filled"
+      jobs_met: "All jobs filled"
+    warnings:
+      minimum: "minimum %{count}"
+      minimum_title: "This event needs at least %{count}"
+      maximum: "over the limit"
+      maximum_title: "This event is limited to %{count}"
+      safe_adults: "minimum %{count} (SYT)"
+      safe_adults_title: "Safeguarding Youth calls for at least %{count} active adults"
+    columns:
+      accepted: "Going"
+      declined: "Declined"
+      no_response: "Pending"
+      registered: "Family & Friends"
+      no_shift: "Not chosen yet"
+      spots: "%{count} of %{limit} spots"
+      youth: "%{count} youth"
+      adults:
+        one: "1 adult"
+        other: "%{count} adults"
+    history:
+      heading: "RSVP history"
+      empty: "No changes recorded yet. Changes made from now on are listed here."
+      someone: "Someone"
+      created: "%{who} set %{member} to %{to}"
+      updated: "%{who} changed %{member} from %{from} to %{to}"
+      note: "%{who} changed the note for %{member}"
+      created_self: "%{who} answered %{to}"
+      updated_self: "%{who} changed from %{from} to %{to}"
+      note_self: "%{who} changed their note"
+      other_self: "%{who} updated their answer"
+      destroyed_self: "%{who} cleared their answer (was %{from})"
+      other: "%{who} updated %{member}"
+      destroyed: "%{who} cleared %{member} (was %{from})"
 
     rsvp:
       pending_approval: "This RSVP is pending parent or guardian approval"
+      job_confirmed: "%{job}: confirmed"
+      job_volunteered: "%{job}: volunteered"
       tooltip: "Responded %{duration} ago"
 
   events:

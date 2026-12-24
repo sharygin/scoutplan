@@ -1,74 +1,80 @@
-= turbo_frame_tag :main, src: unit_events_path(current_unit), loading: :lazy
+/ Opened by itself there is no page underneath, so the event page is loaded behind it
+= turbo_frame_tag :main, src: unit_event_path(current_unit, @event), loading: :lazy unless @opened_over_page
 
 = turbo_frame_tag :modal do
-  = content_tag :section, role: "dialog", class: "p-4 fixed backdrop-blur-md inset-0 pt-4 md:pt-16 md:pb-16 bg-black/50 z-30", data: { open: "true", controller: "modal", modal_return_url_value: unit_events_path(current_unit) }
-    article.mx-auto.max-w-8xl.bg-white.rounded-lg.h-full.flex.flex-col.overflow-y-hidden
-      header.flex.flex-row.justify-between.border-b.px-6.py-3.text-stone-600
-        .left
-          i.fa-light.text-white(style="color: #{@event&.category&.color}" class="fa-#{@event&.category&.glyph}")
-          | &nbsp;
-          = @event.title + " Dashboard"
+  = content_tag :section, role: "dialog", "aria-labelledby": "event_dashboard_title",
+                class: "fixed inset-0 z-30 flex items-start justify-center p-2 md:p-8 bg-black/50 backdrop-blur-sm",
+                data: { open: "true", controller: "modal", modal_return_url_value: @return_url } do
+    #event_dashboard.w-full.max-w-5xl.max-h-full.bg-white.rounded-lg.drop-shadow-overhead.flex.flex-col.overflow-hidden(
+      data-controller="dashboard-drop"
+      data-action="dragover->dashboard-drop#dragover dragleave->dashboard-drop#dragleave drop->dashboard-drop#drop"
+      data-dashboard-drop-unit-id-value="#{current_unit.id}"
+      data-dashboard-drop-event-id-value="#{@event.id}")
 
-        .right.flex.flex-row.gap-2.text-stone-500.text-lg.-mr-2
-          - if @event.previous.present?
-            = link_to unit_event_path(current_unit, @event.previous(current_member)),
-                      class: "flex flex-row items-center block w-6 h-6 rounded hover:bg-stone-100 hover:text-stone-900 hidden md:block",
-                      title: "#{@event.previous.title} on #{@event.previous.starts_at.strftime('%B %-d')}",
-                      data: { turbo_action: "advance" } do
-              i.fa-light.fa-chevron-up.fa-fw
+      header.flex.items-center.justify-between.gap-3.px-4.py-2.border-b.border-stone-200.text-stone-600
+        h1#event_dashboard_title.min-w-0.truncate.font-semibold.text-stone-900
+          i.fa-regular.fa-fw.mr-1(style="color: #{@event.category&.color}" class="fa-#{@event.category&.glyph}")
+          = @event.title
+          span.font-normal.text-stone-500 = " · #{t(".dashboard")}"
 
-          - if @event.next.present?
-            = link_to unit_event_path(current_unit, @event.next(current_member)),
-                      class: "flex flex-row items-center block w-6 h-6 rounded hover:bg-stone-100 hover:text-stone-900 hidden md:block",
-                      title: "#{@event.next.title} on #{@event.next.starts_at.strftime('%B %-d')}",
-                      data: { turbo_action: "advance" } do
-              i.fa-light.fa-chevron-down.fa-fw
+        .flex.items-center.gap-1.shrink-0
+          = link_to dashboard_history_unit_event_path(current_unit, @event),
+                    class: "flex items-center justify-center w-9 h-9 rounded hover:bg-stone-100 hover:text-stone-900",
+                    title: t("event_dashboard.history.heading"), "aria-label": t("event_dashboard.history.heading"),
+                    data: { turbo_frame: "modal_2" } do
+            i.fa-regular.fa-clock-rotate-left.fa-fw
 
-          .dropdown.relative(data-controller="dropdown")
-            = link_to "#", class: "flex flex-row items-center block w-6 h-6 rounded hover:bg-stone-100 hover:text-stone-900", data: { action: "dropdown#toggle", dropdown_target: "toggle" } do
-              i.fa-light.fa-ellipsis-stroke.fa-fw
+          / modal#close uncovers the page underneath; with none, this is an ordinary link to the event
+          = link_to @return_url,
+                    class: "flex items-center justify-center w-9 h-9 rounded hover:bg-stone-100 hover:text-stone-900",
+                    title: t(".close"), "aria-label": t(".close"),
+                    data: (@opened_over_page ? { action: "modal#close:prevent" } : { turbo_frame: "_top" }) do
+            i.fa-regular.fa-times.fa-fw
 
-            .dropdown-menu.absolute.right-0.bg-white.z-20.rounded-lg.border.border-stone-300.top-full.animate-pop-open.w-72.text-sm.mt-1.drop-shadow-overhead.p-2.text-stone-700
-              ul
-                = render partial: "events/partials/show/sidecar/edit"
-                = render partial: "events/partials/show/sidecar/duplicate"
-                = render partial: "events/partials/show/sidecar/history"
-                = render partial: "events/partials/show/sidecar/download_brief"
-                = render partial: "events/partials/show/sidecar/add_to_calendar"
+      / Which list a phone shows, and whether Jobs is open. Outside the body so that redrawing it
+      / after a change leaves both as they were.
+      - %w[accepted declined no_response registered].each_with_index do |tab, index|
+        = radio_button_tag :dashboard_tab, tab, index.zero?, class: "sr-only", "aria-label": t("event_dashboard.columns.#{tab}")
+      - if @event.jobs?
+        = check_box_tag :dashboard_jobs, "1", @event.event_jobs.any? { |job| !job.filled? && job.volunteered_count.positive? },
+                        class: "sr-only", "aria-label": t("event_jobs.dashboard.heading")
 
-          = button_tag type: "button", class: "flex flex-row items-center block w-6 h-6 rounded hover:bg-stone-100 hover:text-stone-900", data: { action: "modal#close" }, title: "Close this screen" do
-            i.fa-light.fa-times.fa-fw
+      = render "body", event_dashboard: @event_dashboard
 
-      = render partial: "columns"
+    = turbo_frame_tag :modal_2
 
-      = turbo_stream.update "page_title" do
-        = t(".page_title", event_title: @event.title)
+  / Inside the frame: opened over another page, nothing outside it is loaded
+  = turbo_stream.update "page_title" do
+    = t(".page_title", event_title: @event.title)
 
-      = turbo_frame_tag :modal_2
+  css:
+    .move-grip { display: none; }
+    @media (hover: hover) {
+      .member-item:hover .member-icon { display: none; }
+      .member-item:hover .move-grip { display: inline; }
+    }
 
-      css:
-        .move-grip { display: none; }
-        .member-item:hover {
-          .member-icon { display: none; }
-          .move-grip { display: inline; }
-        }
+    .dragging-from-accepted #rsvps_accepted_column,
+    .dragging-from-declined #rsvps_declined_column,
+    .dragging-from-members #members_active_column,
+    .dragging-from-members #members_registered_column { opacity: 0.4; }
 
-        .filtering-names .filtered-out {
-          display: none;
-        }
+    #event_jobs_dashboard { display: none; }
+    #dashboard_jobs:checked ~ #event_dashboard_body #event_jobs_dashboard { display: block; }
+    #dashboard_jobs:checked ~ #event_dashboard_body .jobs-chevron { rotate: 180deg; }
 
-        .dragging-from-accepted #rsvps_accepted_column {
-          opacity: 0.3;
-        }
+    /* Phones show one list at a time, chosen from the row of counts */
+    @media (width < 48rem) {
+      .member-column { display: none; }
+      #dashboard_tab_accepted:checked ~ #event_dashboard_body #rsvps_accepted_column,
+      #dashboard_tab_declined:checked ~ #event_dashboard_body #rsvps_declined_column,
+      #dashboard_tab_no_response:checked ~ #event_dashboard_body #members_active_column,
+      #dashboard_tab_registered:checked ~ #event_dashboard_body #members_registered_column { display: block; }
 
-        .dragging-from-declined #rsvps_declined_column {
-          opacity: 0.3;
-        }
-
-        .dragging-from-members #members_active_column {
-          opacity: 0.3;
-        }
-
-        .dragging-from-members #members_registered_column {
-          opacity: 0.3;
-        }
+      #dashboard_tab_accepted:checked ~ #event_dashboard_body [for="dashboard_tab_accepted"],
+      #dashboard_tab_declined:checked ~ #event_dashboard_body [for="dashboard_tab_declined"],
+      #dashboard_tab_no_response:checked ~ #event_dashboard_body [for="dashboard_tab_no_response"],
+      #dashboard_tab_registered:checked ~ #event_dashboard_body [for="dashboard_tab_registered"] {
+        background: white; border-bottom-color: currentColor;
+      }
+    }

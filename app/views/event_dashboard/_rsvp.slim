@@ -1,41 +1,29 @@
-li.member-item.filterable-item.flex.flex-row.justify-between.items-center.group(draggable="false" id="#{dom_id(rsvp)}" data-sort-text="#{rsvp.unit_membership.last_name.downcase} #{rsvp.unit_membership.first_name.downcase}" data-action="dragstart->dashboard-drop#dragstart")
-  / FamilyRsvpsController#show reads unit_membership_id; the route still wants an :id, which the
-  / dashboard page happened to supply from its own URL and the RSVP form's response didn't (#69)
-  = link_to unit_event_family_rsvp_path(@event.unit, @event, rsvp.unit_membership_id, unit_membership_id: rsvp.unit_membership_id),
-            class: "block p-2 -mx-2",
-            id: dom_id(rsvp),
+/ Someone who has answered. locals: event, event_dashboard; prefix, as someone in two time slots is listed twice
+- member = rsvp.unit_membership
+li.member-item.flex.items-center.justify-between(id=[prefix, dom_id(rsvp)].compact.join("_") data-rsvp-id=rsvp.id)
+  = link_to unit_event_family_rsvp_path(event.unit, event, member, unit_membership_id: member.id),
+            class: "flex items-center grow min-w-0 px-3 py-1.5 hover:bg-stone-100",
             draggable: true,
-            title: t(".tooltip", duration: distance_of_time_in_words_to_now(rsvp.created_at)),
-            data: { turbo_frame: "modal_2", action: "dragstart->dashboard-drop#dragstart dragend->dashboard-drop#dragend drag->dashboard-drop#drag" } do
-    - cache rsvp.unit_membership do
-      span.member-icon.mr-2
-        - if rsvp.unit_membership.youth?
-          i.fa-solid.fa-user
-        - else
-          i.fa-regular.fa-user
-      
-      span.move-grip(style="cursor: move;")
-        i.fa-light.fa-grip.text-stone-400.mr-2
-
-      span.filterable-name = rsvp.display_name
+            title: t("event_dashboard.rsvp.tooltip", duration: distance_of_time_in_words_to_now(rsvp.updated_at)),
+            data: { turbo_frame: "modal_2", action: "dragstart->dashboard-drop#dragstart dragend->dashboard-drop#dragend" } do
+    = render "event_dashboard/member_name", member: member
 
     - if rsvp.pending_approval?
-      = content_tag :span, title: t(".pending_approval") do
-        i.fa-regular.fa-info-circle.text-green-800.ml-2
+      span(title=t("event_dashboard.rsvp.pending_approval"))
+        i.fa-regular.fa-hourglass-half.text-stone-500.ml-2
 
     - if rsvp.note.present?
-      i.fa-solid.fa-comment.text-green-800.dark:text-green-600.ml-2(title='"#{rsvp.note}"')
+      i.fa-solid.fa-comment.text-stone-400.ml-2(title="“#{rsvp.note}”")
 
-  .text-lg
-    - if rsvp.accepted? && @event.requires_payment?
-      - family_rsvp = FamilyRsvp.new(rsvp.unit_membership, @event)
+    - event_dashboard.job_signups_for(member).each do |signup|
+      - state = signup.confirmed? ? "confirmed" : "volunteered"
+      i.fa-solid.ml-2.text-fuchsia-700(class=(signup.confirmed? ? "fa-check" : "fa-hand") title=t("event_dashboard.rsvp.job_#{state}", job: signup.event_job.name))
 
-      = link_to new_unit_event_payment_path(current_unit, @event, member: rsvp.unit_membership),
-                class: "block px-2 -mr-2",
-                title: "Payment not yet received in full for this family. Click to record payment",
-                draggable: false,
-                data: { turbo_frame: "modal" } do
-        - if family_rsvp.payment_status == :in_full                
-          i.fa-regular.fa-circle-check.text-green-800.dark:text-green-600
-        - else
-          i.fa-solid.fa-triangle-exclamation.text-green-800.dark:text-green-600
+  - if rsvp.accepted? && event.requires_payment?
+    - paid = FamilyRsvp.new(member, event).payment_status == :in_full
+    = link_to new_unit_event_payment_path(event.unit, event, member: member),
+              class: "block px-3 py-1.5",
+              title: "Payment not yet received in full for this family. Click to record payment",
+              draggable: false,
+              data: { turbo_frame: "modal_2" } do
+      i.fa-regular(class=(paid ? "fa-circle-check text-green-800" : "fa-triangle-exclamation text-amber-600"))

@@ -16,7 +16,11 @@ module EventRsvp::Notifiable
     [unit_membership]
   end
 
+  # Once the event has started these records are attendance, corrected by an organizer; nobody
+  # needs an RSVP confirmation for that.
   def enqueue_confirmation
+    return if event.started?
+
     EventRsvpConfirmation.with(record: self, event_rsvp: self).deliver_later(confirmation_recipients)
   end
 end
