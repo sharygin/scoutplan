@@ -24,6 +24,7 @@ class EventRsvpsController < EventContextController
 
   def update
     if params[:event_rsvp][:response] == "delete"
+      authorize @rsvp
       @rsvp.destroy
       render_dashboard
     else
@@ -47,12 +48,13 @@ class EventRsvpsController < EventContextController
   private
 
   def find_rsvp
-    @rsvp = EventRsvp.find(params[:id])
+    @rsvp = @event.rsvps.find(params[:id])
   end
 
   # Whoever moves the card is the respondent, so an organizer correcting a youth's own RSVP
   # settles it rather than sending it back for approval
   def save_response
+    authorize @rsvp, :update?
     @rsvp.update!(response: params[:event_rsvp][:response], respondent: current_member)
     render_dashboard
   end
