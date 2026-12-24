@@ -7,6 +7,6 @@
 = turbo_stream.replace "rsvp_section" do
   = render "events/partials/show/rsvp", event: event
 
-- if policy(event_dashboard).index?
+- if policy(event_dashboard).summary?
   = turbo_stream.replace "event_dashboard_summary" do
     = render "events/partials/show/organize", event: event

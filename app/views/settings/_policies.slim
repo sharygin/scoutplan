@@ -20,6 +20,13 @@ header.mb-6.mt-4
              { label: t(".buttons.public_calendar"), checked: current_unit.public_calendar? },
              "true", "false")  
 
+  article.pb-8
+    h3.font-bold.mb-1 = t(".titles.members_see_rsvp_summary")
+    p.mb-2 = t(".hints.members_see_rsvp_summary")
+    = switch("settings[permissions]", "members_see_rsvp_summary",
+             { label: t(".buttons.members_see_rsvp_summary"), checked: current_unit.members_see_rsvp_summary? },
+             "true", "false")
+
   / RSVP acknowledgement for events needing medical form C (#10). The wording is what follows the
   / bold "MED FORMS ... are required."; left blank, the default (its placeholder) is used.
   article.pb-8

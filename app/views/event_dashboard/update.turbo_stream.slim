@@ -1,4 +1,6 @@
-= turbo_stream.replace "event_dashboard_body", method: :morph do
-  = render "event_dashboard/body", event_dashboard: @event_dashboard
+/ The lists go only to those who can open the dashboard
+- if policy(@event_dashboard).index?
+  = turbo_stream.replace "event_dashboard_body", method: :morph do
+    = render "event_dashboard/body", event_dashboard: @event_dashboard
 
 = render "event_dashboard/page_underneath", event: @event, event_dashboard: @event_dashboard, presenter: @presenter

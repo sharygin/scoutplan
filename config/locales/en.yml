@@ -224,6 +224,8 @@ en:
       page_title: "Event Dashboard - %{event_title}"
       close: "Close"
       dashboard: "Dashboard"
+    summary:
+      heading: "RSVPs"
     menu:
       title: "Options"
       roster: "Printable roster"
@@ -972,9 +974,11 @@ en:
         event_organizers_send_messages: "Event organizers can send messages"
         members_send_messages: "Adult members can send messages"
         youth_send_messages: "Youth members can send messages"
+        members_see_rsvp_summary: "Show RSVP counts to all members"
         medical_forms_acknowledgement: "Ask for an acknowledgement when RSVPing to events that need Form C"
 
       hints:
+        members_see_rsvp_summary: "When enabled, all members see how many people are going, declined and pending on the event page, without names. Otherwise only organizers and admins do. The full event dashboard is always for organizers and admins only."
         medical_forms_acknowledgement: "For events of 72 hours or more with an overnight, marking someone Going! needs a ticked box confirming their medical forms."
         medical_forms_acknowledgement_text: "comes first; your wording follows it. Leave the box blank to use the suggestion (Tab or → fills it in to edit)."
 
@@ -985,6 +989,7 @@ en:
         allow_youth_rsvps: "Allow Youth RSVPs"
         public_calendar: "Public Calendar Access"
         message_senders: "Who Can Send Messages"
+        members_see_rsvp_summary: "RSVP Counts"
         medical_forms_acknowledgement: "Medical Forms on RSVPs"
 
     titles:
