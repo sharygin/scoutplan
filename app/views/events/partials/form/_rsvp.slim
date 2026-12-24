@@ -30,7 +30,7 @@ section.py-4#rsvp_fields
 
         = f.date_field :rsvp_closes_at,
           class: "text-sm bg-white dark:bg-black border border-paper-400 dark:border-stone-700 rounded p-2 w-full hover:ring-brand-500 placeholder-stone-300",
-          data: { target: "event-edit.rsvpClosesAt", action: "change->event-edit#updateRsvpClosesAt" }
+          data: { event_edit_target: "rsvpClosesAt", action: "change->event-edit#updateRsvpClosesAt" }
 
       p.error-message.text-red-500.my-2.text-sm.font-bold
         i.fa-solid.fa-exclamation-circle.fas.mr-2

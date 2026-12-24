@@ -30,6 +30,7 @@ export default class extends Controller {
       organizersPopup.style.top = `${y}px`;
     });
 
+    this.startsAtWas = this.startsAtDateTarget.value;
     this.titleTarget.focus();
   }
 
@@ -107,11 +108,7 @@ export default class extends Controller {
   updateRsvpClosesAt() {
     var startsAt = this.startsAtDateTarget.value;
     var rsvpClosesAt = this.rsvpClosesAtTarget.value;
-    if (rsvpClosesAt > startsAt) {
-      this.rsvpClosesAtTarget.closest(".field-wrapper").classList.add("field_with_errors");
-    } else {
-      this.rsvpClosesAtTarget.closest(".field-wrapper").classList.remove("field_with_errors");
-    }
+    this.rsvpClosesAtTarget.closest("#rsvp_open_dates").classList.toggle("field_with_errors", rsvpClosesAt > startsAt);
   }
 
   updateStartsAt() {
@@ -119,7 +116,11 @@ export default class extends Controller {
     const endsAt = this.endsAtDateTarget.value;
     const rsvpClosesAt = this.rsvpClosesAtTarget.value;
 
-    if (startsAt < rsvpClosesAt) { this.rsvpClosesAtTarget.value = startsAt; }
+    // RSVPs close on the first day unless an earlier day was chosen, so a later start takes them along
+    const closesOnFirstDay = rsvpClosesAt && rsvpClosesAt === this.startsAtWas;
+    if (closesOnFirstDay || startsAt < rsvpClosesAt) { this.rsvpClosesAtTarget.value = startsAt; }
+    this.startsAtWas = startsAt;
+    this.updateRsvpClosesAt();
     if (startsAt > endsAt) { this.endsAtDateTarget.value = startsAt; }
     this.populateRepeatUntilSelectOptions();
   }
