@@ -4,6 +4,8 @@ require "rails_helper"
 
 # Editing, cancelling and extending events that repeat weekly (#79)
 describe "a weekly series", type: :request do
+  include ActiveJob::TestHelper
+
   let(:admin) { FactoryBot.create(:member, :admin) }
   let(:unit) { admin.unit }
   let(:member) { FactoryBot.create(:member, unit: unit) }
@@ -45,14 +47,18 @@ describe "a weekly series", type: :request do
     expect(events[2].later_in_series).to eq([events[3]])
   end
 
-  it "asks which events a change is for only when there are later ones" do
-    get edit_unit_event_path(unit, events[1])
-    expect(response.body).to include("This and the 2 later events")
+  it "asks which events a change is for, offering the choices that differ" do
+    choices = lambda do |event|
+      get edit_unit_event_path(unit, event)
+      Nokogiri::HTML(response.body).css("dialog [name=series_scope]").map(&:text)
+    end
+
+    expect(choices.call(events[0])).to eq(["This event only", "This and the 3 later events"])
+    expect(choices.call(events[1])).to eq(["This event only", "This and the 2 later events", "All 4 events in the series"])
     # Enter uses a form's first submit button, which has to be the one that asks
     expect(Nokogiri::HTML(response.body).at_css("form:has(#series_dialog_title) [type=submit]")["id"]).to eq("accept")
-
-    get edit_unit_event_path(unit, events.last)
-    expect(response.body).not_to include("series_dialog_title")
+    expect(choices.call(events[3])).to eq(["This event only", "All 4 events in the series"])
+    expect(choices.call(FactoryBot.create(:event, unit: unit))).to be_empty
   end
 
   it "changes only this event unless asked" do
@@ -69,7 +75,52 @@ describe "a weekly series", type: :request do
     expect(all.pluck(:cost_adult)).to eq([0, 5, 5, 5])
     expect(all.map { |event| event.description.to_plain_text }).to eq(["Bring water", "Bring boots", "Bring boots", "Bring boots"])
     expect(all.map(&:tag_list)).to eq([["wolf"], ["bear"], ["bear"], ["bear"]])
-    expect(flash[:notice]).to eq("Changes saved. 2 later events were updated too.")
+    expect(flash[:notice]).to eq("Changes saved. 2 other events were updated too.")
+  end
+
+  it "changes the whole series when asked" do
+    save(events[2], "all", title: "Hike", starts_at_date: "2027-11-09", ends_at_date: "2027-11-09")
+
+    expect(first.series.pluck(:title).uniq).to eq(["Hike"])
+    expect(starts).to eq(["Oct 26 19:00", "Nov 2 19:00", "Nov 9 19:00", "Nov 16 19:00"])
+  end
+
+  describe "the cover photo" do
+    let(:red) { Rack::Test::UploadedFile.new(StringIO.new("red"), "image/png", original_filename: "red.png") }
+    let(:blue) { Rack::Test::UploadedFile.new(StringIO.new("blue"), "image/png", original_filename: "blue.png") }
+
+    def photos
+      Event.where(id: events.map(&:id)).order(:starts_at).map { |event| event.cover_photo.attached? ? event.cover_photo.download : nil }
+    end
+
+    it "is given to every week of a new series" do
+      post unit_events_path(unit), params: {event: {title: "Hike", event_category_id: unit.event_categories.first.id, cover_photo: red,
+                                                    starts_at_date: "2027-03-01", starts_at_time: "19:00", ends_at_date: "2027-03-01", ends_at_time: "20:00", repeats: "yes", repeats_until: "2027-03-15"}}
+
+      hikes = unit.events.where(title: "Hike")
+      expect(hikes.map { |event| event.cover_photo.download }).to eq(%w[red red red])
+    end
+
+    it "changes on the events asked for, but not where one has its own" do
+      events[3].cover_photo.attach(io: StringIO.new("blue"), filename: "blue.png", content_type: "image/png")
+      save(events[0], "later", cover_photo: red)
+      expect(photos).to eq(%w[red red red blue])
+
+      save(events[1], "this", cover_photo: blue)
+      perform_enqueued_jobs
+      expect(photos).to eq(%w[red blue red blue])
+    end
+
+    it "is removed from one event without the others losing it" do
+      save(events[0], "later", cover_photo: red)
+      patch unit_event_path(unit, events[1]), params: {event: {title: "Meeting"}, remove_cover_photo: "1", series_scope: "this"}
+      perform_enqueued_jobs
+      expect(photos).to eq(["red", nil, "red", "red"])
+
+      patch unit_event_path(unit, events[2]), params: {event: {title: "Meeting"}, remove_cover_photo: "1", series_scope: "later"}
+      perform_enqueued_jobs
+      expect(photos).to eq(["red", nil, nil, nil])
+    end
   end
 
   it "moves later events by the same amount, by the clock, with their RSVP closing dates" do
@@ -89,7 +140,7 @@ describe "a weekly series", type: :request do
     expect(starts).to eq(["Oct 26 19:00", "Nov 2 19:00", "Nov 10 19:00", "Nov 16 19:00"])
     expect(first.series.order(:starts_at).pluck(:title)).to eq(%w[Hike Hike Party Hike])
     expect(events[2].reload.cost_youth).to eq(3)
-    expect(flash[:notice]).to eq("Changes saved. 3 later events were updated too. Nov 10 kept details of its own.")
+    expect(flash[:notice]).to eq("Changes saved. 3 other events were updated too. Nov 10 kept details of its own.")
   end
 
   it "keeps RSVPs and job volunteers on later events" do

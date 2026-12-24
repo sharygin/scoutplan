@@ -1,5 +1,5 @@
 module EventSeriesHelper
-  # What saving did to the rest of a series: "2 later events were updated too. Jan 19 kept details
+  # What saving did to the rest of a series: "2 other events were updated too. Jan 19 kept details
   # of its own."
   def series_notice(update, added)
     parts = [t("events.form.series.saved")]

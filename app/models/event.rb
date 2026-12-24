@@ -318,6 +318,10 @@ class Event < ApplicationRecord
     unit.events.where(series_parent_id: first).or(unit.events.where(id: first))
   end
 
+  def others_in_series
+    persisted? ? series.where.not(id: id) : self.class.none
+  end
+
   def later_in_series
     persisted? ? series.where("starts_at > ?", starts_at_in_database) : self.class.none
   end

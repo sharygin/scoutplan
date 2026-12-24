@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Saving an event that has later ones in its series first asks which of them the changes are for.
+// Saving an event that has others in its series first asks which of them the changes are for.
 // The answers are submit buttons of the same form, so they save it (#79).
 export default class extends Controller {
   static targets = ["dialog", "choice"]

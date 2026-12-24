@@ -21,10 +21,19 @@ class EventSeries
         .map { |weeks, _date| copy(event, weeks) }
     end
 
+    # The events of a new series are made while the first is still being saved, before its cover photo
+    # has been stored, so they are given it afterwards. They share one copy of the picture, which
+    # is only deleted once no event uses it.
+    def share_cover_photo(event)
+      return unless event.cover_photo.attached?
+
+      event.later_in_series.each { |later| later.cover_photo.attach(event.cover_photo.blob) }
+    end
+
     private
 
-    # Everything that describes the event, some weeks later: not its RSVPs, job volunteers, files or
-    # cover photo. RSVPs close as long before each event as they do before the original.
+    # Everything that describes the event, some weeks later: not its RSVPs, job volunteers or files.
+    # RSVPs close as long before each event as they do before the original.
     def copy(event, weeks)
       copy = event.dup # with its locations: see Event#initialize_copy
       copy.assign_attributes(
@@ -39,6 +48,7 @@ class EventSeries
       )
       event.event_shifts.each { |shift| copy.event_shifts.build(name: shift.name) }
       event.event_jobs.each { |job| copy.event_jobs.build(job.slice(:name, :needed, :audience, :position)) }
+      copy.cover_photo = event.cover_photo.blob if event.cover_photo.attached? && event.cover_photo.blob.persisted?
       copy.save!
       copy_organizers(event, copy)
       copy

@@ -1,13 +1,13 @@
-# Carries what an edit changed on one event of a series over to later ones (#79). Take a snapshot
-# before saving the event, then apply:
+# Carries what an edit changed on one event of a series over to others in it, usually the later ones
+# (#79). Take a snapshot before saving the event, then apply:
 #
-#   update = EventSeriesUpdate.new(event, later_events)
+#   update = EventSeriesUpdate.new(event, other_events)
 #   event.update!(...)
 #   update.apply!
 #
-# Only the details the edit changed are touched, and a later event that already had its own version
+# Only the details the edit changed are touched, and another event that already had its own version
 # of one (moved to another day, say, or given another title) keeps it. RSVPs stay as they are.
-# Files and the cover photo aren't carried over.
+# Attached files aren't carried over.
 class EventSeriesUpdate
   ATTRIBUTES = %w[title event_category_id short_description requires_rsvp includes_activity activity_name all_day status
     max_total_attendees min_headcount_adult min_headcount_youth shift_name send_reminder medical_forms_required
@@ -16,9 +16,9 @@ class EventSeriesUpdate
   # The events that were updated, and those that kept something of their own
   attr_reader :updated, :kept
 
-  def initialize(event, later_events)
+  def initialize(event, other_events)
     @event = event
-    @later_events = later_events.to_a
+    @other_events = other_events.to_a
     @before = snapshot(event)
     @updated = []
     @kept = []
@@ -27,13 +27,13 @@ class EventSeriesUpdate
   def apply!
     @event.reload
     @after = snapshot(@event)
-    @later_events.each { |later| carry_over(later) } if @before != @after
+    @other_events.each { |other| carry_over(other) } if @before != @after
   end
 
   private
 
   def snapshot(event)
-    {details: details(event), schedule: schedule(event), locations: locations(event),
+    {details: details(event), photo: event.cover_photo.blob&.checksum, schedule: schedule(event), locations: locations(event),
      organizers: event.event_organizers.reload.map(&:unit_membership_id),
      shifts: event.event_shifts.reload.to_h { |shift| [shift.id, shift.slice(:name)] },
      jobs: event.event_jobs.reload.to_h { |job| [job.id, job.slice(:name, :needed, :audience)] }}
@@ -68,25 +68,26 @@ class EventSeriesUpdate
     event.event_locations.reload.to_h { |location| [location.location_type, location.slice(:location_id, :url)] }
   end
 
-  def carry_over(later)
+  def carry_over(other)
     @own_details = false
     @touched = false
     Event.transaction do
-      changes = changed_details(later).merge(moved_dates(later))
+      changes = changed_details(other).merge(moved_dates(other))
       @touched = changes.any?
-      later.update!(changes)
-      carry_over_locations(later)
-      carry_over_organizers(later)
-      carry_over_items(:shifts, later.event_shifts)
-      carry_over_items(:jobs, later.event_jobs)
+      other.update!(changes)
+      carry_over_cover_photo(other)
+      carry_over_locations(other)
+      carry_over_organizers(other)
+      carry_over_items(:shifts, other.event_shifts)
+      carry_over_items(:jobs, other.event_jobs)
     end
-    @updated << later if @touched
-    @kept << later if @own_details
+    @updated << other if @touched
+    @kept << other if @own_details
   rescue ActiveRecord::RecordInvalid # its own dates don't fit with the new ones
-    @kept << later
+    @kept << other
   end
 
-  # The new value of something the edit changed, unless the later event had its own; then nothing
+  # The new value of something the edit changed, unless the other event had its own; then nothing
   def carried(before, after, own)
     return if before == after || own == after
 
@@ -97,8 +98,8 @@ class EventSeriesUpdate
     end
   end
 
-  def changed_details(later)
-    own = details(later)
+  def changed_details(other)
+    own = details(other)
     changes = {}
     @before[:details].each do |name, before|
       # Weekly copies used to be made without the description, so an empty one isn't a choice
@@ -108,8 +109,8 @@ class EventSeriesUpdate
     changes
   end
 
-  def moved_dates(later)
-    before, after, own = @before[:schedule], @after[:schedule], schedule(later)
+  def moved_dates(other)
+    before, after, own = @before[:schedule], @after[:schedule], schedule(other)
     result = own.dup
     days = (after[:date] - before[:date]).to_i
     if days.nonzero?
@@ -118,8 +119,8 @@ class EventSeriesUpdate
     %i[time ends closes opens].each { |key| carried(before[key], after[key], own[key]) { |value| result[key] = value } }
     return {} if result == own
 
-    {starts_at: time_on(later, result[:date], [0, result[:time]]), ends_at: time_on(later, result[:date], result[:ends]),
-     rsvp_closes_at: time_on(later, result[:date], result[:closes]), rsvp_opens_at: time_on(later, result[:date], result[:opens])}
+    {starts_at: time_on(other, result[:date], [0, result[:time]]), ends_at: time_on(other, result[:date], result[:ends]),
+     rsvp_closes_at: time_on(other, result[:date], result[:closes]), rsvp_opens_at: time_on(other, result[:date], result[:opens])}
   end
 
   # The reverse of #offset. By the clock rather than by adding seconds to midnight, so that it's
@@ -132,30 +133,38 @@ class EventSeriesUpdate
     (date + days).in_time_zone(event.unit.time_zone).change(hour: minutes / 60, min: minutes % 60, sec: sec)
   end
 
-  def carry_over_locations(later)
-    own = locations(later)
+  # Compared by what is in the picture, as the same one may have been uploaded to several events
+  def carry_over_cover_photo(other)
+    carried(@before[:photo], @after[:photo], other.cover_photo.blob&.checksum) do |photo|
+      @touched = true
+      photo ? other.cover_photo.attach(@event.cover_photo.blob) : other.cover_photo.purge_later
+    end
+  end
+
+  def carry_over_locations(other)
+    own = locations(other)
     (@before[:locations].keys | @after[:locations].keys).each do |type|
       carried(@before[:locations][type], @after[:locations][type], own[type]) do |value|
         @touched = true
-        existing = later.event_locations.find_by(location_type: type)
+        existing = other.event_locations.find_by(location_type: type)
         next existing&.destroy! unless value
 
-        (existing || later.event_locations.build(location_type: type)).update!(value)
+        (existing || other.event_locations.build(location_type: type)).update!(value)
       end
     end
   end
 
   # Quietly: they are told about the event that was edited
-  def carry_over_organizers(later)
+  def carry_over_organizers(other)
     before, after = @before[:organizers], @after[:organizers]
-    gone = later.event_organizers.where(unit_membership_id: before - after).destroy_all
-    added = (after - before - later.event_organizers.pluck(:unit_membership_id)).each do |id|
-      later.event_organizers.create!(unit_membership_id: id, assigned_by: @event.current_member, skip_notification: true)
+    gone = other.event_organizers.where(unit_membership_id: before - after).destroy_all
+    added = (after - before - other.event_organizers.pluck(:unit_membership_id)).each do |id|
+      other.event_organizers.create!(unit_membership_id: id, assigned_by: @event.current_member, skip_notification: true)
     end
     @touched ||= gone.any? || added.any?
   end
 
-  # Time slots and jobs: each one added, changed or removed is matched to the later event's by what
+  # Time slots and jobs: each one added, changed or removed is matched to the other event's by what
   # it was before the edit
   def carry_over_items(kind, own)
     before, after = @before[kind], @after[kind]
