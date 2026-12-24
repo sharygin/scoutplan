@@ -224,6 +224,10 @@ en:
       page_title: "Event Dashboard - %{event_title}"
       close: "Close"
       dashboard: "Dashboard"
+    menu:
+      title: "Options"
+      roster: "Printable roster"
+      payments: "Payment history"
     checks:
       jobs: "%{count} of %{needed} jobs filled"
       jobs_met: "All jobs filled"

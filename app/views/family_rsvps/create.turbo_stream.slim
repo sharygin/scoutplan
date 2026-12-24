@@ -11,8 +11,4 @@
 - if %w[modal modal_2].include?(turbo_frame_request_id)
   = turbo_stream.update turbo_frame_request_id, ""
 
-= turbo_stream.replace dom_id(@event) do
-  = render "events/list/event", event: @event, presenter: @presenter, rsvp_tally: EventRsvpTally.new(current_unit, [@event])
-
-= turbo_stream.replace "rsvp_section" do
-  = render "events/partials/show/rsvp", event: @event
+= render "event_dashboard/page_underneath", event: @event, event_dashboard: @event_dashboard, presenter: @presenter

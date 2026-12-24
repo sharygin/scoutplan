@@ -34,7 +34,6 @@ en:
       volunteered: "%{name} · volunteered"
     dashboard:
       heading: "Jobs"
-      hint: "Confirm a volunteer, or assign anyone who's going."
       confirmed_count: "%{count} of %{needed} confirmed"
       volunteered_count: "%{count} volunteered"
       confirm: "Confirm"

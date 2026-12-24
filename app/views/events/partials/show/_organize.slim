@@ -1,10 +1,32 @@
+/ Where RSVPs stand, for organizers; all of it opens the event dashboard, whose counts, colors
+/ and cautions it shares
 - return unless event.requires_rsvp
-- acceptance_count = event.rsvps.accepted_intent.count
 
-article.p-4.shrink-0.overflow-hidden.bg-stone-100.border.border-stone-200.rounded
-  header.flex.flex-row.justify-between.items-center.mb-3
-    h3.font-bold(title="This section is visible to you because you're a Unit Administrator or an Event Organizer." aria-hidden="true")
-      i.fa-light.fa-gauge.mr-2
-      = "Event Dashboard"
+- event_dashboard = EventDashboard.new(event)
+- return unless policy(event_dashboard).index?
 
-  = render partial: "events/partials/event_row/organize", locals: { event: event }
+- counts = [["accepted", event_dashboard.acceptance_count, "text-green-800"],
+            ["declined", event_dashboard.declines_count, "text-red-800"],
+            ["no_response", event_dashboard.non_respondent_count, "text-yellow-800"]]
+article#event_dashboard_summary
+  = link_to dashboard_unit_event_path(current_unit, event),
+            class: "block overflow-hidden rounded border border-stone-200 bg-stone-100 hover:border-stone-400",
+            title: "View & organize RSVPs",
+            id: "organize_#{dom_id(event)}_link",
+            data: { turbo_frame: "modal", turbo_action: "advance" } do
+    header.flex.items-center.px-4.pt-4.pb-3
+      h3.font-bold
+        i.fa-light.fa-gauge.mr-2
+        = t("events.partials.event_row.organize.organize")
+      i.fa-regular.fa-arrow-right.ml-auto.text-stone-500
+
+    .grid.grid-cols-3.divide-x.divide-stone-200.border-t.border-stone-200.bg-white.text-center
+      - counts.each do |key, count, color|
+        .py-2
+          .text-2xl.font-medium.leading-tight(class=color) = count
+          .text-xs.text-stone-700 = t("event_dashboard.columns.#{key}")
+
+    .px-4.py-2.space-y-1.border-t.border-stone-200.text-xs.text-stone-600
+      p = render "event_dashboard/going_counts", event_dashboard: event_dashboard
+      - if event.jobs?
+        p = render "event_dashboard/jobs_filled", event_dashboard: event_dashboard
