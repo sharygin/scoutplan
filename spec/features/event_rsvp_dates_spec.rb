@@ -51,3 +51,14 @@ describe "RSVP dates on the event form", type: :feature, js: true do
     end
   end
 end
+
+describe "RSVP dates on a new event", type: :feature do
+  it "open today and close on the first day" do
+    admin = FactoryBot.create(:member, :admin)
+    login_as(admin.user, scope: :user)
+    visit new_unit_event_path(admin.unit)
+
+    expect(find("#event_rsvp_opens_at", visible: :all).value).to eq(Date.current.to_s)
+    expect(find("#event_rsvp_closes_at", visible: :all).value).to eq(find("#event_starts_at_date", visible: :all).value)
+  end
+end

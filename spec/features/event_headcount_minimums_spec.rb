@@ -2,7 +2,7 @@
 
 require "rails_helper"
 
-describe "minimum headcount toggles", type: :feature do
+describe "minimum headcount switch", type: :feature do
   before do
     @member = FactoryBot.create(:member, :admin)
     @unit = @member.unit
@@ -20,18 +20,15 @@ describe "minimum headcount toggles", type: :feature do
       visit_form(@event)
     end
 
-    it "offers a switch for each minimum" do
-      expect(page).to have_content("Minimum adult headcount")
-      expect(page).to have_content("Minimum youth headcount")
-    end
-
-    it "leaves both switches off" do
-      expect(page).to have_unchecked_field("show_min_headcount_adult", visible: :all)
-      expect(page).to have_unchecked_field("show_min_headcount_youth", visible: :all)
+    it "offers one switch for both, left off" do
+      expect(page).to have_content("Minimum headcount")
+      expect(page).to have_unchecked_field("show_min_headcount", visible: :all)
     end
 
     it "hides both fields" do
-      expect(page).to have_css("[data-enable-target='field'].hidden", count: 2, visible: :all)
+      expect(page).to have_css("[data-enable-target='field'].hidden", count: 1, visible: :all)
+      expect(page).to have_css(".hidden #event_min_headcount_adult", visible: :all)
+      expect(page).to have_css(".hidden #event_min_headcount_youth", visible: :all)
     end
   end
 
@@ -42,14 +39,22 @@ describe "minimum headcount toggles", type: :feature do
       visit_form(@event)
     end
 
-    it "switches that minimum on, and leaves the other off" do
-      expect(page).to have_checked_field("show_min_headcount_adult", visible: :all)
-      expect(page).to have_unchecked_field("show_min_headcount_youth", visible: :all)
-    end
-
-    it "reveals the adult field and keeps the youth field hidden" do
-      expect(page).to have_css("[data-enable-target='field'].hidden", count: 1, visible: :all)
+    it "switches it on and shows both fields" do
+      expect(page).to have_checked_field("show_min_headcount", visible: :all)
+      expect(page).to have_no_css("[data-enable-target='field'].hidden", visible: :all)
       expect(page).to have_field("event_min_headcount_adult", with: "2", visible: :all)
+      expect(page).to have_field("event_min_headcount_youth", visible: :all)
+    end
+  end
+
+  describe "switching it off", js: true do
+    it "clears both minimums" do
+      event = FactoryBot.create(:event, :published, :requires_rsvp, unit: @unit, min_headcount_adult: 2, min_headcount_youth: 6)
+      visit_form(event)
+      find("label", text: "Minimum headcount").click
+
+      expect(find("#event_min_headcount_adult", visible: :all).value).to eq("")
+      expect(find("#event_min_headcount_youth", visible: :all).value).to eq("")
     end
   end
 

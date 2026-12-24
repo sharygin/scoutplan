@@ -355,7 +355,6 @@ class EventsController < UnitContextController
       unit:           current_unit,
       starts_at:      28.days.from_now.next_occurring(:saturday).change({ hour: 10 }),
       ends_at:        28.days.from_now.next_occurring(:saturday).change({ hour: 16 }),
-      rsvp_closes_at: 21.days.from_now.next_occurring(:saturday).change({ hour: 10 }),
       rsvp_opens_at:  Date.current,
       event_category: current_unit.event_categories.first
     )
@@ -367,6 +366,7 @@ class EventsController < UnitContextController
     #   @event.event_locations.find_or_initialize_by(location_type: location_type)
     # end
     set_default_times
+    @event.rsvp_closes_at = @event.starts_at.to_date
     @member_rsvps = current_member.event_rsvps
   end
 

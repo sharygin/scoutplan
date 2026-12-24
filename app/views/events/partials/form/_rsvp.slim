@@ -14,59 +14,42 @@ section.py-4#rsvp_fields
                     unchecked_value: "false",
                     data: { body_class: "event-requires-rsvp" } }                      
 
+  p.mt-1.text-xs.text-stone-600#rsvp_reminders_hint = rsvp_reminders_hint(current_unit)
+
   #rsvp_enabled_fields.mt-4
-    - if Flipper.enabled?(:headcount_limit, current_unit)
-      = render partial: "events/partials/form/headcount_limit", locals: { f: f, event: @event } 
+    / sized to their content and wrapping, like Dates & Times
+    #rsvp_open_dates.text-sm.flex.flex-wrap.items-center.gap-2
+      = f.label :rsvp_opens_at, t(".open_from")
+      = f.date_field :rsvp_opens_at, class: "text-sm border border-paper-400 rounded p-2"
+      = f.label :rsvp_closes_at, t(".open_to")
+      = f.date_field :rsvp_closes_at,
+                     class: "text-sm border border-paper-400 rounded p-2",
+                     data: { event_edit_target: "rsvpClosesAt", action: "change->event-edit#updateRsvpClosesAt" }
 
-    #rsvp_open_dates.py-2.text-sm
-      = label_tag :open_rsvp, "Open RSVP from", class: "block mb-2"
-
-      .flex.flex-row.items-center
-        = f.date_field :rsvp_opens_at,
-          class: "text-sm bg-white dark:bg-black border border-paper-400 dark:border-stone-700 rounded p-2 w-full hover:ring-brand-500 placeholder-stone-300" 
-
-        .inline-block.mx-4
-          = "to"
-
-        = f.date_field :rsvp_closes_at,
-          class: "text-sm bg-white dark:bg-black border border-paper-400 dark:border-stone-700 rounded p-2 w-full hover:ring-brand-500 placeholder-stone-300",
-          data: { event_edit_target: "rsvpClosesAt", action: "change->event-edit#updateRsvpClosesAt" }
-
-      p.error-message.text-red-500.my-2.text-sm.font-bold
+      p.error-message.basis-full.text-red-500.text-sm.font-bold
         i.fa-solid.fa-exclamation-circle.fas.mr-2
         = "RSVP must close before the event starts"
 
-    / each minimum is opt-in: the switch reveals the field, and clearing it
-    / removes the minimum rather than leaving one enforced out of sight
-    .h-10.text-sm.flex.flex-row.items-center.gap-3(data-controller="enable")
-      = switch("", :show_min_headcount_adult,
-               { checked: event.requires_adult_headcount?,
-                 label: "Minimum adult headcount",
-                 size: "sm",
+    - if Flipper.enabled?(:headcount_limit, current_unit)
+      = render partial: "events/partials/form/headcount_limit", locals: { f: f, event: @event }
+
+    / one switch for both minimums: it reveals the boxes, and switching it off clears them rather
+    / than leaving a minimum enforced out of sight
+    - minimum = event.requires_adult_headcount? || event.requires_youth_headcount?
+    .min-h-10.text-sm.flex.flex-row.flex-wrap.items-center.gap-3(data-controller="enable")
+      = switch("", :show_min_headcount,
+               { checked: minimum,
+                 label: t(".minimum_headcount"),
                  data: { action: "change->enable#toggle" } }, "true", "false")
 
-      div(data-enable-target="field" class="#{"hidden" unless event.requires_adult_headcount?}")
-        = f.text_field :min_headcount_adult,
-                       class: "text-sm w-24 border border-paper-400 rounded bg-white p-1 placeholder-stone-300",
-                       inputmode: :numeric,
-                       min: 0,
-                       autocomplete: false,
-                       data: { enable_target: "input" }
-
-    .h-10.text-sm.flex.flex-row.items-center.gap-3(data-controller="enable")
-      = switch("", :show_min_headcount_youth,
-               { checked: event.requires_youth_headcount?,
-                 label: "Minimum youth headcount",
-                 size: "sm",
-                 data: { action: "change->enable#toggle" } }, "true", "false")
-
-      div(data-enable-target="field" class="#{"hidden" unless event.requires_youth_headcount?}")
-        = f.text_field :min_headcount_youth,
-                       class: "text-sm w-24 border border-paper-400 rounded bg-white p-1 placeholder-stone-300",
-                       inputmode: :numeric,
-                       min: 0,
-                       autocomplete: false,
-                       data: { enable_target: "input" }
+      .flex.items-center.gap-2(data-enable-target="field" class=("hidden" unless minimum))
+        - %i[min_headcount_youth min_headcount_adult].each do |field|
+          = f.number_field field,
+                         class: "text-sm w-16 border border-paper-400 rounded bg-white p-1",
+                         min: 0,
+                         autocomplete: "off",
+                         data: { enable_target: "input" }
+          = f.label field, t(".#{field}"), class: "mr-2"
 
     / COST: opt-in, one price by default. cost_adult == cost_youth is what the
     / rest of the app reads as "per person", so the toggles derive from that
