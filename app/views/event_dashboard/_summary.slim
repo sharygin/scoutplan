@@ -1,0 +1,21 @@
+/ The event page's counts, without names. locals: event_dashboard, heading, arrow
+- counts = [["accepted", event_dashboard.acceptance_count, "text-green-800"],
+            ["declined", event_dashboard.declines_count, "text-red-800"],
+            ["no_response", event_dashboard.non_respondent_count, "text-yellow-800"]]
+header.flex.items-center.px-4.pt-4.pb-3
+  h3.font-bold
+    i.fa-light.fa-gauge.mr-2
+    = heading
+  - if arrow
+    i.fa-regular.fa-arrow-right.ml-auto.text-stone-500
+
+.grid.grid-cols-3.divide-x.divide-stone-200.border-t.border-stone-200.bg-white.text-center
+  - counts.each do |key, count, color|
+    .py-2
+      .text-2xl.font-medium.leading-tight(class=color) = count
+      .text-xs.text-stone-700 = t("event_dashboard.columns.#{key}")
+
+.px-4.py-2.space-y-1.border-t.border-stone-200.text-xs.text-stone-600
+  p = render "event_dashboard/going_counts", event_dashboard: event_dashboard
+  - if event_dashboard.event.jobs?
+    p = render "event_dashboard/jobs_filled", event_dashboard: event_dashboard

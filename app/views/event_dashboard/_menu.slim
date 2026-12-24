@@ -1,0 +1,23 @@
+/ The dashboard's options menu. Payments are listed for events that charge, where the unit takes them
+- payments = Flipper.enabled?(:payments, current_unit) && (event.requires_payment? || event.payments.any?)
+- item = "flex items-center gap-3 px-3 py-2 rounded hover:bg-paper-100"
+.relative(data-controller="dropdown" data-action="keydown->dropdown#handleKeydown")
+  = button_tag type: "button", class: "flex items-center justify-center w-9 h-9 rounded cursor-pointer hover:bg-stone-100 hover:text-stone-900",
+               title: t(".title"), "aria-label": t(".title"), data: { action: "dropdown#toggle" } do
+    i.fa-solid.fa-ellipsis-vertical.fa-fw
+
+  nav.hidden.absolute.right-0.top-full.mt-1.p-2.w-56.rounded-lg.border.border-paper-300.bg-paper-50.text-sm.text-paper-900.drop-shadow-overhead(data-dropdown-target="menu")
+    = link_to unit_event_event_rsvps_path(current_unit, event, format: :pdf), class: item, target: "_blank", rel: "noopener",
+              data: { turbo: false, action: "dropdown#close" } do
+      i.fa-regular.fa-print.fa-fw.text-paper-500
+      = t(".roster")
+
+    - if payments
+      = link_to unit_event_payments_path(current_unit, event), class: item, data: { turbo_frame: "_top" } do
+        i.fa-regular.fa-circle-dollar.fa-fw.text-paper-500
+        = t(".payments")
+
+    = link_to dashboard_history_unit_event_path(current_unit, event), class: item,
+              data: { turbo_frame: "modal_2", action: "dropdown#close" } do
+      i.fa-regular.fa-clock-rotate-left.fa-fw.text-paper-500
+      = t("event_dashboard.history.heading")

@@ -3,7 +3,7 @@
     = link_to dashboard_unit_event_path(current_unit, @event),
         class: "font-bold block py-4 text-violet-600",
         id: "cancel_location_button",
-        data: { turbo_action: "advance", turbo_frame: "main" } do
+        data: { turbo_frame: "_top" } do
         
       i.fa-solid.fa-chevron-left.mr-2
       = "Back to #{@event.title} dashboard"

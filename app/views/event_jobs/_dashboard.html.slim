@@ -1,11 +1,10 @@
 / The Jobs section of the event dashboard (#4): who has volunteered and who is confirmed for
 / each job, with Confirm and Assign. A confirmed name un-confirms when tapped.
 - going = event.rsvps.accepted_intent.includes(unit_membership: :user).map(&:unit_membership)
-section#event_jobs_dashboard.shrink-0.px-4.py-3.border-b.border-stone-200.text-sm
+section#event_jobs_dashboard.shrink-0.px-4.pt-0.pb-3.border-b.border-stone-200.text-sm
   h3.sr-only = t("event_jobs.dashboard.heading")
-  p.text-xs.text-stone-500 = t("event_jobs.dashboard.hint")
 
-  .grid.md:grid-cols-2.gap-x-8
+  .grid.grid-cols-1.md:grid-cols-2.gap-x-8
     - event.event_jobs.includes(signups: { unit_membership: :user }).each do |job|
       .pt-3(id=dom_id(job))
         .flex.flex-row.justify-between.items-baseline.gap-2
@@ -37,14 +36,15 @@ section#event_jobs_dashboard.shrink-0.px-4.py-3.border-b.border-stone-200.text-s
 
           - candidates = going.select { |member| job.open_to?(member) && job.signup_for(member).nil? }
           - if candidates.any?
-            details.relative
-              summary.list-none.cursor-pointer.px-2.py-1.text-stone-500.hover:text-stone-900
+            / In the panel rather than floating over it, so that the lists below never cover it
+            details(class="open:w-full")
+              summary.w-fit.list-none.cursor-pointer.px-2.py-1.text-stone-500.hover:text-stone-900
                 i.fa-regular.fa-plus.mr-1
                 = t("event_jobs.dashboard.assign")
               = form_with url: unit_event_job_signups_path(event.unit, event), data: { turbo_stream: true },
-                          class: "absolute z-10 mt-1 p-2 bg-white border border-stone-300 rounded shadow flex flex-row gap-2" do
+                          class: "mt-1 max-w-sm flex flex-row gap-2" do
                 = hidden_field_tag :event_job_id, job.id, id: nil
                 = select_tag :unit_membership_id, options_for_select(candidates.sort_by(&:display_name).map { |m| [m.display_name, m.id] }),
                              prompt: t("event_jobs.dashboard.assign_prompt"), required: true, id: nil,
-                             class: "text-sm rounded border border-stone-300", "aria-label": t("event_jobs.dashboard.assign_prompt")
+                             class: "grow min-w-0 text-sm rounded border border-stone-300", "aria-label": t("event_jobs.dashboard.assign_prompt")
                 = submit_tag t("event_jobs.dashboard.assign"), class: "px-3 py-1 rounded bg-brand-500 hover:bg-brand-600 text-white font-medium"

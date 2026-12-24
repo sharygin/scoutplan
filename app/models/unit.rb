@@ -70,7 +70,7 @@ class Unit < ApplicationRecord
     s.key :utilities, defaults: {fire_scheduled_tasks: false}
     s.key :documents, defaults: {home_layout: "[]"}
     s.key :permissions, defaults: {event_organizers_send_messages: "false", members_send_messages: "false",
-                                   youth_send_messages: "false"}
+                                   youth_send_messages: "false", members_see_rsvp_summary: "false"}
     s.key :medical_forms, defaults: {rsvp_acknowledgement: "true", acknowledgement_text: ""}
     s.key :calendar, defaults: {name: "", show_prefix: "true", prefix: "", reminder: "1h"}
   end
@@ -97,6 +97,12 @@ class Unit < ApplicationRecord
 
   def youth_send_messages?
     settings(:permissions).youth_send_messages.to_s == "true"
+  end
+
+  # Whether every member sees the RSVP counts on the event page, or only organizers
+  # (see EventDashboardPolicy#summary?)
+  def members_see_rsvp_summary?
+    settings(:permissions).members_see_rsvp_summary.to_s == "true"
   end
 
   # Unit Settings → Calendar: how events appear in the calendars people subscribe to. A blank name

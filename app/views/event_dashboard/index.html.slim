@@ -11,18 +11,14 @@
       data-dashboard-drop-unit-id-value="#{current_unit.id}"
       data-dashboard-drop-event-id-value="#{@event.id}")
 
-      header.flex.items-center.justify-between.gap-3.px-4.py-2.border-b.border-stone-200.text-stone-600
+      header.relative.z-20.flex.items-center.justify-between.gap-3.px-4.py-2.border-b.border-stone-200.text-stone-600
         h1#event_dashboard_title.min-w-0.truncate.font-semibold.text-stone-900
           i.fa-regular.fa-fw.mr-1(style="color: #{@event.category&.color}" class="fa-#{@event.category&.glyph}")
           = @event.title
           span.font-normal.text-stone-500 = " · #{t(".dashboard")}"
 
         .flex.items-center.gap-1.shrink-0
-          = link_to dashboard_history_unit_event_path(current_unit, @event),
-                    class: "flex items-center justify-center w-9 h-9 rounded hover:bg-stone-100 hover:text-stone-900",
-                    title: t("event_dashboard.history.heading"), "aria-label": t("event_dashboard.history.heading"),
-                    data: { turbo_frame: "modal_2" } do
-            i.fa-regular.fa-clock-rotate-left.fa-fw
+          = render "menu", event: @event
 
           / modal#close uncovers the page underneath; with none, this is an ordinary link to the event
           = link_to @return_url,

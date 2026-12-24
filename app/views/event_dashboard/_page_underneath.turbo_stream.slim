@@ -1,0 +1,12 @@
+/ The parts of the page under the dashboard, or under an RSVP form, that show RSVPs: the event's
+/ card on the Schedule, and the family's RSVPs and the dashboard's summary on the event page.
+/ Each stream does nothing where its target isn't on the page.
+= turbo_stream.replace dom_id(event) do
+  = render "events/list/event", event: event, presenter: presenter, rsvp_tally: EventRsvpTally.new(event.unit, [event])
+
+= turbo_stream.replace "rsvp_section" do
+  = render "events/partials/show/rsvp", event: event
+
+- if policy(event_dashboard).summary?
+  = turbo_stream.replace "event_dashboard_summary" do
+    = render "events/partials/show/organize", event: event
