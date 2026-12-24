@@ -4,7 +4,7 @@
 <% days_in_last_month = first_day_of_last_month.end_of_month.day %>
 <% first_day_of_week = current_user&.first_day_of_week || 0 %>
 <% first_day_of_week = 1 %>
-<% display_day = - first_day_of_month.wday + 1 + first_day_of_week %>
+<% display_day = 1 - (first_day_of_month.wday - first_day_of_week) % 7 %>
 <% done = false %>
 <% context = { first_day_of_month: Date.new(@current_year, @current_month, 1) } %>
 
