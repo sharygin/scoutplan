@@ -273,10 +273,6 @@ body.modal-open main {
 
 /* Agenda list (events#list): category filter + show/hide past events.
    Moved out of an inline <style> in app/views/events/list.html.erb. */
-.event + .event {
-  border-top: 1px solid #e2e8f0;
-}
-
 .event.filtered-hidden {
   display: none;
 }
@@ -305,7 +301,7 @@ body.show-past-events .event-month.past-month:not(:has(.event:not(.filtered-hidd
 
 body.show-past-events {
   .past-month {
-    display: flex;
+    display: block;
   }
 
   #show_past_events {

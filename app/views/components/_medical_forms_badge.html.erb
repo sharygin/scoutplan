@@ -4,6 +4,6 @@
 <span class="<%= local_assigns.fetch(:margin, "ml-2") %> px-1.5 py-0.5 align-middle font-sans text-xs font-medium uppercase tracking-wider whitespace-nowrap bg-paper-100 text-paper-800 rounded border border-paper-300"
       title="<%= t("events.index.medical_forms_title", forms: event.medical_forms) %>">
   <i class="fa-regular fa-clipboard-medical fa-fw" aria-hidden="true"></i>
-  <span class="hidden sm:inline"><%= t("events.index.medical_forms") %></span>
+  <span class="<%= local_assigns[:short] ? "sr-only" : "hidden sm:inline" %>"><%= t("events.index.medical_forms") %></span>
   <%= event.medical_forms %>
 </span>

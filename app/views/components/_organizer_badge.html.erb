@@ -1,6 +1,6 @@
 <%# Marks an event the signed-in member organizes (#68). The "N nights" chip in the event row,
     tinted the fuchsia of the "Event Organizer" member badge; the weekly digest copies it. %>
-<span class="ml-1 px-1.5 py-0.5 align-middle font-sans text-xs font-medium uppercase tracking-wider whitespace-nowrap bg-fuchsia-50 text-fuchsia-800 rounded border border-fuchsia-300"
+<span class="<%= local_assigns.fetch(:margin, "ml-1") %> px-1.5 py-0.5 align-middle font-sans text-xs font-medium uppercase tracking-wider whitespace-nowrap bg-fuchsia-50 text-fuchsia-800 rounded border border-fuchsia-300"
       title="<%= t("events.index.organizer_title") %>">
   <i class="fa-regular fa-clipboard-user fa-fw"></i>
   <%= t("events.index.organizer") %>

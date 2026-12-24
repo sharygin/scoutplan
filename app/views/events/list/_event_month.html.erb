@@ -1,16 +1,12 @@
-<li class="event-month flex flex-col md:flex-row border-b border-paper-300 <%= month < Date.current.beginning_of_month ? "past-month" : "" %>">
-  <div class="month-header w-48 flex-shrink-0 px-6 py-5 text-xs text-paper-600">
-    <h2 class="text-xl text-paper-600 font-serif">
-      <div class="text-2xl text-paper-950"><%= month.strftime("%B") %></div>
-      <%= month.strftime("%Y") %>
-    </h2>
+<%# A month of the agenda: its name, styled like a letter on the member roster, then its events.
+    Months sit side by side where there is room. %>
+<li class="event-month min-w-0 <%= "past-month" if month < Date.current.beginning_of_month %>">
+  <h2 class="flex items-center gap-2 h-11 text-2xl font-medium text-brand-500">
+    <span><%= month.strftime("%B") %> <span class="text-sm font-normal"><%= month.strftime("%Y") %></span></span>
+    <span class="grow border-t border-brand-500" aria-hidden="true"></span>
+  </h2>
 
-    <p><%= events.count %> events</p>
-  </div>
-
-  <ol class="w-full bg-white">
-    <% events.each do |event| %>
-      <%= render partial: "events/list/event", locals: { event: event, presenter: presenter, rsvp_tally: rsvp_tally } %>
-    <% end # each event %>
+  <ol class="flex flex-col gap-2">
+    <%= render partial: "events/list/event", collection: events, locals: { presenter: presenter, rsvp_tally: rsvp_tally } %>
   </ol>
 </li>

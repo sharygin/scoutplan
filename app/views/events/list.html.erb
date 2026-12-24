@@ -17,7 +17,7 @@
   <section id="event_months" class="@container">
     <%= render "blank_slate" %>
 
-    <ol id="events_list">
+    <ol id="events_list" class="grid items-start gap-x-5 gap-y-4 px-4 md:px-6 pt-2 pb-8 @min-[40rem]:grid-cols-2 @min-[60rem]:grid-cols-3">
       <% presenter = @presenter || EventPresenter.new %>
       <% @events_by_month.each do |month, events| %>
         <%= render partial: "events/list/event_month", locals: { month: month, events: events, presenter: presenter, rsvp_tally: @rsvp_tally } %>
