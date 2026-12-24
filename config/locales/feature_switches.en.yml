@@ -1,0 +1,5 @@
+en:
+  settings:
+    feature_switches:
+      label: "Feature switches (Flipper)"
+      hint: "Site administrators only. These can affect every unit on this site."
