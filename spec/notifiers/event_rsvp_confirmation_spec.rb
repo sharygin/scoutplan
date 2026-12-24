@@ -45,5 +45,13 @@ RSpec.describe EventRsvpConfirmation do
       perform_enqueued_jobs
       expect(ActionMailer::Base.deliveries.count).to eq(1)
     end
+
+    it "respects a member who has turned email off" do
+      Flipper.enable(:deliver_email)
+      @parent.settings(:communication).update!(via_email: "false")
+      clear_enqueued_jobs
+      EventRsvpConfirmation.with(event_rsvp: @rsvp).deliver(@parent)
+      expect { 3.times { perform_enqueued_jobs } }.not_to change { ActionMailer::Base.deliveries.count }
+    end
   end
 end
