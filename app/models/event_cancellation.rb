@@ -16,7 +16,7 @@ class EventCancellation
 
   def events
     list = [event]
-    list.concat(event.series.where("starts_at > ?", event.starts_at).to_a) if cancel_series? && event.series?
+    list.concat(event.later_in_series.to_a) if cancel_series?
     list
   end
 
@@ -49,7 +49,7 @@ class EventCancellation
 
     case message_audience.to_s
     when "acceptors"
-      event.rsvps.accepted.includes(:unit_membership).map(&:unit_membership)
+      events.flat_map { |e| e.rsvps.accepted.includes(:unit_membership).map(&:unit_membership) }
     when "active_members"
       unit.members.contactable?.status_active.to_a
     when "all_members"
@@ -70,6 +70,7 @@ class EventCancellation
       unit:      unit,
       title:     event.title,
       starts_at: event.starts_at,
+      later:     events.size - 1,
       note:      message.presence
     ).deliver(recipients)
   end

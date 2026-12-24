@@ -306,7 +306,7 @@ class Event < ApplicationRecord
   end
 
   def series?
-    !new_record? && series_parent_id.present?
+    persisted? && (series_parent_id.present? || unit.events.exists?(series_parent_id: id))
   end
 
   def rsvp_for(member)
@@ -314,7 +314,16 @@ class Event < ApplicationRecord
   end
 
   def series
-    unit.events.where(series_parent_id: series_parent_id)
+    first = series_parent_id || id
+    unit.events.where(series_parent_id: first).or(unit.events.where(id: first))
+  end
+
+  def others_in_series
+    persisted? ? series.where.not(id: id) : self.class.none
+  end
+
+  def later_in_series
+    persisted? ? series.where("starts_at > ?", starts_at_in_database) : self.class.none
   end
 
   def title_and_date

@@ -10,6 +10,7 @@ class EventMailer < ScoutplanMailer
     @unit = @member.unit
     @title = params[:title]
     @starts_at = params[:starts_at].in_time_zone(@unit.time_zone)
+    @later = params[:later].to_i
     @note = params[:note]
     mail(
       to: @member.email,

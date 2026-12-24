@@ -205,6 +205,8 @@ class EventsController < UnitContextController
         end
       end
 
+      EventSeries.share_cover_photo(@event)
+
       redirect_to [current_unit, @event], notice: t("helpers.label.event.create_confirmation", event_name: @event.title)
     else
       redirect_to "new", alert: "Event could not be created."
@@ -215,14 +217,30 @@ class EventsController < UnitContextController
   def update
     authorize @event
     @event.current_member = current_member
+    series_update = EventSeriesUpdate.new(@event, other_events_to_update) if %w[later all].include?(params[:series_scope])
     @event.update!(event_params)
     @event.cover_photo.purge if params[:remove_cover_photo] == "1"
+    series_update&.apply!
+    added = add_weeks_to_series
+    flash[:notice] = helpers.series_notice(series_update, added) if series_update || added.any?
     @event.report_timezone_snapshot(context: "update")
 
     respond_to do |format|
       format.html { redirect_after_update }
       format.turbo_stream
     end
+  end
+
+  # Organizers of a single event may edit it but not the rest of its series
+  def other_events_to_update
+    others = (params[:series_scope] == "all") ? @event.others_in_series : @event.later_in_series
+    others.select { |event| EventPolicy.new(current_member, event).edit? }
+  end
+
+  def add_weeks_to_series
+    return [] unless @event.repeats == "yes" && @event.repeats_until.present? && !@event.cancelled? && policy(@event).create?
+
+    EventSeries.extend_from(@event, repeats_until: @event.repeats_until)
   end
 
   # where the user should land after leaving or saving @event: back on the event
