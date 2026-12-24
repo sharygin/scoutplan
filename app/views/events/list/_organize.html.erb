@@ -1,0 +1,11 @@
+<%# Where RSVPs stand, on one line; the whole line opens the event dashboard %>
+<%= link_to dashboard_unit_event_path(current_unit, event),
+      class: "flex items-baseline gap-3 -mx-2 -mb-2 mt-1 px-2 py-1.5 border-t border-stone-200 bg-paper-50 text-stone-600 rounded-b hover:bg-paper-200 hover:text-stone-900",
+      title: "View & organize RSVPs",
+      id: "organize_#{dom_id(event)}_link",
+      data: { turbo_frame: "modal", turbo_action: "advance" } do %>
+  <span><span class="font-semibold text-green-700"><%= dashboard.acceptance_count %></span> going</span>
+  <span><span class="font-semibold text-red-700"><%= dashboard.declines_count %></span> declined</span>
+  <span><span class="font-semibold text-paper-950"><%= dashboard.non_respondent_count %></span> pending</span>
+  <span class="ml-auto whitespace-nowrap" aria-hidden="true"><i class="fa-regular fa-arrow-right"></i></span>
+<% end %>

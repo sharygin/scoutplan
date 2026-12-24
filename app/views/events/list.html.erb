@@ -1,8 +1,8 @@
 <%= turbo_frame_tag :main, data: { controller: "event-filter" } do %>
   <%= content_for :header_title do %>
-    <h1 class="md:text-3xl font-semibold font-serif">
+    <h1 class="md:text-3xl font-semibold!">
       Upcoming
-      <span class="block font-sans text-sm text-paper-700">
+      <span class="block text-sm text-paper-700">
         <%= @start_date.strftime("%B %Y") %> to <%= @end_date.strftime("%B %Y") %>
       </span>
     </h1>
@@ -17,7 +17,7 @@
   <section id="event_months" class="@container">
     <%= render "blank_slate" %>
 
-    <ol id="events_list">
+    <ol id="events_list" class="grid items-start gap-x-5 gap-y-4 px-4 md:px-6 pt-2 pb-8 @min-[40rem]:grid-cols-2 @min-[60rem]:grid-cols-3">
       <% presenter = @presenter || EventPresenter.new %>
       <% @events_by_month.each do |month, events| %>
         <%= render partial: "events/list/event_month", locals: { month: month, events: events, presenter: presenter, rsvp_tally: @rsvp_tally } %>

@@ -13,10 +13,10 @@
 <%# Current user id: #{current_user&.id} %>
 <%= turbo_frame_tag :main do %>
   <%= content_for :header_title do %>
-    <h1 class="md:text-3xl font-semibold font-serif">
+    <h1 class="md:text-3xl font-semibold!">
       <span><%= first_day_of_month.strftime("%B") %></span>
       <span class="text-paper-600"><%= first_day_of_month.strftime("%Y") %></span>
-      <span class="block font-sans text-sm text-paper-700">&nbsp;</span>
+      <span class="hidden md:block text-sm text-paper-700">&nbsp;</span>
     </h1>
   <% end %>
 
@@ -26,7 +26,9 @@
 
   <%= render "header" %>
 
-  <div class="p-6">
+  <%= render "events/partials/index/calendar/phone_month", first_day_of_month: first_day_of_month %>
+
+  <div class="hidden md:block p-6">
     <div class="table px-0 w-full table-fixed">
       <% if true %>
       <div class="table-row font-semibold">

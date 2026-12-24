@@ -37,9 +37,13 @@
 // clear the RSVP popup (animation is handled client-side by rsvp-submit controller)
 = turbo_stream.update "rsvp_popup", ""
 
-// THIS STREAM TARGETS Events#index VIEW
+// or close the frame the form was opened in: over the list, or over the dashboard
+- if %w[modal modal_2].include?(turbo_frame_request_id)
+  = turbo_stream.update turbo_frame_request_id, ""
+
+// THIS STREAM TARGETS Events#list VIEW
 = turbo_stream.replace dom_id(@event) do
-  = render partial: "events/event", locals:  { event: @event }
+  = render "events/list/event", event: @event, presenter: @presenter, rsvp_tally: EventRsvpTally.new(current_unit, [@event])
 
 // THIS STREAM TARGETS Events#show VIEW
 = turbo_stream.replace "rsvp_section" do
