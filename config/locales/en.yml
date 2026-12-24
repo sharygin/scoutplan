@@ -431,6 +431,9 @@ en:
       placeholders:
         shift_name:   "e.g. 10-11:30 AM"
 
+    calendar:
+      nothing: "Nothing on this day."
+
     my_rsvps:
       title: "My RSVPs"
       subtitle: "Upcoming events that ask for an RSVP"
