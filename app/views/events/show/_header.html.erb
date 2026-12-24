@@ -6,10 +6,7 @@
     </div>
   <% end %>
 
-  <div class="flex flex-wrap items-center gap-2">
-    <%= render Components::EventCategoryBadge.new(event: event) %>
-    <%= render partial: "components/medical_forms_badge", locals: { event: event, margin: "" } if event.medical_forms %>
-  </div>
+  <%= render Components::EventCategoryBadge.new(event: event) %>
 
   <%# with a cover photo the title is rendered inside it, above the date %>
   <% if event.cover_photo.attached? %>
