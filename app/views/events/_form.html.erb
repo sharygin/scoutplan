@@ -1,7 +1,10 @@
+<% later_events = event.later_in_series.count %>
 <%= form_with model: event, scope: "event",
       url: event.new_record? ? unit_events_path(current_unit) : unit_event_path(current_unit, event),
       method: event.new_record? ? "post" : "patch",
-      data: { turbo: false, controller: "event-edit event-attachments",
+      data: { turbo: false, controller: "event-edit event-attachments series-save",
+              action: ("submit->series-save#ask" if later_events.positive?),
+              event_edit_series_until_value: (event.series.maximum(:starts_at).to_date.iso8601 if event.series?),
               event_edit_season_end_date_value: current_unit.this_season_ends_at.to_datetime.iso8601,
               event_edit_unit_id_value: current_unit.id,
               event_edit_event_id_value: event.id } do |f| %>
@@ -152,4 +155,7 @@
       </div>
     </aside>
   </div>
+
+  <%# last, so that pressing Enter in a field uses the save button, which asks, not one in here %>
+  <%= render "events/partials/form/series_dialog", event: event, later_events: later_events if later_events.positive? %>
 <% end %>

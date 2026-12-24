@@ -4,7 +4,10 @@ class EventOrganizer < ApplicationRecord
   belongs_to :assigned_by, class_name: "UnitMembership", optional: true
   has_one :user, through: :unit_membership
 
-  after_create_commit :notify_recipient
+  # Set when adding someone to a whole series: they hear about one event, not every week of it
+  attr_accessor :skip_notification
+
+  after_create_commit :notify_recipient, unless: :skip_notification
 
   enum :role, { organizer: "organizer", money: "money" }
 

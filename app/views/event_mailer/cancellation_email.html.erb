@@ -1,7 +1,7 @@
 <% content_for :left_column do %>
   <h1>Event Cancelled</h1>
 
-  <p>Heads up: <%= @title %> on <%= @starts_at.strftime("%B %-d") %> has been cancelled.</p>
+  <p>Heads up: <%= @title %> on <%= @starts_at.strftime("%B %-d") %> <%= t("event_cancellation.cancelled", count: @later) %></p>
 
   <% if @note.present? %>
     <%= simple_format(@note) %>

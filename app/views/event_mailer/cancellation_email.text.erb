@@ -1,4 +1,4 @@
-Heads up: <%= @title %> on <%= @starts_at.strftime("%B %-d") %> has been cancelled.
+Heads up: <%= @title %> on <%= @starts_at.strftime("%B %-d") %> <%= t("event_cancellation.cancelled", count: @later) %>
 <% if @note.present? %>
 
 <%= @note %>

@@ -103,7 +103,8 @@
               autofocus: true,
               placeholder: t("events.placeholders.cancellation_message")
 
-          - if @event.series?
+          - later_events = @event.later_in_series.count
+          - if later_events.positive?
             fieldset.border-t.pt-4.mt-4
               legend.font-semibold.float-left.w-full.mb-4
                 i.fa-light.fa-rotate.mr-2
@@ -117,7 +118,7 @@
                   .hidden.peer-checked:inline-block
                     i.fa-solid.fa-circle-dot.text-brand-500.fa-lg
                     
-                  span.ml-2= "Cancel only this event"
+                  span.ml-2= t("events.form.series.only_this")
 
               div.py-1
                 = label_tag :event_cancellation_cancel_series_true do
@@ -127,7 +128,7 @@
                   .hidden.peer-checked:inline-block
                     i.fa-solid.fa-circle-dot.text-brand-500.fa-lg
                     
-                  span.ml-2= "Cancel this event and all future occurrences"               
+                  span.ml-2= t("events.form.series.this_and_later", count: later_events)
 
 
           fieldset.border-t.pt-4.mt-4

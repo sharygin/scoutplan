@@ -29,7 +29,7 @@ class EventCancellationNotifier < ScoutplanNotifier
       "From" => ENV.fetch("TWILIO_NUMBER"),
       "To"   => recipient.phone,
       "Body" => sms_body(recipient: recipient, title: params[:title], starts_at: params[:starts_at],
-                         note: params[:note])
+                         note: params[:note], later: params[:later])
     }
   end
 end

@@ -9,7 +9,7 @@ export default class extends Controller {
       "addressBook", "locationType", "eventLocationDetails", "categoryGlyph",
       "reminder", "reminderSwitch", "medicalForms", "medicalFormsSwitch"
    ];
-  static values = { seasonEndDate: String, unitId: String, eventId: String };
+  static values = { seasonEndDate: String, unitId: String, eventId: String, seriesUntil: String };
 
   connect() {
     this.populateRepeatUntilSelectOptions();
@@ -119,8 +119,9 @@ export default class extends Controller {
     if (startsAt && endsAt && endsAt > startsAt) { this.medicalFormsSwitchTarget.checked = true; }
   }
 
+  // The weeks offered follow the event, or the last one when it's in a series already
   async populateRepeatUntilSelectOptions() {
-    const startsAt = this.startsAtDateTarget.value;
+    const startsAt = this.seriesUntilValue || this.startsAtDateTarget.value;
     const unitId = this.unitIdValue;
     const query = new URLSearchParams({ "a": "b", "starts_at": startsAt });
     await get(`/u/${unitId}/schedule/repeat_options/${startsAt}`, { responseKind: "turbo-stream" });

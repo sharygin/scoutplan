@@ -1,0 +1,11 @@
+/ Asked on saving an event with later ones in its series (#79). The buttons submit the form, saying
+/ which events the changes are for; without script the form saves this event only.
+dialog.m-auto.p-6.rounded-lg.shadow-xl.text-sm.text-stone-700.backdrop:bg-black/30(hidden class="w-[calc(100%-2rem)] max-w-md" data-series-save-target="dialog" aria-labelledby="series_dialog_title")
+  h2#series_dialog_title.text-lg.font-semibold.text-stone-900 = t("events.form.series.title")
+  p.mt-2 = t("events.form.series.later", count: later_events, date: event.series.maximum(:starts_at).strftime("%B %-d, %Y"))
+  p.mt-2.text-stone-500 = t("events.form.series.explanation")
+
+  .mt-5.flex.flex-col.gap-2
+    button.w-full.rounded-lg.px-4.py-2.font-medium.cursor-pointer.text-white.bg-brand-500.hover:bg-brand-600(type="submit" name="series_scope" value="this" data-series-save-target="choice") = t("events.form.series.only_this")
+    button.w-full.rounded-lg.px-4.py-2.font-medium.cursor-pointer.border.border-brand-500.text-brand-600.hover:bg-brand-100(type="submit" name="series_scope" value="later" data-series-save-target="choice") = t("events.form.series.this_and_later", count: later_events)
+    button.w-full.rounded-lg.px-4.py-2.font-medium.cursor-pointer.text-stone-600.hover:bg-stone-100(type="button" data-action="series-save#cancel") = t("events.form.series.cancel")

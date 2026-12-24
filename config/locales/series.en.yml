@@ -1,0 +1,33 @@
+en:
+  event_cancellation:
+    # Follows the event's name and date
+    cancelled:
+      zero: "has been cancelled."
+      one: "and the event after it in the series have been cancelled."
+      other: "and the %{count} events after it in the series have been cancelled."
+  events:
+    form:
+      series:
+        repeats_through: "Repeats weekly through %{date}"
+        add_weeks: "Add more weeks"
+        title: "Save changes to a repeating event"
+        later:
+          one: "This event has 1 later event in its series, on %{date}."
+          other: "This event has %{count} later events in its series, through %{date}."
+        explanation: "Later events keep any details already changed on them separately, and all RSVPs are kept. Files and the cover photo only change on this event."
+        only_this: "This event only"
+        this_and_later:
+          one: "This and the later event"
+          other: "This and the %{count} later events"
+        cancel: "Keep editing"
+        saved: "Changes saved."
+        updated:
+          zero: "No later events needed changing."
+          one: "1 later event was updated too."
+          other: "%{count} later events were updated too."
+        kept:
+          one: "%{dates} kept details of its own."
+          other: "%{dates} kept details of their own."
+        added:
+          one: "1 week was added."
+          other: "%{count} weeks were added."

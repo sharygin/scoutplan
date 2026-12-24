@@ -49,13 +49,18 @@ section.py-4#date_fields
       p.pt-2.text-sm
         .text-red-500.text-sm = @event.errors[:ends_at].first
 
-  // repeat
-  - if f.object.new_record?
+  / An event on its own can start repeating later, and a series can have weeks added to its end
+  - series_until = f.object.series.maximum(:starts_at) if f.object.series?
+  - if f.object.new_record? || (!f.object.cancelled? && policy(f.object).create?)
     .pt-6.block
+      - if series_until
+        p.mb-1.text-stone-600
+          i.fa-regular.fa-rotate.fa-fw.mr-1
+          = t("events.form.series.repeats_through", date: series_until.strftime("%B %-d, %Y"))
       .flex.flex-row.gap-1.items-center.h-8
         = render partial: "components/switch",
                 locals: { checked: false,
-                          label: "Repeats weekly",
+                          label: (series_until ? t("events.form.series.add_weeks") : "Repeats weekly"),
                           object_name: "event",
                           method: "repeats",
                           checked_value: "yes",
