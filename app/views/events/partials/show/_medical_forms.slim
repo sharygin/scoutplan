@@ -1,0 +1,6 @@
+/ The medical forms attendees need (#10), in the RSVP box, or by itself for events without RSVPs.
+- unless event.medical_forms.nil? || event.past?
+  - forms = event.medical_form_c? ? "forms_abc" : "forms_ab"
+  #medical_forms_required.mb-3.p-3.rounded.border.border-amber-200.bg-amber-50.text-amber-900.text-sm
+    i.fa-solid.fa-clipboard-medical.mr-2(aria-hidden="true")
+    = t("medical_forms_acknowledgement.required", forms: t("medical_forms_acknowledgement.#{forms}"))

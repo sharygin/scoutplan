@@ -994,5 +994,6 @@ en:
   medical_forms_acknowledgement:
     required: "MED FORMS %{forms} are required."
     default_text: "I affirm that I have valid forms completed in the past 12 months. I acknowledge that failure to show a valid form may prevent my participation in this event."
+    forms_ab: "A and B"
     forms_abc: "A, B and C"
     missing: "Tick the MED FORMS box to say you have valid forms."

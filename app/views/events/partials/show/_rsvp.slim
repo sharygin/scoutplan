@@ -12,6 +12,7 @@ article#rsvp_section.p-4.bg-stone-100.border.border-stone-200.rounded
 
     .right.block
 
+  = render partial: "events/partials/show/medical_forms", locals: { event: event }
   = render partial: "event_jobs/still_needed", locals: { event: event } if event.jobs?
 
   table.w-full
