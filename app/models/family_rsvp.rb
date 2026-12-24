@@ -65,6 +65,11 @@ class FamilyRsvp
     event_rsvps.map(&:unit_membership) & active_family_members == active_family_members
   end
 
+  # Active members of the family who haven't answered yet
+  def unanswered_members
+    active_family_members.reject { |member| event_rsvps.map(&:unit_membership_id).include?(member.id) }
+  end
+
   def any_accepted?
     responses = event_rsvps.map(&:response)
     return true if responses.include? "accepted"
