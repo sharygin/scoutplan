@@ -84,7 +84,7 @@
   --min-w-96: 24rem;
 
   --animate-pop-open: pop-open 0.1s;
-  --animate-fade-out-after-load: fade-out-after-load 10s linear;
+  --animate-fade-out-after-load: fade-out-after-load 6s linear forwards;
   --animate-checkmark-pop: checkmark-pop 0.4s ease-out;
   --animate-fade-in-up: fade-in-up 0.3s ease-out 0.3s both;
   --animate-compass-swing: compass-swing 1.2s ease-in-out infinite;
