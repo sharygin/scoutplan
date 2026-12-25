@@ -38,4 +38,13 @@ RSpec.describe "Choosing organizers on the event form", type: :request do
   it "leaves organizers alone when the form doesn't send them" do
     expect(save({})).to eq([organizer])
   end
+
+  it "ticks a tag or an organizer when its name is clicked" do
+    event.update!(tag_list: ["Backpacking"])
+    loaded_ids
+    labels = Nokogiri::HTML(response.body).css("#organizer_list label, #tag_list label")
+    expect(labels.map { |label| label.text.strip }).to include(organizer.display_name, "Backpacking")
+    # a label works for the checkbox inside it only when it doesn't name another
+    expect(labels).to all(satisfy { |label| label["for"].nil? && label.at_css("input[type=checkbox]") })
+  end
 end
