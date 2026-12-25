@@ -1,10 +1,9 @@
-- checked = organizers.include?(unit_membership)
-
 li
-  = label_tag "event_event_organizer_member_#{unit_membership.id}", class: "search-item flex flex-row items-center px-2 py-2 hover:bg-stone-100 rounded", for: "member_#{unit_membership.id}" do
-    i.fa-fw.fa-user.text-stone-500.mr-1(class=(unit_membership.youth? ? "fa-solid" : "fa-regular"))
-    = unit_membership.display_name
-
-    = check_box_tag "event[event_organizer_unit_membership_ids][]", unit_membership.id, checked, class: "ml-auto",
+  / the label holds its checkbox, so clicking anywhere in the row ticks it
+  label.search-item.flex.flex-row.items-center.gap-2.px-2.py-2.rounded.cursor-pointer.hover:bg-stone-100
+    = check_box_tag "event[event_organizer_unit_membership_ids][]", unit_membership.id, organizers.include?(unit_membership),
                     id: "event_event_organizer_unit_membership_id_#{unit_membership.id}",
+                    class: "shrink-0 rounded border-paper-400 text-brand-500 focus:ring-brand-500",
                     data: { action: "change->checkable-list#change", value: unit_membership.id }
+    i.fa-fw.fa-user.text-stone-500(class=(unit_membership.youth? ? "fa-solid" : "fa-regular"))
+    = unit_membership.display_name
