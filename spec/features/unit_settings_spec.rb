@@ -63,6 +63,15 @@ describe "unit settings", type: :feature do
         expect(@unit.reload.logo).not_to be_attached
       end
 
+      it "shows a newly chosen logo right away, and removes both when asked", js: true do
+        visit "#{unit_settings_path(@unit)}/unit_profile"
+        attach_file("unit[logo]", Rails.root.join("spec/fixtures/files/cover.png"), make_visible: true)
+        expect(page).to have_css("form img[src^='blob:']")
+        click_button I18n.t("settings.unit_profile.remove_logo")
+        expect(page).to have_current_path(unit_settings_path(@unit))
+        expect(@unit.reload.logo).not_to be_attached
+      end
+
       it "offers no Remove button without a logo" do
         @unit.logo.purge
         visit "#{unit_settings_path(@unit)}/unit_profile"

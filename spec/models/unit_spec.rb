@@ -78,10 +78,10 @@ RSpec.describe Unit, type: :model do
       expect(unit.reload.logo).to be_attached
     end
 
-    it "keeps a newly chosen logo saved in the same update" do
+    it "removes the logo even if a new one was chosen in the same update" do
       new_logo = { io: File.open(Rails.root.join("spec/fixtures/files/cover.png")), filename: "new.png" }
       unit.update!(logo: new_logo, remove_logo: true)
-      expect(unit.reload.logo.filename.to_s).to eq("new.png")
+      expect(unit.reload.logo).not_to be_attached
     end
   end
 end

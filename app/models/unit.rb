@@ -25,6 +25,7 @@ class Unit < ApplicationRecord
 
   # Set by the Unit Profile form's "Remove logo" button; removes the logo once the unit saves.
   attribute :remove_logo, :boolean, default: false
+  before_save :discard_new_logo, if: :remove_logo
   after_save :purge_logo, if: :remove_logo
 
   # Optional admin-written note shown at the top of the next Weekly Digest. Cleared after the
@@ -187,10 +188,14 @@ class Unit < ApplicationRecord
 
   private
 
-  # Skipped when a new logo was chosen in the same save, so it isn't deleted on arrival.
+  # Remove submits the whole form, along with any new logo that was chosen but not saved.
+  def discard_new_logo
+    attachment_changes.delete("logo")
+  end
+
   def purge_logo
     self.remove_logo = false
-    logo.purge_later unless attachment_changes.key?("logo")
+    logo.purge_later
   end
 
   # TODO: move this somewhere else
