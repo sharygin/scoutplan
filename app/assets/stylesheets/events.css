@@ -295,6 +295,10 @@ body.show-past-events .event-month.past-month:not(:has(.event:not(.filtered-hidd
   opacity: 0.6;
 }
 
+#show_past_events {
+  display: flex;
+}
+
 #hide_past_events {
   display: none;
 }
@@ -309,7 +313,7 @@ body.show-past-events {
   }
 
   #hide_past_events {
-    display: inline-block;
+    display: flex;
   }
 }
 /* Category filter strip. A unit with many categories overflows the header, so the strip scrolls
