@@ -34,15 +34,17 @@ en:
       volunteered: "%{name} · volunteered"
     dashboard:
       heading: "Jobs"
-      hint: "Confirm a volunteer, or assign anyone who's going."
+      hint: "Confirm a volunteer, or assign anyone else."
       confirmed_count: "%{count} of %{needed} confirmed"
       volunteered_count: "%{count} volunteered"
       confirm: "Confirm"
       unconfirm: "Un-confirm %{name}"
       remove: "Take %{name} off this job"
       assign: "Assign"
-      assign_prompt: "Pick someone going"
-      nobody_to_assign: "Everyone going is already on this job."
+      assign_to: "Assign someone to %{job}"
+      assign_prompt: "Pick someone"
+      assign_going: "Going"
+      assign_unanswered: "No answer yet (marks them going)"
   event_job_mailer:
     confirmation_email:
       subject: "[%{unit}] You're on as %{job} for %{event}"

@@ -1,6 +1,7 @@
 / The Jobs section of the event dashboard (#4): who has volunteered and who is confirmed for
 / each job, with Confirm and Assign. A confirmed name un-confirms when tapped.
 - going = event.rsvps.accepted_intent.includes(unit_membership: :user).map(&:unit_membership)
+- unanswered = event.shifts? ? [] : event.non_respondents # going to time slots means picking some
 section#event_jobs_dashboard.mx-4.mt-4.p-4.bg-white.rounded.border.border-stone-200.text-sm
   header.mb-2
     h3.font-semibold.text-base = t("event_jobs.dashboard.heading")
@@ -18,7 +19,7 @@ section#event_jobs_dashboard.mx-4.mt-4.p-4.bg-white.rounded.border.border-stone-
           - if job.volunteered_count.positive? || !job.filled?
             span.text-stone-400 = " · #{t("event_jobs.dashboard.volunteered_count", count: job.volunteered_count)}"
 
-      .flex.flex-wrap.items-center.gap-1.5.mt-2
+      .flex.flex-wrap.items-baseline.gap-1.5.mt-2
         - job.confirmed_signups.each do |signup|
           = button_to unit_event_job_signup_path(event.unit, event, signup), method: :patch, params: { confirmed: false },
                       class: "inline-flex items-center gap-1 px-2 py-1 rounded border border-fuchsia-300 bg-fuchsia-50 text-fuchsia-800 font-medium hover:line-through",
@@ -35,16 +36,4 @@ section#event_jobs_dashboard.mx-4.mt-4.p-4.bg-white.rounded.border.border-stone-
                         class: "text-brand-600 font-medium underline hover:text-brand-800",
                         form: { data: { turbo_stream: true }, class: "inline" }
 
-        - candidates = going.select { |member| job.open_to?(member) && job.signup_for(member).nil? }
-        - if candidates.any?
-          details.relative
-            summary.list-none.cursor-pointer.px-2.py-1.text-stone-500.hover:text-stone-900
-              i.fa-regular.fa-plus.mr-1
-              = t("event_jobs.dashboard.assign")
-            = form_with url: unit_event_job_signups_path(event.unit, event), data: { turbo_stream: true },
-                        class: "absolute z-10 mt-1 p-2 bg-white border border-stone-300 rounded shadow flex flex-row gap-2" do
-              = hidden_field_tag :event_job_id, job.id, id: nil
-              = select_tag :unit_membership_id, options_for_select(candidates.sort_by(&:display_name).map { |m| [m.display_name, m.id] }),
-                           prompt: t("event_jobs.dashboard.assign_prompt"), required: true, id: nil,
-                           class: "text-sm rounded border border-stone-300", "aria-label": t("event_jobs.dashboard.assign_prompt")
-              = submit_tag t("event_jobs.dashboard.assign"), class: "px-3 py-1 rounded bg-brand-500 hover:bg-brand-600 text-white font-medium"
+        = render "event_jobs/assign", event: event, job: job, going: going, unanswered: unanswered

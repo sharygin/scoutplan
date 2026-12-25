@@ -1,0 +1,23 @@
+/ Assign, under a job on the dashboard: anyone who fits the job, volunteered or not. Someone who
+/ hasn't answered is marked going too. locals: event, job, going, unanswered
+- groups = [["going", going], ["unanswered", unanswered]].filter_map do |key, members|
+  - fits = members.select { |member| job.open_to?(member) && job.signup_for(member).nil? }.sort_by(&:display_name)
+  - [t("event_jobs.dashboard.assign_#{key}"), fits.map { |member| [member.display_name, member.id] }] if fits.any?
+- if groups.any?
+  / The box swaps the link for the picker, on the same line and no taller than the names beside it
+  - toggle = "assign_#{dom_id(job)}"
+  .inline-flex.items-center.max-w-full
+    input.peer.sr-only(type="checkbox" id=toggle aria-label=t("event_jobs.dashboard.assign_to", job: job.name))
+    label.inline-flex.items-center.h-6.px-1.5.rounded.cursor-pointer.text-stone-600.hover:text-stone-900(for=toggle class="peer-checked:hidden peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500")
+      i.fa-regular.fa-plus.mr-1
+      = t("event_jobs.dashboard.assign")
+    .hidden.items-center.gap-1.min-w-0(class="peer-checked:flex")
+      = form_with url: unit_event_job_signups_path(event.unit, event), data: { turbo_stream: true },
+                  class: "flex items-center gap-1 min-w-0" do
+        = hidden_field_tag :event_job_id, job.id, id: nil
+        = select_tag :unit_membership_id, grouped_options_for_select(groups),
+                     prompt: t("event_jobs.dashboard.assign_prompt"), required: true, id: nil,
+                     class: "h-6 w-44 min-w-0 py-0 pl-1.5 pr-7 text-sm rounded border border-stone-300", "aria-label": t("event_jobs.dashboard.assign_to", job: job.name)
+        = submit_tag t("event_jobs.dashboard.assign"), class: "h-6 px-2 py-0 text-sm rounded bg-brand-500 hover:bg-brand-600 text-white font-medium cursor-pointer"
+      label.inline-flex.items-center.h-6.px-1.5.cursor-pointer.text-stone-500.hover:text-stone-900(for=toggle title=t("global.cancel"))
+        i.fa-regular.fa-xmark
