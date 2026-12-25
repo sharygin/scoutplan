@@ -4,6 +4,11 @@
       <i class="fa-solid fa-ban fa-fw mr-1"></i>
       <%= t("events.show.cancelled_banner") %>
     </div>
+  <% elsif event.draft? %>
+    <div class="rounded p-3 mb-3 bg-red-50 border border-red-300 text-red-800 font-semibold">
+      <i class="fa-regular fa-eye-slash fa-fw mr-1"></i>
+      <%= t("events.show.draft_banner") %>
+    </div>
   <% end %>
 
   <%= render Components::EventCategoryBadge.new(event: event) %>
