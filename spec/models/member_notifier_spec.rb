@@ -33,29 +33,13 @@ RSpec.describe MemberNotifier, type: :model do
       @member.settings(:communication).via_sms = true
       @member.save!
       @event = FactoryBot.create(:event, unit: @unit, status: :published, starts_at: 5.days.from_now)
-      @forbidden_event = FactoryBot.create(:event, unit: @unit, status: :published, starts_at: 5.days.from_now,
-                                                   title: "Forbidden Donut", rsvp_closes_at: 4.days.from_now)
-      @forbidden_event.tag_list.add("trendy clique")
-      @forbidden_event.save!
-    end
-
-    it "skips ineligible events" do
-      skip
-      expect { MemberNotifier.new(@member).send_digest }.to change { enqueued_jobs.count }.by(1)
-      body = ActionMailer::Base.deliveries.last.body.to_s
-      expect(body).to include(@event.title)
-      expect(body).not_to include(@forbidden_event.title)
     end
 
     it "shows eligible events" do
       skip
-      @member.tag_list.add("trendy clique")
-      @member.save!
-
       expect { MemberNotifier.new(@member).send_digest }.to change { enqueued_jobs.count }.by(1)
       body = ActionMailer::Base.deliveries.last.body.to_s
       expect(body).to include(@event.title)
-      expect(body).to include(@forbidden_event.title)
     end
   end
 

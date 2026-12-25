@@ -15,11 +15,17 @@ describe "event_tags", type: :feature do
     expect(page).to have_content(@event.title)
   end
 
-  it "hides the tagged event" do
+  it "shows a tagged event to members without the tag" do
     @event.tag_list.add("tag1")
     @event.save!
     @event.reload
     visit list_unit_events_path(@unit)
-    expect(page).not_to have_content(@event.title)
+    expect(page).to have_content(@event.title)
+  end
+
+  it "reminds members without the tag" do
+    @event.update!(tag_list: ["tag1"], requires_rsvp: false)
+    @member.update!(status: "active")
+    expect(@event.notification_recipients).to include(@member)
   end
 end

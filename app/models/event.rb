@@ -453,8 +453,6 @@ class Event < ApplicationRecord
 
   def notification_recipients
     recipients = requires_rsvp ? rsvps.accepted.collect(&:member) : unit.members.status_active
-    recipients = recipients.tagged_with(tags.pluck(:name)) if tags.any?
-
     with_guardians(recipients)
   end
 

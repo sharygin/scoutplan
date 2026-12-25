@@ -1,5 +1,5 @@
-<%# Mirrors the guard that app/views/events/_event.slim carries: EventPolicy#show? covers both
-    draft visibility and tag targeting. find_list_events filters the collection too, so the month
+<%# Mirrors the guard that app/views/events/_event.slim carries: EventPolicy#show? covers
+    draft visibility. find_list_events filters the collection too, so the month
     counts line up -- this is the backstop for any other caller of this partial. %>
 <% return unless EventPolicy.new(current_member, event).show? %>
 
