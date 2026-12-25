@@ -15,7 +15,11 @@
 
     <h3 class="nav-unit font-semibold p-2">
       <% if current_unit.logo.attached? %>
-        <div class="shrink-0 rounded-full h-5 w-5 mr-2 border" style="background: url(<%= url_for(current_unit.logo) %>) no-repeat center center; background-size: auto 100%;"></div>
+        <%# a small copy, as tall as the circle; three times its 20px, for sharp screens %>
+        <% logo = current_unit.logo.variable? ? current_unit.logo.variant(resize_to_limit: [nil, 60]) : current_unit.logo %>
+        <div class="shrink-0 flex justify-center overflow-hidden rounded-full h-5 w-5 mr-2 border">
+          <%= image_tag logo, alt: "", class: "h-full w-auto max-w-none" %>
+        </div>
       <% end %>
       <%= current_unit.name %>
     </h3>

@@ -7,13 +7,15 @@
     h1.font-bold.text-4xl
       = t("settings.titles.unit_profile")
 
-  = form_for current_unit, url: unit_path(current_unit), class: 'w-full', builder: ApplicationFormBuilder do |f|
-    div.text-center.mb-6
-      - if current_unit.logo.attached?
-        = image_tag current_unit.logo,
-                    class: "mx-auto mb-4"
-                    
-      = f.file_field :logo, class: "hidden", id: "file_selection_input"
+  / _top, since the sidebar outside this frame shows the unit's name and logo
+  = form_for current_unit, url: unit_path(current_unit), class: 'w-full', builder: ApplicationFormBuilder, html: { data: { turbo_frame: "_top" } } do |f|
+    div.text-center.mb-6(data-controller="image-preview")
+      / hidden until there's a logo, or one is chosen
+      - logo = current_unit.logo if current_unit.logo.attached?
+      img.mx-auto.mb-4(src=(url_for(logo) if logo) class=("hidden" unless logo) alt="" data-image-preview-target="image")
+
+      = f.file_field :logo, class: "hidden", id: "file_selection_input", accept: "image/*",
+                     data: { action: "image-preview#show" }
       .flex.flex-row.justify-center.gap-2
         = button_tag t("settings.unit_profile.upload_logo"),
                     class: "font-bold rounded border px-4 py-2 text-violet-600 border-violet-600 hover:text-violet-700 hover:border-violet-700",
