@@ -7,7 +7,8 @@
     h1.font-bold.text-4xl
       = t("settings.titles.unit_profile")
 
-  = form_for current_unit, url: unit_path(current_unit), class: 'w-full', builder: ApplicationFormBuilder do |f|
+  / _top, since the sidebar outside this frame shows the unit's name and logo
+  = form_for current_unit, url: unit_path(current_unit), class: 'w-full', builder: ApplicationFormBuilder, html: { data: { turbo_frame: "_top" } } do |f|
     div.text-center.mb-6(data-controller="image-preview")
       / hidden until there's a logo, or one is chosen
       - logo = current_unit.logo if current_unit.logo.attached?
