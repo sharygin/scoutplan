@@ -6,6 +6,7 @@ class Unit < ApplicationRecord
   has_one :payment_account
 
   has_many :documents, as: :documentable
+  has_many :unit_tags, dependent: :destroy
   has_many :events
   has_many :event_categories
   has_many :external_integrations, dependent: :destroy
@@ -56,6 +57,7 @@ class Unit < ApplicationRecord
                                meeting_location: nil, meeting_address: nil }
     s.key :utilities, defaults: { fire_scheduled_tasks: false }
     s.key :documents, defaults: { home_layout: "[]" }
+    s.key :tags, defaults: { only_admins_create: "false" }
   end
 
   # Rendered HTML of the digest note, or nil when there isn't one. The digest job snapshots this
@@ -179,6 +181,10 @@ class Unit < ApplicationRecord
     params.each do |key, value|
       settings(key.to_sym).update!(value)
     end
+  end
+
+  def only_admins_create_tags?
+    settings(:tags).only_admins_create.to_s == "true"
   end
 
   private

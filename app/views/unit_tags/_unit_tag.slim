@@ -1,0 +1,13 @@
+- colors = tag_colors(tag.name)
+- uses = UnitTag::USED_ON.filter_map { |type, key| t("unit_tags.usage.#{key}", count: usage[type]) if usage[type] }
+li.relative.flex.flex-row.items-center.gap-3.px-2.py-3.hover:bg-stone-100
+  input.hidden.shrink-0.rounded.border-paper-400.text-brand-500.focus:ring-brand-500(class="group-data-selecting/tags:block" type="checkbox" id=dom_id(tag, :select) name="tag_ids[]" value=tag.id data-name=tag.name data-uses=usage.values.sum data-unit-tags-target="box" data-action="unit-tags#update keydown.enter->unit-tags#ignore:prevent")
+  span.px-2.py-1.rounded.text-sm.font-medium.break-words.min-w-0(style="background-color: #{colors[200]}; color: #{colors[800]}")
+    i.fa-regular.fa-tag.mr-2
+    = tag.name
+  span.ml-auto.text-sm.text-right.text-stone-600 = uses.any? ? uses.join(" · ") : t("unit_tags.usage.none")
+  / cover the row, so that clicking anywhere in it works
+  = link_to edit_unit_unit_tag_path(current_unit, tag), class: "absolute inset-0 group-data-selecting/tags:hidden",
+            "aria-label": t("unit_tags.edit_named", name: tag.name), data: { turbo_action: "advance" } do
+  label.absolute.inset-0.hidden.cursor-pointer(class="group-data-selecting/tags:block" for=dom_id(tag, :select))
+    span.sr-only = tag.name

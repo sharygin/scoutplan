@@ -21,7 +21,7 @@ section#document_set_attributes
       
           // list of available tags
           ul
-            - ActsAsTaggableOn::Tag.for_tenant(current_unit.id).for_context(:document_tags).each do |tag|
+            - current_unit.unit_tags.alphabetical.each do |tag|
               - next if @document_set.common_tags.include? tag.name
 
               li
@@ -57,7 +57,7 @@ section#document_set_attributes
 
           .flex.flex-wrap.gap-1
             - @document_set.common_tags.each do |tag_name|
-              - colors = colors_from_string(tag_name)
+              - colors = tag_colors(tag_name)
 
               div.pl-2.pr-1.py-1.rounded.flex.flex-row.gap-2(style="background-color: #{colors[100]}; color: #{colors[800]}" id="tag_label_#{tag_name.parameterize.underscore}" data-value="#{tag_name.parameterize.underscore}")
                 = tag_name

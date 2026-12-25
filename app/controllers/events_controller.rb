@@ -8,6 +8,7 @@ require "humanize"
 # rubocop:disable Metrics/MethodLength
 # rubocop:disable Metrics/CyclomaticComplexity
 class EventsController < UnitContextController
+  include LimitsNewTags
   layout :current_layout
 
   # How far back the agenda list loads so the "Show past events" toggle has something to reveal.
@@ -422,7 +423,7 @@ class EventsController < UnitContextController
                                       event_organizers_attributes: [:unit_membership_id],
                                       event_shifts_attributes: [:id, :name, :_destroy])
 
-    p[:tag_list] ||= []
+    p[:tag_list] = permitted_tags(p[:tag_list] || [])
     p[:packing_list_ids] = p[:packing_list_ids].reject(&:blank?) if p[:packing_list_ids].present?
     p[:starts_at] = Date.parse(p[:starts_at_date]).in_time_zone(current_unit.time_zone) if p[:all_day] == "true"
     p[:ends_at] = Date.parse(p[:ends_at_date]).in_time_zone(current_unit.time_zone) if p[:all_day] == "true"

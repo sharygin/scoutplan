@@ -6,7 +6,7 @@ section.px-6.pt-16.w-60.2xl:w-72.text-sm.hidden.lg:block.border-r.h-full
     h3.font-semibold.mb-2.mt-2 Filter by tag
 
     - tag_names.each do |tag_name|
-      - colors = colors_from_string(tag_name)
+      - colors = tag_colors(tag_name)
 
       - if tag_name == params[:tag]
         = link_to list_unit_documents_path(current_unit),

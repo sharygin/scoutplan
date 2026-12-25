@@ -76,6 +76,7 @@ class UnitMembership < ApplicationRecord
 
   acts_as_taggable_on :tags
   acts_as_taggable_tenant :unit_id
+  include UnitTaggable
 
   def child_of?(candidate)
     return parents.include?(candidate) if candidate.is_a?(UnitMembership)

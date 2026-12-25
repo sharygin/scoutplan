@@ -2,6 +2,7 @@
 
 # rubocop:disable Metrics/ClassLength
 class UnitMembershipsController < UnitContextController
+  include LimitsNewTags
   # before_action :find_unit, only: %i[index new create bulk_update invite]
   before_action :find_membership, except: %i[index new create bulk_update email_availability]
 
@@ -171,7 +172,7 @@ class UnitMembershipsController < UnitContextController
       parent_relationships_attributes: [:id, :parent_unit_membership_id, :_destroy],
       user_attributes: [:id, :first_name, :last_name, :phone, :email, :nickname],
       tag_list: []
-    )
+    ).tap { |member| member[:tag_list] = permitted_tags(member[:tag_list]) if member[:tag_list] }
   end
 
   def user_params

@@ -5,6 +5,19 @@ module ApplicationHelper
   RESPONSE_GLYPHS = { unknown: "fa-ghost", accepted: "fa-check", declined: "fa-times" }.freeze
   RESPONSE_COLORS = { unknown: "stone-400", accepted: "green-700", declined: "red-600" }.freeze
 
+  # The unit's chosen color for a tag (#63), or one made from its name
+  def tag_colors(name)
+    @chosen_tag_colors ||= current_unit.unit_tags.where.not(color: nil).to_h { |tag| [tag.name.downcase, tag.color] }
+    chosen = @chosen_tag_colors[name.downcase]
+    chosen ? preset_tag_colors(chosen) : colors_from_string(name)
+  end
+
+  # Darker text than colors_from_string's, so that yellows and greens can be read too
+  def preset_tag_colors(color)
+    hue, saturation = UnitTag::COLORS.fetch(color)
+    {100 => 95, 200 => 88, 500 => 50, 800 => 22}.transform_values { |light| "hsl(#{hue}, #{saturation}%, #{light}%)" }
+  end
+
   def colors_from_string(string)
     hue = Digest::MD5.hexdigest(string).to_i(16) % 360
     result = {}
