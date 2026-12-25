@@ -1,6 +1,7 @@
 / The Jobs section of the event dashboard (#4): who has volunteered and who is confirmed for
 / each job, with Confirm and Assign. A confirmed name un-confirms when tapped.
 - going = event.rsvps.accepted_intent.includes(unit_membership: :user).map(&:unit_membership)
+- unanswered = event.shifts? ? [] : event.non_respondents # going to time slots means picking some
 section#event_jobs_dashboard.shrink-0.px-4.pt-0.pb-3.border-b.border-stone-200.text-sm
   h3.sr-only = t("event_jobs.dashboard.heading")
 
@@ -32,17 +33,4 @@ section#event_jobs_dashboard.shrink-0.px-4.pt-0.pb-3.border-b.border-stone-200.t
                       class: "text-brand-600 font-medium underline hover:text-brand-800",
                       form: { data: { turbo_stream: true }, class: "inline" }
 
-      - candidates = going.select { |member| job.open_to?(member) && job.signup_for(member).nil? }
-      - if candidates.any?
-        / In the panel rather than floating over it, so that the lists below never cover it
-        details(class="open:w-full")
-          summary.w-fit.list-none.cursor-pointer.px-2.py-1.text-stone-500.hover:text-stone-900
-            i.fa-regular.fa-plus.mr-1
-            = t("event_jobs.dashboard.assign")
-          = form_with url: unit_event_job_signups_path(event.unit, event), data: { turbo_stream: true },
-                      class: "mt-1 max-w-sm flex flex-row gap-2" do
-            = hidden_field_tag :event_job_id, job.id, id: nil
-            = select_tag :unit_membership_id, options_for_select(candidates.sort_by(&:display_name).map { |m| [m.display_name, m.id] }),
-                         prompt: t("event_jobs.dashboard.assign_prompt"), required: true, id: nil,
-                         class: "grow min-w-0 text-sm rounded border border-stone-300", "aria-label": t("event_jobs.dashboard.assign_prompt")
-            = submit_tag t("event_jobs.dashboard.assign"), class: "px-3 py-1 rounded bg-brand-500 hover:bg-brand-600 text-white font-medium"
+      = render "event_jobs/assign", event: event, job: job, going: going, unanswered: unanswered

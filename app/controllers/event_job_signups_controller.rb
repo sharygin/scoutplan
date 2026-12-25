@@ -1,15 +1,17 @@
 # Organizers putting people on an event's jobs from the dashboard (#4): confirm a volunteer,
-# assign anyone going, un-confirm, or take someone off.
+# assign anyone else, un-confirm, or take someone off.
 class EventJobSignupsController < EventContextController
   before_action :authorize_organizer
 
-  # Assign: confirms someone going, whether or not they volunteered.
+  # Assign: confirms someone, whether or not they volunteered. Someone who hasn't answered is marked
+  # going; someone who said Regrets has to change their answer first.
   def create
     job = @event.event_jobs.find(params[:event_job_id])
-    member = @event.rsvps.accepted_intent.find_by!(unit_membership_id: params[:unit_membership_id]).unit_membership
+    member = current_unit.unit_memberships.find(params[:unit_membership_id])
+    return head :unprocessable_entity unless job.open_to?(member) && going_or_marked_going?(member)
+
     signup = job.signups.find_or_initialize_by(unit_membership: member)
-    signup.assign_attributes(confirmed_at: Time.current, confirmed_by: current_member) unless signup.confirmed?
-    signup.save if job.open_to?(member)
+    signup.confirm!(current_member) unless signup.confirmed?
     respond
   end
 
@@ -31,6 +33,15 @@ class EventJobSignupsController < EventContextController
 
   def authorize_organizer
     authorize @event, :organize?
+  end
+
+  # Going to an event with time slots means picking some, so there an answer has to come first.
+  def going_or_marked_going?(member)
+    rsvp = @event.rsvps.find_by(unit_membership: member)
+    return rsvp.going? if rsvp
+    return false if @event.shifts? || !member.status_active?
+
+    @event.rsvps.create(unit_membership: member, respondent: current_member, response: "accepted").persisted?
   end
 
   def signup

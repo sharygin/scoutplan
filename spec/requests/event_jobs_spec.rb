@@ -190,13 +190,56 @@ describe "event jobs", type: :request do
       expect(signup(cashier)).to be_confirmed
     end
 
-    it "won't assign someone who isn't going" do
+    it "offers those who haven't answered under their own heading, by who the job is for" do
+      youth = FactoryBot.create(:member, :youth, unit: unit)
+      parent
+      cashier.update!(audience: "adults")
+      as(admin)
+      get dashboard_unit_event_path(unit, event)
+      html = Nokogiri::HTML(response.body)
+      names = ->(job) { html.css("##{ActionView::RecordIdentifier.dom_id(job)} optgroup[label^='No answer yet'] option").map(&:text) }
+
+      expect(names.call(driver)).to include(parent.display_name, youth.display_name)
+      expect(names.call(cashier)).to include(parent.display_name)
+      expect(names.call(cashier)).not_to include(youth.display_name)
+    end
+
+    def assign(member, job = cashier)
       as(admin)
       post unit_event_job_signups_path(unit, event, format: :turbo_stream),
-        params: {event_job_id: cashier.id, unit_membership_id: parent.id}
+        params: {event_job_id: job.id, unit_membership_id: member.id}
+    end
+
+    it "marks someone who hasn't answered as going when assigning them" do
+      assign(parent)
+
+      expect(signup(cashier)).to be_confirmed
+      expect(event.rsvps.find_by(unit_membership: parent)).to have_attributes(response: "accepted", respondent: admin)
+    end
+
+    it "won't assign someone who said Regrets, or who isn't who the job is for" do
+      event.rsvps.create!(unit_membership: parent, respondent: parent, response: "declined")
+      assign(parent)
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(signup(cashier)).to be_nil
+
+      other = FactoryBot.create(:member, unit: unit)
+      cashier.update!(audience: "youth")
+      assign(other)
+      expect(event.rsvps.find_by(unit_membership: other)).to be_nil
+    end
+
+    it "won't pick time slots for someone who hasn't answered" do
+      event.event_shifts.create!(name: "Morning")
+      assign(parent)
+
+      expect(event.rsvps.find_by(unit_membership: parent)).to be_nil
+    end
+
+    it "won't assign someone from another unit" do
+      assign(FactoryBot.create(:member))
 
       expect(response).to have_http_status(:not_found)
-      expect(signup(cashier)).to be_nil
     end
 
     it "is for organizers only" do
