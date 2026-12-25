@@ -21,7 +21,7 @@
       <%= render partial: "event_jobs/rsvp_chips", locals: { event: event, member: family_member, policy: policy, first: index.zero? } if event.jobs? %>
       <div class="flex flex-row justify-between items-center py-2 gap-2 md:gap-20">
         <div>
-          <i class="fa-regular fa-user text-brand-500 mr-1"></i>
+          <i class="<%= family_member.youth? ? "fa-solid" : "fa-regular" %> fa-user text-brand-500 mr-1"></i>
           <%= presenter.family_context_name(family_member) %>
         </div>
 
