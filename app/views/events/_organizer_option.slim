@@ -1,4 +1,4 @@
-- checked ||= false
+- checked = organizers.include?(unit_membership)
 
 li
   = label_tag "event_event_organizer_member_#{unit_membership.id}", class: "search-item flex flex-row items-center px-2 py-2 hover:bg-stone-100 rounded", for: "member_#{unit_membership.id}" do
