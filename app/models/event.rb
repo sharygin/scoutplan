@@ -151,10 +151,11 @@ class Event < ApplicationRecord
   end
 
   def save_event_organizers
-    return unless event_organizer_unit_membership_ids.present?
+    return if event_organizer_unit_membership_ids.nil? # not on the form that was sent
 
-    event_organizers.where("unit_membership_id NOT IN (?)", event_organizer_unit_membership_ids).destroy_all
-    event_organizer_unit_membership_ids.map do |value|
+    ids = event_organizer_unit_membership_ids.compact_blank
+    event_organizers.where.not(unit_membership_id: ids).destroy_all
+    ids.map do |value|
       event_organizers.create_with(assigned_by: current_member).find_or_create_by(unit_membership_id: value)
     end
   end

@@ -12,8 +12,12 @@ css:
                     autocomplete: "off",
                     data: { action: "input->searchable-list#search", searchable_list_target: "searchField" }
 
+    / sent even when nobody is ticked, so that the last organizer can be removed
+    = hidden_field_tag "event[event_organizer_unit_membership_ids][]", "", id: nil
+
     ul.max-h-72.overflow-y-auto#organizer_list
-      = render partial: "organizer_option", collection: event.unit.unit_memberships.includes(:user), as: :unit_membership
+      = render partial: "organizer_option", collection: event.unit.unit_memberships.includes(:user), as: :unit_membership,
+               locals: { organizers: event.organizer_members }
 
     div.hidden(data-event-edit-target="newOrganizerPrompt")
       p.p-2.text-stone-500.hidden(data-event-edit-target="organizerNotFoundPrompt")
