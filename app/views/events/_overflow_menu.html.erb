@@ -15,6 +15,7 @@
 <div data-controller="dropdown" class="sm:relative">
   <%= button_tag class: "h-[36px] w-[36px] flex items-center justify-center bg-paper-200 text-paper-600 \
                    border border-paper-300 rounded-lg cursor-pointer hover:bg-paper-300 hover:text-paper-800",
+        title: "More options",
         data: { action: "click->dropdown#toggle" } do %>
     <i class="fa-solid fa-ellipsis-vertical fa-fw"></i>
   <% end # button_tag %>
@@ -23,6 +24,23 @@
        class="hidden z-30 block mt-1 px-6 py-4 text-sm absolute inset-x-6 sm:left-auto sm:right-0 sm:w-72 rounded-lg dropdown-menu animate-pop-open \
         drop-shadow-overhead border border-paper-300 text-paper-700 bg-paper-50">
     <dl class="space-y-2">
+      <%# The class on <body> decides which of the two shows (events.css) %>
+      <% if action_name == "list" %>
+        <dd>
+          <% [["show", "add"], ["hide", "remove"]].each do |verb, change| %>
+            <%= button_tag type: "button", id: "#{verb}_past_events",
+                  class: "w-full text-left cursor-pointer -mx-4 px-4 py-2 rounded hover:bg-paper-100 items-center gap-3",
+                  onclick: "document.body.classList.#{change}('show-past-events');",
+                  data: { action: "dropdown#close" } do %>
+              <i class="fa-regular fa-clock-rotate-left text-paper-500 fa-lg"></i>
+              <span class="font-semibold text-paper-900"><%= verb.capitalize %> past events</span>
+            <% end %>
+          <% end %>
+        </dd>
+
+        <hr class="border-paper-300 mb-4 -mx-4">
+      <% end %>
+
       <dt class="text-xs text-paper-500 uppercase font-semibold tracking-widest">Subscribe</dt>
       
       <dd>

@@ -57,7 +57,7 @@ describe "main menu", type: :feature, js: true do
     expect(page).to have_button(I18n.t("global.sign_out"))
     expect(page).to have_link("Crew 77")
 
-    find("#show_past_events").click
+    find(".event-filter-scroller").click
     expect(page).to have_no_button(I18n.t("global.sign_out"))
   end
 
@@ -109,7 +109,7 @@ describe "main menu", type: :feature, js: true do
     visit_at(390)
     scroll_main(1000)
 
-    tops = page.evaluate_script("['main h1', '#show_past_events'].map((s) => document.querySelector(s).getBoundingClientRect().top)")
+    tops = page.evaluate_script("['main h1', '.event-filter-scroller'].map((s) => document.querySelector(s).getBoundingClientRect().top)")
     expect(tops.first).to be < 0
     expect(tops.last).to be_between(0, 40)
   end

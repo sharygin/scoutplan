@@ -6,7 +6,7 @@ class Components::EventCategoryBadge < Phlex::HTML
 
   def view_template
     div(class: "text-xs font-medium uppercase tracking-wider flex items-center gap-1 text-paper-600") do
-      i(class: "fa-solid fa-circle fa-xs", style: "color: #{@event&.category&.color}")
+      i(class: "fa-regular fa-fw fa-#{@event&.category&.glyph.presence || "circle"}", style: "color: #{@event&.category&.color}")
       render @event.category_name
     end
   end

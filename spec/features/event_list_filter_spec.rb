@@ -53,9 +53,11 @@ describe "event list category filter", type: :feature, js: true do
     expect(page).to have_content("Mountain Hike")
     expect(page).not_to have_content("Old Campout")
 
+    click_on "More options"
     click_on "Show past events"
     expect(page).to have_content("Old Campout")
 
+    click_on "More options"
     click_on "Hide past events"
     expect(page).not_to have_content("Old Campout")
   end
@@ -66,15 +68,18 @@ describe "event list category filter", type: :feature, js: true do
     expect(page).to have_css(".event-filter-pill", text: "Hiking")
     expect(page).not_to have_css(".event-filter-pill", text: "Aquatics")
 
+    click_on "More options"
     click_on "Show past events"
     expect(page).to have_css(".event-filter-pill", text: "Aquatics")
 
+    click_on "More options"
     click_on "Hide past events"
     expect(page).not_to have_css(".event-filter-pill", text: "Aquatics")
   end
 
   it "falls back to All when the selected category is hidden by the past toggle" do
     visit list_unit_events_path(@unit)
+    click_on "More options"
     click_on "Show past events"
 
     click_on "Aquatics"
@@ -82,6 +87,7 @@ describe "event list category filter", type: :feature, js: true do
     expect(page).not_to have_content("Mountain Hike")
 
     # Aquatics has nothing left to show, so the filter resets rather than stranding an empty list.
+    click_on "More options"
     click_on "Hide past events"
     expect(page).to have_content("Mountain Hike")
     expect(page).to have_content("Troop Meeting")

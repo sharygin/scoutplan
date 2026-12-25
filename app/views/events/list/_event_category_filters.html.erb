@@ -34,21 +34,4 @@
       <% end %>
     </ul>
   </div>
-
-  <%# Pinned outside the scroller so the past-events toggle stays reachable at any category count. %>
-  <div class="shrink-0">
-    <%= button_tag class: "text-sm text-paper-600 cursor-pointer whitespace-nowrap",
-          id: "show_past_events",
-          onclick: "document.body.classList.add('show-past-events');" do %>
-      <i class="fa-regular fa-chevron-down fa-fw fa-xs"></i>
-      Show past events
-    <% end %>
-
-    <%= button_tag class: "text-sm text-paper-600 cursor-pointer whitespace-nowrap",
-          id: "hide_past_events",
-          onclick: "document.body.classList.remove('show-past-events');" do %>
-      <i class="fa-regular fa-chevron-up fa-fw fa-xs"></i>
-      Hide past events
-    <% end %>
-  </div>
 </nav>
