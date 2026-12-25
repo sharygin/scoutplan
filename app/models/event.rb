@@ -131,6 +131,7 @@ class Event < ApplicationRecord
 
   acts_as_taggable_on :tags
   acts_as_taggable_tenant :unit_id
+  include UnitTaggable
 
   delegate :next_season_starts_at, :next_season_ends_at, to: :unit
 

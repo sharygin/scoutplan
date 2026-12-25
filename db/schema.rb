@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_24_100000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_25_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -739,6 +739,16 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_24_100000) do
     t.boolean "contactable", default: false, null: false
   end
 
+  create_table "unit_tags", force: :cascade do |t|
+    t.string "color"
+    t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.bigint "unit_id", null: false
+    t.datetime "updated_at", null: false
+    t.index "unit_id, lower((name)::text)", name: "index_unit_tags_on_unit_id_and_lower_name", unique: true
+    t.index ["unit_id"], name: "index_unit_tags_on_unit_id"
+  end
+
   create_table "units", force: :cascade do |t|
     t.string "name"
     t.string "location"
@@ -821,4 +831,5 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_24_100000) do
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "taggings", "tags"
+  add_foreign_key "unit_tags", "units"
 end

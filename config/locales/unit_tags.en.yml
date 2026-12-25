@@ -1,0 +1,66 @@
+en:
+  activerecord:
+    errors:
+      models:
+        unit_tag:
+          attributes:
+            name:
+              no_commas_or_quotes: "can't have commas or quotes"
+              taken: "is already a tag"
+  unit_tags:
+    title: "Tags"
+    back: "Back to tags"
+    new: "New tag"
+    add: "Add tag"
+    edit: "Edit tag"
+    edit_named: "Edit %{name}"
+    select: "Select"
+    selected: "selected"
+    name: "Name"
+    color: "Color"
+    merge: "Merge"
+    merge_title: "Merge these tags into one?"
+    merge_hint: "Everything that has any of them will have this one instead. This can't be undone."
+    twin: "There's already a tag called “%{name}”. Merge “%{old}” into it?"
+    delete: "Delete"
+    delete_title: "Delete these tags?"
+    delete_named: "Delete “%{name}”?"
+    delete_hint: "They come off every member, event and document that has them. This can't be undone."
+    delete_one_hint: "It comes off every member, event and document that has it. This can't be undone."
+    empty: "No tags yet. Tags label members, events and documents."
+    only_admins_create: "Only admins can create new tags"
+    only_admins_create_hint: "When this is off, anyone can create one while tagging something they can edit."
+    colors:
+      automatic: "Automatic"
+      red: "Red"
+      orange: "Orange"
+      amber: "Amber"
+      lime: "Lime"
+      green: "Green"
+      teal: "Teal"
+      sky: "Sky"
+      blue: "Blue"
+      indigo: "Indigo"
+      purple: "Purple"
+      pink: "Pink"
+      gray: "Gray"
+    usage:
+      none: "Not used"
+      members:
+        one: "1 member"
+        other: "%{count} members"
+      events:
+        one: "1 event"
+        other: "%{count} events"
+      documents:
+        one: "1 document"
+        other: "%{count} documents"
+    notices:
+      created: "Added the tag %{name}"
+      updated: "Saved the tag %{name}"
+      deleted:
+        one: "Tag deleted"
+        other: "%{count} tags deleted"
+      merged: "Merged %{count} tags into %{name}"
+      pick_two: "Pick at least two tags to merge"
+      creation: "Your tag setting has been saved"

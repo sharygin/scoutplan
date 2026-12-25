@@ -1,4 +1,4 @@
-- colors = colors_from_string(tag_name)
+- colors = tag_colors(tag_name)
 
 div.pl-2.pr-1.py-1.rounded.flex.flex-row.gap-2(style="background-color: #{colors[200]}; color: #{colors[800]}" class="#{visible ? '' : 'hidden'}" id="tag_label_#{tag_name.parameterize.underscore}" data-value="#{tag_name.parameterize.underscore}")
   = tag_name

@@ -7,7 +7,7 @@ section.pt-2
       | Tags
 
   - event.tags.each do |tag|
-    - colors = colors_from_string(tag.name)
+    - colors = tag_colors(tag.name)
 
     .font-medium.inline-block.whitespace-nowrap.rounded.px-2.py-1.mr-1.mb-1.text-xs(style="background-color: #{colors[100]}; color:#{colors[800]};")
       i.fa-regular.fa-tag

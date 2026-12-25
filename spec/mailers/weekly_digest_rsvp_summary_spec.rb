@@ -74,7 +74,7 @@ RSpec.describe WeeklyDigestMailer, type: :mailer do
 
   it "only counts events the member is allowed to see" do
     all_rsvps!(reader)
-    hike.update!(tag_list: ["Venturing"])
+    hike.update!(status: "draft")
 
     expect(unit.digest_rsvp_event_ids_for(reader)).to contain_exactly(campout.id)
   end

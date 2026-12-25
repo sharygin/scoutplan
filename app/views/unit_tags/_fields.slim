@@ -1,0 +1,17 @@
+article.py-3
+  = f.label :name, t("unit_tags.name"), class: "block font-semibold mb-1"
+  = f.text_field :name, class: "bg-white border border-paper-400 rounded p-2 w-full", autocomplete: "off", autofocus: true, required: true, maxlength: 100
+
+article.py-3
+  p.font-semibold.mb-2 = t("unit_tags.color")
+  .flex.flex-row.flex-wrap.gap-2
+    - [nil, *UnitTag::COLORS.keys].each do |color|
+      - colors = color ? preset_tag_colors(color) : nil
+      - name = t("unit_tags.colors.#{color || "automatic"}")
+      label.cursor-pointer(title=name)
+        = f.radio_button :color, color.to_s, checked: f.object.color == color, class: "peer sr-only", "aria-label": name
+        - if color
+          span.flex.items-center.justify-center.h-9.w-9.rounded-full.border-2.border-transparent(class="peer-checked:border-stone-800 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500" style="background-color: #{colors[200]}; color: #{colors[800]}")
+            i.fa-solid.fa-tag
+        - else
+          span.flex.items-center.h-9.px-3.rounded-full.border-2.border-stone-300.text-sm(class="peer-checked:border-stone-800 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500") = name

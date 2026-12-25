@@ -23,6 +23,7 @@ span.text-xs.font-bold.whitespace-nowrap.flex.flex-row.gap-1
   - when "youth"
     .inline-block.bg-sky-100.text-sky-700.px-2.py-1.rounded-md Youth
 
-  - unit_membership.tags.map do |tag|
-    .inline-block.py-1.px-2.border.rounded-md
+  - unit_membership.tags.each do |tag|
+    - colors = tag_colors(tag.name)
+    .inline-block.py-1.px-2.rounded-md(style="background-color: #{colors[100]}; color: #{colors[800]}")
       = tag.name

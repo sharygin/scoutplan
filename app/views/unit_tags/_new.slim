@@ -1,0 +1,16 @@
+section.fixed.backdrop-blur-md.inset-0.pt-16.px-4.z-20(class="bg-black/50" role="dialog" aria-labelledby="new_tag_title" data-open="true" data-controller="modal")
+  .max-w-lg.mx-auto.bg-white.rounded-lg.drop-shadow-overhead
+    header.flex.flex-row.justify-between.border-b.px-6.py-3.text-stone-500
+      h1#new_tag_title = t("unit_tags.new")
+      button.flex.items-center.w-6.h-6.-mr-2.rounded.cursor-pointer.hover:bg-stone-100.hover:text-stone-800(type="button" title=t("global.cancel") data-action="modal#close")
+        i.fa-regular.fa-times.fa-fw
+
+    = form_with model: [current_unit, @tag], url: unit_unit_tags_path(current_unit), data: { turbo_frame: "_top" } do |f|
+      .px-6.py-2.text-sm
+        - if @tag.errors.any?
+          p.pt-2.text-red-600(role="alert") = @tag.errors.full_messages.to_sentence
+        = render "fields", f: f
+
+      footer.border-t.px-6.py-3.flex.flex-row.justify-end.gap-2.text-sm
+        button.px-4.py-2.rounded.font-medium.cursor-pointer.hover:bg-stone-100(type="button" data-action="modal#close") = t("global.cancel")
+        = f.submit t("unit_tags.add"), class: "rounded bg-brand-500 hover:bg-brand-600 text-white px-4 py-2 font-medium cursor-pointer"

@@ -4,7 +4,8 @@ class Document < ApplicationRecord
   has_one_attached :file
 
   acts_as_taggable_on :document_tags
-  acts_as_taggable_tenant :documentable_id
+  acts_as_taggable_tenant :tags_unit_id
+  include UnitTaggable
 
   scope :by_date, -> { order(document_date: :desc) }
 
@@ -24,5 +25,18 @@ class Document < ApplicationRecord
 
   def set_document_date
     self.document_date = Time.zone.now if document_date.nil?
+  end
+
+  # The unit itself, or that of the event or RSVP this is attached to
+  def unit_for_tags
+    case documentable
+    when Unit then documentable
+    when EventRsvp then documentable.event.unit
+    else documentable&.unit
+    end
+  end
+
+  def tags_unit_id
+    unit_for_tags&.id
   end
 end
