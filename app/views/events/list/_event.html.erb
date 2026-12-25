@@ -13,7 +13,7 @@
     data-controller="clickable-row"
     data-clickable-row-url-value="<%= unit_event_path(current_unit, event) %>"
     data-action="click->clickable-row#navigate"
-    id="<%= dom_id(event) %>">
+    id="<%= dom_id(event, local_assigns[:my_rsvps] && :my_rsvps) %>">
 
   <p class="flex items-baseline gap-x-1.5 text-stone-500">
     <span class="font-semibold text-stone-900 whitespace-nowrap"><%= event.starts_at.strftime("%b") %> <%= event.dates_to_s %></span>
@@ -50,7 +50,9 @@
     </div>
   <% end %>
 
-  <% if !event.cancelled? && event.requires_rsvp? %>
+  <% if local_assigns[:my_rsvps] %>
+    <%= render "events/my_rsvps/family", event: event %>
+  <% elsif !event.cancelled? && event.requires_rsvp? %>
     <% if EventPolicy.new(current_member, event).rsvps? && params[:list_view] != "member" %>
       <%= render "events/list/organize", event: event, dashboard: rsvp_tally.for(event) %>
     <% elsif !event.past? %>

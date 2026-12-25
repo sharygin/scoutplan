@@ -1,6 +1,6 @@
 = turbo_frame_tag "main"
   header.sticky.top-0.bg-paper-50.z-10
-    .px-6.py-4.flex.flex-wrap.justify-between.items-center.gap-3.border-b.border-paper-300
+    .schedule-gutter.py-4.flex.flex-wrap.justify-between.items-center.gap-3.border-b.border-paper-300
       div
         p.uppercase.tracking-widest.text-xs.text-paper-700.font-medium.mb-1 Schedule
         h1(class="md:text-3xl font-semibold!")
@@ -20,6 +20,8 @@
     p.rounded.bg-paper-100.text-paper-700.w-3/4.mx-auto.p-6.mt-8.text-center
       = t("events.my_rsvps.empty")
   - else
-    ol#my_rsvps.bg-white.divide-y.divide-paper-300.border-b.border-paper-300
-      - @events.each do |event|
-        = render partial: "event_rsvp", locals: { event: event }
+    / the Schedule's cards, each with the family's answers in place of the Schedule's summary
+    section(class="@container")
+      ol#my_rsvps(class="grid items-start gap-x-5 gap-y-4 max-md:px-4 md:schedule-gutter pt-2 pb-8 @min-[40rem]:grid-cols-2 @min-[60rem]:grid-cols-3")
+        - @events.group_by { |event| event.starts_at.in_time_zone(current_unit.time_zone).to_date.beginning_of_month }.each do |month, events|
+          = render "events/list/event_month", month: month, events: events, presenter: EventPresenter.new, rsvp_tally: nil, my_rsvps: true

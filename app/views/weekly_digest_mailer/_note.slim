@@ -1,12 +1,8 @@
 / Admin-written note from Settings > Automated messages > Weekly newsletters
-table(width="100%" cellpadding=0 cellspacing=0 role="presentation" style="margin: 0 0 32px;")
-  tr
-    td
-      = render "heading", title: t("weekly_digest_mailer.announcements")
-      - if @digest_note_draft
-        / Preview or test of an unsaved note
-        p(style="margin: 0 0 8px;")
-          span(style="display: inline-block; padding: 2px 8px; border-radius: 9999px; background-color: #f59e0b; color: #fff; font-size: 12px; font-weight: bold; letter-spacing: 0.05em;")
-            = t("settings.labels.digest_note_draft")
-      div(style="font-size: 16px; line-height: 1.5;")
-        == @digest_note_html
+- if @digest_note_draft
+  / Preview or test of an unsaved note
+  p(style="margin: 0 0 8px;")
+    span(style="display: inline-block; padding: 2px 8px; border-radius: 4px; background-color: #f59e0b; color: #fff; font-size: 12px; font-weight: bold; letter-spacing: 0.05em;")
+      = t("settings.labels.digest_note_draft")
+div(style="margin: 0 0 14px;")
+  == @digest_note_html

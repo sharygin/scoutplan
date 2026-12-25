@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class WeeklyDigestMailer < ApplicationMailer
-  layout "even_more_basic_mailer"
+  layout "basic_mailer"
 
   before_action :setup
 
@@ -23,7 +23,6 @@ class WeeklyDigestMailer < ApplicationMailer
     Time.zone = unit.time_zone
     @upcoming_events = unit.digest_events
     @rsvp_event_ids = @recipient.is_a?(UnitMembership) ? unit.digest_rsvp_event_ids_for(@recipient) : Set.new
-    @organized_event_ids = @recipient.is_a?(UnitMembership) ? @recipient.event_organizers.pluck(:event_id).to_set : Set.new
     @digest_note_html = params[:digest_note_html]
     @digest_note_draft = params[:digest_note_draft]
   end

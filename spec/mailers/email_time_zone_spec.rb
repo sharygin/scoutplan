@@ -15,7 +15,7 @@ RSpec.describe "Time zones in email", type: :mailer do
   it "gives a reminder's times in the unit's zone" do
     body = EventReminderMailer.with(recipient: member, event: event).event_reminder_notification.html_part.decoded
 
-    expect(body).to include("10:00 PM", "11:00 AM")
+    expect(body).to include("10 PM–11 AM")
     expect(body).not_to include("2:00 PM")
   end
 

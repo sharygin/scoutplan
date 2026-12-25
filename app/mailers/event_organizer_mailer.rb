@@ -15,6 +15,7 @@ class EventOrganizerMailer < ScoutplanMailer
     @unit   = @event.unit
     @member = @event_organizer.unit_membership
     @user   = @member.user
+    @card   = MailEventCard.new(@event, @member)
   end
 
   def subject

@@ -40,12 +40,19 @@ RSpec.describe RsvpLastCallJob, type: :job do
     expect(recipients).not_to include(parent, youth, sibling)
   end
 
+  it "sends nothing when the unit has switched last calls off" do
+    unit.settings(:communication).update!(rsvp_last_call: "false")
+    expect(RsvpLastCallNotifier).not_to receive(:with)
+
+    described_class.new.perform(event.id)
+  end
+
   it "names only the members who haven't answered" do
     answer(sibling)
     mail = RsvpLastCallMailer.with(recipient: parent, event: Event.find(event.id)).rsvp_last_call_notification
 
     [mail.html_part, mail.text_part].each do |part|
-      expect(part.body.decoded).to include("we haven't heard about #{youth.first_name}.")
+      expect(part.body.decoded).to include("We still need an answer for #{youth.first_name},")
     end
   end
 end

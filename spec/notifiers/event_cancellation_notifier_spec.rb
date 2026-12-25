@@ -14,7 +14,7 @@ RSpec.describe EventCancellationNotifier do
     mail = EventMailer.with(@params.merge(recipient: @member)).cancellation_email
     expect(mail.subject).to eq("#{@unit.name} Graymoor Cancelled")
     expect(mail.to).to eq([@member.email])
-    expect(mail.text_part.body.decoded).to include("Graymoor on October 16 has been cancelled.")
+    expect(mail.text_part.body.decoded).to include("Graymoor on Friday, October 16 has been cancelled.")
     expect(mail.text_part.body.decoded).to include("Rained out")
   end
 

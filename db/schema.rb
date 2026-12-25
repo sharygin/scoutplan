@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_22_100000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_24_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -329,6 +329,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_22_100000) do
     t.datetime "rsvps_updated_at"
     t.string "online_url"
     t.boolean "medical_forms_required", default: false, null: false
+    t.boolean "rsvp_confirmations", default: false, null: false
     t.index ["token"], name: "index_events_on_token", unique: true
     t.index ["unit_id"], name: "index_events_on_unit_id"
   end

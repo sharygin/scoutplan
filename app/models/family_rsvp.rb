@@ -70,6 +70,19 @@ class FamilyRsvp
     active_family_members.reject { |member| event_rsvps.map(&:unit_membership_id).include?(member.id) }
   end
 
+  # Who to list: everyone active, anyone else in the family who has answered, and at least the member
+  def shown_members
+    shown = family_members.select { |member| member.status_active? || member.rsvp }
+    shown.presence || family_members.first(1)
+  end
+
+  # What the button on a card should offer: :respond, :complete (some have answered) or :change
+  def action
+    return :respond if event_rsvps.none?
+
+    unanswered_members.any? ? :complete : :change
+  end
+
   def any_accepted?
     responses = event_rsvps.map(&:response)
     return true if responses.include? "accepted"

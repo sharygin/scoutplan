@@ -1,0 +1,4 @@
+div(style="margin-top: 22px; padding-top: 12px; border-top: 1px solid #{mail_color(:line)}; font-size: 13px; color: #{mail_color(:muted)};")
+  = magic_link_to(recipient, t("mail_footer.schedule", unit: unit.name), unit_events_url(unit), style: mail_link_style)
+  br
+  = t("mail_footer.reason", unit: unit.name)

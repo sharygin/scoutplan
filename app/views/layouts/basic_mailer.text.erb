@@ -1,1 +1,7 @@
-<%= yield %>
+<%= yield.to_s.strip %>
+<% if @recipient.is_a?(UnitMembership) && @unit.present? -%>
+
+--
+<%= t("mail_footer.schedule", unit: @unit.name) %>: <%= magic_url_for(@recipient, unit_events_url(@unit)) %>
+<%= t("mail_footer.reason", unit: @unit.name) %>
+<% end -%>

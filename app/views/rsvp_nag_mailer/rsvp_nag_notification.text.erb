@@ -1,0 +1,3 @@
+<%= t(".body", name: @recipient.first_name, event: @event.title) %><%= " #{t(".missing", names: member_list(@unanswered, @recipient))}" if @card.action == :complete %>
+
+<%= render "mailer_components/event_card", card: @card, family: true %>

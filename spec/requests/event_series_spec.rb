@@ -222,7 +222,7 @@ describe "a weekly series", type: :request do
       expect(events.map { |event| event.reload.status }).to eq(%w[published cancelled cancelled cancelled])
       expect(EventCancellationNotifier.last.notifications.map(&:recipient)).to eq([member])
       mail = EventMailer.with(EventCancellationNotifier.last.params.merge(recipient: member)).cancellation_email
-      expect(mail.text_part.decoded).to include("Meeting on November 1 and the 2 events after it in the series have been cancelled.")
+      expect(mail.text_part.decoded).to include("Meeting on Monday, November 1 and the 2 events after it in the series have been cancelled.")
     end
   end
 end

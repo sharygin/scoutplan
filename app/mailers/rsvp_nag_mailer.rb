@@ -2,6 +2,7 @@ class RsvpNagMailer < ApplicationMailer
   layout "basic_mailer"
 
   helper ApplicationHelper
+  helper GrammarHelper
 
   attr_reader :recipient, :event, :unit
 
@@ -17,6 +18,8 @@ class RsvpNagMailer < ApplicationMailer
     @recipient = params[:recipient]
     @event = params[:event]
     @unit = @event.unit
+    @card = MailEventCard.new(@event, @recipient)
+    @unanswered = @card.family_rsvp.unanswered_members.map(&:member)
   end
 
   def subject

@@ -6,7 +6,7 @@ class ApplicationMailer < ActionMailer::Base
   layout "mailer"
   before_action :set_time_zone
 
-  helper MagicLinksHelper
+  helper MagicLinksHelper, MailerStyleHelper, RsvpClosesHelper
 
   # Dates and times read as they do on the unit's own pages. Mail that isn't about a unit, such as
   # a sign-in link, keeps the default.

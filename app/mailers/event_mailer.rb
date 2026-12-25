@@ -3,10 +3,12 @@
 # The Mailer class for sending email relating to specific events
 #
 class EventMailer < ScoutplanMailer
+  layout -> { (action_name == "cancellation_email") ? "basic_mailer" : "mailer" }
+
   # Delivered by EventCancellationNotifier. The event may already be deleted, so it works from the
   # title and start time captured at cancellation instead of the record.
   def cancellation_email
-    @member = params[:recipient]
+    @member = @recipient = params[:recipient]
     @unit = @member.unit
     @title = params[:title]
     @starts_at = params[:starts_at].in_time_zone(@unit.time_zone)

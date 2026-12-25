@@ -1,0 +1,74 @@
+en:
+  # The event card in emails and the wording shared by the automated messages (#75). What sends
+  # each message is listed in docs/messages.md.
+  mail_event_card:
+    going: "%{count} going"
+    declined: "%{count} declined"
+    pending: "%{count} pending"
+    still_needed: "still needed: %{jobs}"
+    organizer: "Organizer"
+    dashboard: "Dashboard"
+    cost: "Cost: %{cost}"
+    headcount: "Needs more people to go ahead."
+    calendar: "Add to your calendar (.ics)"
+    approve: "Approve"
+    text:
+      respond: "RSVP: %{url}"
+      complete: "Finish your RSVP: %{url}"
+      change: "Change your RSVP: %{url}"
+      approve: "Approve the RSVP: %{url}"
+      details: "Details: %{url}"
+      dashboard: "Dashboard: %{url}"
+      calendar: "Add to your calendar (.ics): %{url}"
+  rsvp_closes:
+    today: "Closes %{date} (today)"
+    one: "Closes %{date} (1 day)"
+    other: "Closes %{date} (%{count} days)"
+  mail_footer:
+    schedule: "View the full %{unit} schedule"
+    reason: "You're receiving this because you're an active member of %{unit}. The links in this email are personalized to you. Please don't forward this email or share the links with others."
+  rsvp_nag_mailer:
+    rsvp_nag_notification:
+      body: "Hi, %{name}, we're making plans for the %{event}. Can you let us know your plans?"
+      missing: "We still need an answer for %{names}."
+  rsvp_last_call_mailer:
+    rsvp_last_call_notification:
+      body: "Hi, %{name}, RSVPs for the %{event} close %{when}. We still need an answer for %{names}, even if it's no."
+  event_rsvp_confirmation_mailer:
+    event_rsvp_confirmation:
+      received: "Hi, %{name}, we've received your RSVP."
+      received_from: "Hi, %{name}, %{respondent} has sent your RSVP."
+      received_for: "Hi, %{name}, we've received %{member}'s RSVP."
+      you:
+        accepted_html: "You <b>are going</b> to the %{event}."
+        accepted_pending_html: "You'd like to go to the %{event}."
+        declined_html: "You are <b>not going</b> to the %{event}."
+        declined_pending_html: "You don't plan to go to the %{event}."
+      other:
+        accepted_html: "%{member} <b>is going</b> to the %{event}."
+        accepted_pending_html: "%{member} would like to go to the %{event}."
+        declined_html: "%{member} is <b>not going</b> to the %{event}."
+        declined_pending_html: "%{member} doesn't plan to go to the %{event}."
+      approve: "This RSVP is tentative until you approve it."
+      approve_with: "This RSVP is tentative until you or %{others} approves it."
+      wait: "This RSVP is tentative until %{approvers} approves it. We've let them know, and we'll tell you when it's approved."
+      depart: "Depart from %{place}."
+      arrive: "Arrive at %{place}."
+      questions: "Questions? Contact %{contacts}."
+      questions_html: "Questions? Contact %{contacts}."
+  event_organizer_mailer:
+    assignment_email:
+      body_by_html: "Hi, %{name}, %{by} has made you an <b>organizer</b> of this event."
+      body_html: "Hi, %{name}, you've been made an <b>organizer</b> of this event."
+      dashboard: "The dashboard shows who's coming, and you can change RSVPs."
+      jobs: "If jobs are enabled, you must confirm volunteers."
+  user_mailer:
+    session_email:
+      heading: "Your sign-in link"
+      body: "Here's the sign-in link you asked for."
+      button: "Sign in to Scoutplan"
+      note: "The link is personalized for you and is valid for one hour. Please don't forward this email or share the link."
+    new_user_email:
+      heading: "Your verification code"
+      body: "Enter this code in your open browser to sign in:"
+      note: "Your code expires shortly and is uniquely yours. Please don't forward or share it with anyone else."

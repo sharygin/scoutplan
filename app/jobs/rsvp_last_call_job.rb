@@ -24,6 +24,6 @@ class RsvpLastCallJob < ApplicationJob
   end
 
   def should_run?
-    event.rsvp_open?
+    event.unit.rsvp_last_calls? && event.rsvp_open?
   end
 end

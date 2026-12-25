@@ -114,6 +114,14 @@ describe "unit settings", type: :feature do
         expect(@unit.settings(:communication).rsvp_nag).to be_truthy
       end
 
+      it "saves the last call switch, inside the RSVP prompts box" do
+        visit unit_automated_messages_path(@member.unit)
+        within("article", text: "RSVP prompts") { find("#settings_communication_rsvp_last_call", visible: false).click }
+        click_button I18n.t("settings.buttons.save")
+
+        expect(Unit.find(@unit.id).rsvp_last_calls?).to be(false)
+      end
+
       it "saves digest settings" do
         expect(@unit.settings(:communication).digest).to be_falsey
         expect(@unit.tasks.count).to eq(0)

@@ -1,0 +1,3 @@
+<%= t(".body", name: @recipient.first_name, event: @event.title, when: string_for_time_internal_from_day(@event.rsvp_closes_at), names: member_list(@unanswered, @recipient)) %>
+
+<%= render "mailer_components/event_card", card: @card, family: true %>

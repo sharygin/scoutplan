@@ -57,7 +57,7 @@ class Unit < ApplicationRecord
 
   has_settings class_name: "UnitSettings" do |s|
     s.key :appearance, defaults: {main_color: "#003F87"}
-    s.key :communication, defaults: {config_timestamp: nil, digest: true, rsvp_nag: "true", event_reminders: true,
+    s.key :communication, defaults: {config_timestamp: nil, digest: true, rsvp_nag: "true", rsvp_last_call: "true", event_reminders: true,
                                      digest_note_keep: "false",
                                      digest_day_of_week: SendWeeklyDigestJob::DEFAULT_DAY_OF_WEEK,
                                      digest_hour_of_day: SendWeeklyDigestJob::DEFAULT_HOUR_OF_DAY,
@@ -167,6 +167,11 @@ class Unit < ApplicationRecord
 
   def digest_horizon_end
     Time.use_zone(time_zone) { (digest_horizon_days - 1).days.from_now.end_of_day }
+  end
+
+  # Whether to remind those who haven't answered just before an event's RSVPs close (#75)
+  def rsvp_last_calls?
+    settings(:communication).rsvp_last_call.to_s == "true"
   end
 
   def keep_digest_note?

@@ -15,7 +15,7 @@ describe EventJobMailer do
 
     expect(mail.to).to eq([member.email])
     expect(mail.subject).to eq("[#{event.unit.name}] You're on as Driver for Wreath Sale")
-    expect(mail.html_part.body.to_s).to include("has confirmed you as <b>Driver</b> for <b>Wreath Sale</b>")
-    expect(mail.text_part.body.to_s).to include("has confirmed you as Driver for Wreath Sale")
+    expect(mail.html_part.body.to_s).to include("has confirmed you as <b>Driver</b> for this event")
+    expect(mail.text_part.body.to_s).to include("has confirmed you as Driver for this event")
   end
 end

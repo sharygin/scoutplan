@@ -7,7 +7,9 @@ class EventJobMailer < ScoutplanMailer
     @event = @job.event
     @unit = @event.unit
     @recipient = params[:recipient]
-    @user = @signup.unit_membership.user
+    @member = @signup.unit_membership
+    @user = @member.user
+    @card = MailEventCard.new(@event, @member, tally: false)
 
     mail(to: @user.email, from: unit_from_address_with_name, reply_to: @event.email,
       subject: t(".subject", unit: @unit.name, job: @job.name, event: @event.title))

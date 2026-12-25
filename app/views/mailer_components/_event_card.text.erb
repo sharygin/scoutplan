@@ -1,0 +1,32 @@
+<%# The plain-text event card; same locals as the HTML one -%>
+<% event = card.event
+   family = event.requires_rsvp? && (local_assigns[:family] == :answered ? card.family_rsvp.event_rsvps.any? : local_assigns[:family])
+   action = local_assigns.fetch(:actions, true) && card.action
+   rsvp_url = unit_event_url(event.unit, event, variation: "rsvp") -%>
+<%= event.title %>
+<%= [card.dates, card.times].compact.join(", ") %>
+<% if card.location -%>
+<%= card.location %>
+<% end -%>
+<% if local_assigns[:description].present? -%>
+<%= description %>
+<% end -%>
+<% card.notes.each do |note| -%>
+<%= note %>
+<% end -%>
+<% if family -%>
+<%= card.family_rsvp.shown_members.map { |member| "#{mail_response(member).first} #{member.display_first_name}" }.join("   ") %>
+<% end -%>
+<% if action -%>
+<%= rsvp_closes_label(event) %>
+<%= t("mail_event_card.text.#{local_assigns[:approve] ? "approve" : action}", url: magic_url_for(card.member, rsvp_url)) %>
+<% else -%>
+<%= "#{t("events.my_rsvps.closed")}\n" if local_assigns.fetch(:actions, true) && card.closed? -%>
+<%= t("mail_event_card.text.details", url: magic_url_for(card.member, unit_event_url(event.unit, event))) %>
+<% end -%>
+<% if card.tally? -%>
+<%= "#{t("mail_event_card.organizer")}: " if card.organizer? %><%= card.tally %>
+<%= t("mail_event_card.text.dashboard", url: magic_url_for(card.member, dashboard_unit_event_url(event.unit, event))) %>
+<% elsif card.organizer? -%>
+<%= t("mail_event_card.organizer") %>
+<% end -%>
