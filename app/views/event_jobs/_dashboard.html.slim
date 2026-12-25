@@ -4,47 +4,45 @@
 section#event_jobs_dashboard.shrink-0.px-4.pt-0.pb-3.border-b.border-stone-200.text-sm
   h3.sr-only = t("event_jobs.dashboard.heading")
 
-  .grid.grid-cols-1.md:grid-cols-2.gap-x-8
-    - event.event_jobs.includes(signups: { unit_membership: :user }).each do |job|
-      .pt-3(id=dom_id(job))
-        .flex.flex-row.justify-between.items-baseline.gap-2
-          h4.font-medium = job.name
-          p.text-xs
-            span(class=(job.filled? ? "text-lime-700 font-medium" : "text-amber-700 font-medium"))
-              - if job.filled?
-                i.fa-solid.fa-circle-check.mr-1
-              = t("event_jobs.dashboard.confirmed_count", count: job.confirmed_count, needed: job.needed)
-            - if job.volunteered_count.positive? || !job.filled?
-              span.text-stone-400 = " · #{t("event_jobs.dashboard.volunteered_count", count: job.volunteered_count)}"
+  / One job per row: its name, how many it has, then everyone on it
+  - event.event_jobs.includes(signups: { unit_membership: :user }).each do |job|
+    .pt-2.flex.flex-wrap.items-center.gap-x-2.gap-y-1(id=dom_id(job))
+      h4.font-medium = job.name
+      p.text-xs
+        span(class=(job.filled? ? "text-lime-700 font-medium" : "text-amber-700 font-medium"))
+          - if job.filled?
+            i.fa-solid.fa-circle-check.mr-1
+          = t("event_jobs.dashboard.confirmed_count", count: job.confirmed_count, needed: job.needed)
+        - if job.volunteered_count.positive? || !job.filled?
+          span.text-stone-500 = " · #{t("event_jobs.dashboard.volunteered_count", count: job.volunteered_count)}"
 
-        .flex.flex-wrap.items-center.gap-1.5.mt-2
-          - job.confirmed_signups.each do |signup|
-            = button_to unit_event_job_signup_path(event.unit, event, signup), method: :patch, params: { confirmed: false },
-                        class: "inline-flex items-center gap-1 px-2 py-1 rounded border border-fuchsia-300 bg-fuchsia-50 text-fuchsia-800 font-medium hover:line-through",
-                        title: t("event_jobs.dashboard.unconfirm", name: signup.unit_membership.display_name),
-                        form: { data: { turbo_stream: true } } do
-              i.fa-solid.fa-check.fa-fw.text-xs
-              = signup.unit_membership.display_name
+      - job.confirmed_signups.each do |signup|
+        = button_to unit_event_job_signup_path(event.unit, event, signup), method: :patch, params: { confirmed: false },
+                    class: "inline-flex items-center gap-1 h-6 px-1.5 py-0 rounded border border-fuchsia-300 bg-fuchsia-50 text-fuchsia-800 font-medium hover:line-through",
+                    title: t("event_jobs.dashboard.unconfirm", name: signup.unit_membership.display_name),
+                    form: { data: { turbo_stream: true } } do
+          i.fa-solid.fa-check.fa-xs
+          = signup.unit_membership.display_name
 
-          - job.volunteered_signups.each do |signup|
-            span.inline-flex.items-center.gap-2.px-2.py-1.rounded.border.border-dashed.border-stone-300.text-stone-700
-              = signup.unit_membership.display_name
-              = button_to t("event_jobs.dashboard.confirm"), unit_event_job_signup_path(event.unit, event, signup),
-                          method: :patch, params: { confirmed: true },
-                          class: "text-brand-600 font-medium underline hover:text-brand-800",
-                          form: { data: { turbo_stream: true }, class: "inline" }
+      - job.volunteered_signups.each do |signup|
+        span.inline-flex.items-center.gap-1.5.h-6.px-1.5.rounded.border.border-dashed.border-stone-400.text-stone-700
+          = signup.unit_membership.display_name
+          = button_to t("event_jobs.dashboard.confirm"), unit_event_job_signup_path(event.unit, event, signup),
+                      method: :patch, params: { confirmed: true },
+                      class: "text-brand-600 font-medium underline hover:text-brand-800",
+                      form: { data: { turbo_stream: true }, class: "inline" }
 
-          - candidates = going.select { |member| job.open_to?(member) && job.signup_for(member).nil? }
-          - if candidates.any?
-            / In the panel rather than floating over it, so that the lists below never cover it
-            details(class="open:w-full")
-              summary.w-fit.list-none.cursor-pointer.px-2.py-1.text-stone-500.hover:text-stone-900
-                i.fa-regular.fa-plus.mr-1
-                = t("event_jobs.dashboard.assign")
-              = form_with url: unit_event_job_signups_path(event.unit, event), data: { turbo_stream: true },
-                          class: "mt-1 max-w-sm flex flex-row gap-2" do
-                = hidden_field_tag :event_job_id, job.id, id: nil
-                = select_tag :unit_membership_id, options_for_select(candidates.sort_by(&:display_name).map { |m| [m.display_name, m.id] }),
-                             prompt: t("event_jobs.dashboard.assign_prompt"), required: true, id: nil,
-                             class: "grow min-w-0 text-sm rounded border border-stone-300", "aria-label": t("event_jobs.dashboard.assign_prompt")
-                = submit_tag t("event_jobs.dashboard.assign"), class: "px-3 py-1 rounded bg-brand-500 hover:bg-brand-600 text-white font-medium"
+      - candidates = going.select { |member| job.open_to?(member) && job.signup_for(member).nil? }
+      - if candidates.any?
+        / In the panel rather than floating over it, so that the lists below never cover it
+        details(class="open:w-full")
+          summary.w-fit.list-none.cursor-pointer.px-2.py-1.text-stone-500.hover:text-stone-900
+            i.fa-regular.fa-plus.mr-1
+            = t("event_jobs.dashboard.assign")
+          = form_with url: unit_event_job_signups_path(event.unit, event), data: { turbo_stream: true },
+                      class: "mt-1 max-w-sm flex flex-row gap-2" do
+            = hidden_field_tag :event_job_id, job.id, id: nil
+            = select_tag :unit_membership_id, options_for_select(candidates.sort_by(&:display_name).map { |m| [m.display_name, m.id] }),
+                         prompt: t("event_jobs.dashboard.assign_prompt"), required: true, id: nil,
+                         class: "grow min-w-0 text-sm rounded border border-stone-300", "aria-label": t("event_jobs.dashboard.assign_prompt")
+            = submit_tag t("event_jobs.dashboard.assign"), class: "px-3 py-1 rounded bg-brand-500 hover:bg-brand-600 text-white font-medium"
