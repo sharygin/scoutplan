@@ -17,7 +17,7 @@ class EventPolicy < UnitContextPolicy
     return true if admin?
     return true if @event.organizer?(@membership)
 
-    (@event.published? || @event.cancelled?) && tags_match?
+    @event.published? || @event.cancelled?
   end
 
   def index?
@@ -83,15 +83,5 @@ class EventPolicy < UnitContextPolicy
 
   def view_private_attachments?
     organize?
-  end
-
-  private
-
-  # if the event is tagged, does the member possess those tags?
-  def tags_match?
-    return true if @event.tag_list.empty?
-    return true if @membership.nil?
-
-    @membership.tag_list.any? { |tag| @event.tag_list.include?(tag) }
   end
 end
