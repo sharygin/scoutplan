@@ -53,8 +53,19 @@ class ScheduledJobDispatcherJob < ApplicationJob
     end
   end
 
+  # Last calls count back from the day RSVPs close, which can be weeks before the event starts.
+  # Without a closing day they count back from the start.
+  def last_call_candidates
+    dates = (window.first - 2.days)..(window.last + 3.days)
+    events = Event.published.rsvp_required
+
+    events.where(rsvp_closes_at: dates)
+      .or(events.where(rsvp_closes_at: nil, starts_at: dates))
+      .includes(:unit, :event_category)
+  end
+
   def schedule_rsvp_last_calls
-    candidate_events.rsvp_required.find_each do |event|
+    last_call_candidates.find_each do |event|
       run_time = event.last_call_run_time
       next unless run_time && window.cover?(run_time)
 
