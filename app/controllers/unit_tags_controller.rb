@@ -45,11 +45,6 @@ class UnitTagsController < UnitContextController
     redirect_to unit_unit_tags_path(current_unit), notice: notice, alert: alert
   end
 
-  def creation
-    current_unit.settings(:tags).update!(only_admins_create: params.require(:settings)[:only_admins_create].to_s)
-    redirect_to unit_unit_tags_path(current_unit), notice: t("unit_tags.notices.creation")
-  end
-
   private
 
   def merge(tags)
@@ -76,6 +71,6 @@ class UnitTagsController < UnitContextController
   end
 
   def tag_params
-    params.require(:unit_tag).permit(:name, :color).tap { |tag| tag[:color] = tag[:color].presence }
+    params.require(:unit_tag).permit(:name, :color, :icon).transform_values(&:presence)
   end
 end

@@ -4,9 +4,11 @@
 class FamilyPresenter
   include ApplicationHelper
 
-  def initialize(member)
+  # With an event, only those it asks to RSVP count (#61)
+  def initialize(member, event = nil)
     @member = member
     @family = @member.family(include_self: :prepend)
+    @family = @family.select { |relative| event.asks?(relative) } if event
   end
 
   def active

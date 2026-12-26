@@ -1,0 +1,11 @@
+/ On the RSVP form of a group's event, unless everyone in the family is asked: who needs to answer (#61).
+/ locals: event, unit_membership
+- family_rsvp = FamilyRsvp.new(unit_membership, event)
+- asked, others = family_rsvp.active_family_members.partition { |member| event.asks?(member) }
+- if event.for_group? && others.any?
+  .mb-3.p-3.rounded.border.border-stone-200.bg-stone-50.text-stone-700.text-sm.who-is-asked
+    i.fa-solid.fa-user-tag.mr-2(aria-hidden="true")
+    - if asked.empty?
+      = t("event_groups.#{(unit_membership == current_member) ? "not_asked" : "family_not_asked"}", count: event.group_names.size)
+    - else
+      = t("event_groups.requested", names: asked.map { |member| member.display_first_name(current_member) }.to_sentence)

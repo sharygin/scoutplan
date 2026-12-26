@@ -9,7 +9,7 @@ module RsvpHelper
     result = []
     events = member.unit.events.future.published.rsvp_required
     events.each do |event|
-      result << event unless family_rsvps_complete(family_members, event)
+      result << event if event.tells?(member) && !family_rsvps_complete(family_members, event)
     end
     result
   end
@@ -21,6 +21,8 @@ module RsvpHelper
     result = true
 
     family_members.each do |family_member|
+      next unless event.asks?(family_member)
+
       rsvp = event.rsvp_for(family_member)
       result &&= rsvp.present?
     end

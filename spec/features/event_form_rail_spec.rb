@@ -93,7 +93,7 @@ describe "the event form's side rail", type: :feature do
     # empty vs populated is CSS-driven off .rail-chip, so both affordances are
     # always in the markup
     it "gives each named group a prompt and a plus" do
-      ["Location", "Organizers", "Packing lists", "Tags"].each { |group| expect(page).to have_content(group) }
+      ["Location", "Organizers", "Packing lists", "Audience"].each { |group| expect(page).to have_content(group) }
 
       expect(page).to have_css(".rail-group .rail-empty", count: 4, visible: :all)
       expect(page).to have_css(".rail-group .rail-add", count: 4, visible: :all)

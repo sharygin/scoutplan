@@ -19,7 +19,7 @@ css:
   = hidden_field_tag "#{taggable_type}[tag_list][]", "", id: nil
 
   ul.max-h-72.overflow-y-auto#tag_list
-    - current_unit.unit_tags.alphabetical.each do |tag|
+    - tags.each do |tag|
       = render partial: "tags/tag_option", locals: { taggable_type: taggable_type, tag_name: tag.name, checked: taggable.tag_list.include?(tag.name) }
 
   p.p-2.text-stone-500.hidden(data-searchable-list-target="valueNotFoundPrompt")

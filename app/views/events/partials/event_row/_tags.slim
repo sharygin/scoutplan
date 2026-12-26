@@ -4,7 +4,7 @@
   - event.tags.each do |tag|
     - colors = tag_colors(tag.name)
     .font-medium.inline-block.whitespace-nowrap.rounded.px-2.py-1.hidden.md:inline-block(style="background-color:#{colors[200]}; color:#{colors[800]};")
-      i.fa-regular.fa-tag
+      i(class=tag_icon(tag.name))
       |&nbsp;
       = tag
       

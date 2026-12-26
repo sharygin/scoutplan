@@ -1,0 +1,6 @@
+/ In place of the RSVP button on the card of an event that asks nobody in the family (#61). locals: event
+p.text-stone-500
+  = t("event_groups.not_in_group", count: event.group_names.size)
+  - if policy(event).rsvp?
+    = " "
+    = link_to t("event_groups.anyway"), new_unit_event_family_rsvp_path(current_unit, event), class: "underline hover:text-stone-800 whitespace-nowrap", data: { turbo_frame: "modal" }

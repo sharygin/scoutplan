@@ -6,7 +6,7 @@
 # Event#non_respondents, which loads the unit's whole active roster into Ruby to do an Array
 # difference. That is fine on a single event page and ruinous on the agenda list, which renders
 # every event in a ~20-month window. This computes the same figures for a whole collection in
-# four queries, and #for returns an object that quacks like EventDashboard for the tile partial.
+# four queries, and one more when some of the events are for a group (#61), and #for returns an object that quacks like EventDashboard for the tile partial.
 class EventRsvpTally
   Summary = Struct.new(:acceptance_count, :declines_count, :non_respondent_count) do
     def active_count
@@ -36,7 +36,8 @@ class EventRsvpTally
   EMPTY = Summary.new(0, 0, 0).freeze
 
   def initialize(unit, events)
-    @event_ids = Array(events).map(&:id)
+    events = Array(events)
+    @event_ids = events.map(&:id)
     return if @event_ids.empty?
 
     @active_roster = unit.unit_memberships.status_active.count
@@ -49,6 +50,9 @@ class EventRsvpTally
     # event's responders from the active roster only.
     @responded = scope.joins(:unit_membership).merge(UnitMembership.status_active)
                       .distinct.group(:event_id).count(:unit_membership_id)
+
+    @for_groups = events.select(&:for_group?).map(&:id)
+    @group_pending = @for_groups.any? ? count_group_pending(unit) : {}
   end
 
   def for(event)
@@ -57,7 +61,30 @@ class EventRsvpTally
     Summary.new(
       @accepted[event.id]  || 0,
       @declined[event.id]  || 0,
-      [@active_roster - (@responded[event.id] || 0), 0].max
+      pending(event)
     )
+  end
+
+  private
+
+  def pending(event)
+    return @group_pending[event.id] || 0 if @for_groups.include?(event.id)
+
+    [@active_roster - (@responded[event.id] || 0), 0].max
+  end
+
+  # For events with tags, the active members with any of them who haven't answered (Event::Invitees)
+  def count_group_pending(unit)
+    unit.unit_memberships.status_active
+      .joins("JOIN taggings member_taggings ON member_taggings.taggable_id = unit_memberships.id " \
+             "AND member_taggings.taggable_type = 'UnitMembership' AND member_taggings.context = 'tags'")
+      .joins("JOIN tags member_tags ON member_tags.id = member_taggings.tag_id")
+      .joins("JOIN tags event_tags ON lower(event_tags.name) = lower(member_tags.name)")
+      .joins("JOIN taggings event_taggings ON event_taggings.tag_id = event_tags.id " \
+             "AND event_taggings.taggable_type = 'Event' AND event_taggings.context = 'tags'")
+      .where(event_taggings: {taggable_id: @for_groups})
+      .where("NOT EXISTS (SELECT 1 FROM event_rsvps WHERE event_rsvps.unit_membership_id = unit_memberships.id " \
+             "AND event_rsvps.event_id = event_taggings.taggable_id)")
+      .group("event_taggings.taggable_id").distinct.count(:id)
   end
 end

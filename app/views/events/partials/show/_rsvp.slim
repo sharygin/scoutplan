@@ -15,8 +15,11 @@ article#rsvp_section.p-4.bg-stone-100.border.border-stone-200.rounded
   = render partial: "events/partials/show/medical_forms", locals: { event: event }
   = render partial: "event_jobs/still_needed", locals: { event: event } if event.jobs?
 
+  - outside = family_rsvp.action == :anyway
+  p.text-sm = t("event_groups.not_asked", count: event.group_names.size) if outside
+
   table.w-full
-    - family_rsvp.active_family_members.each_with_index do |family_member, index|
+    - (outside ? [] : family_rsvp.shown_members.select(&:status_active?)).each_with_index do |family_member, index|
       - response_glyph = ApplicationHelper::RESPONSE_GLYPHS[family_member.response.to_sym]
       - response_color = ApplicationHelper::RESPONSE_COLORS[family_member.response.to_sym]
       - rsvp = family_rsvp.event_rsvps.find_by(unit_membership_id: family_member.id)
@@ -44,7 +47,10 @@ article#rsvp_section.p-4.bg-stone-100.border.border-stone-200.rounded
   - if event.rsvp_open? && policy(event).rsvp?
     - details_tag_attributes[:open] = "" if params[:variation] == "rsvp"
     = content_tag(:details, details_tag_attributes) do
-      - if family_rsvp.none? || family_rsvp.partial?
+      - if outside
+        summary.cursor-pointer.w-fit.text-sm.underline.text-stone-700.hover:text-stone-900 = t("event_groups.anyway")
+
+      - elsif family_rsvp.none? || family_rsvp.partial?
         summary.cursor-pointer.rounded.p-2.text-center.bg-brand-500.hover:bg-brand-600.text-white.font-medium
           - if family_rsvp.none?
             = "Respond Now"

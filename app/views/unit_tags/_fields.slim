@@ -1,17 +1,35 @@
+/ The fields of a tag, with a preview of it
+- name = f.object.name.presence || t("unit_tags.new")
+- automatic = colors_from_string(name)
+- style = ->(shades) { "background-color: #{shades[100]}; border-color: #{shades[200]}; color: #{shades[800]}" }
+
 article.py-3
   = f.label :name, t("unit_tags.name"), class: "block font-semibold mb-1"
-  = f.text_field :name, class: "bg-white border border-paper-400 rounded p-2 w-full", autocomplete: "off", autofocus: true, required: true, maxlength: 100
+  = f.text_field :name, class: "bg-white border border-paper-400 rounded p-2 w-full", autocomplete: "off", autofocus: true, required: true, maxlength: 100, data: { tag_preview_target: "name", placeholder: t("unit_tags.new") }
 
 article.py-3
   p.font-semibold.mb-2 = t("unit_tags.color")
   .flex.flex-row.flex-wrap.gap-2
     - [nil, *UnitTag::COLORS.keys].each do |color|
       - colors = color ? preset_tag_colors(color) : nil
-      - name = t("unit_tags.colors.#{color || "automatic"}")
-      label.cursor-pointer(title=name)
-        = f.radio_button :color, color.to_s, checked: f.object.color == color, class: "peer sr-only", "aria-label": name
+      - color_name = t("unit_tags.colors.#{color || "automatic"}")
+      label.cursor-pointer(title=color_name)
+        = f.radio_button :color, color.to_s, checked: f.object.color == color, class: "peer sr-only", "aria-label": color_name, data: { style: (style.call(colors) if color) }
         - if color
           span.flex.items-center.justify-center.h-9.w-9.rounded-full.border-2.border-transparent(class="peer-checked:border-stone-800 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500" style="background-color: #{colors[200]}; color: #{colors[800]}")
             i.fa-solid.fa-tag
         - else
-          span.flex.items-center.h-9.px-3.rounded-full.border-2.border-stone-300.text-sm(class="peer-checked:border-stone-800 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500") = name
+          span.flex.items-center.h-9.px-3.rounded-full.border-2.border-stone-300.text-sm(class="peer-checked:border-stone-800 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500") = color_name
+
+article.py-3
+  = f.label :icon, class: "block mb-1" do
+    span.font-semibold = t("unit_tags.icon")
+    span.text-sm.text-stone-600 = " #{t("unit_tags.optional")}"
+  p.mb-2.text-sm.text-stone-600 = t("unit_tags.icon_hint_html", link: link_to("Font Awesome", "https://fontawesome.com/icons", target: "_blank", rel: "noopener", class: "underline"))
+  .flex.flex-row.items-center.gap-2
+    span fa-
+    = f.text_field :icon, class: "bg-white border border-paper-400 rounded p-2 w-40", autocomplete: "off", autocapitalize: "off", spellcheck: false, maxlength: 80, data: { tag_preview_target: "icon" }
+    span.inline-flex.items-center.gap-1.px-2.py-1.rounded.border.text-sm.font-medium.min-w-0(data-tag-preview-target="tag" data-automatic=style.call(automatic) style=style.call(f.object.color ? preset_tag_colors(f.object.color) : automatic))
+      span(data-tag-preview-target="tagIcon")
+        i.fa-regular.fa-fw(class="fa-#{(f.object.icon if f.object.errors[:icon].empty?) || "tag"}")
+      span.truncate(data-tag-preview-target="tagName") = name

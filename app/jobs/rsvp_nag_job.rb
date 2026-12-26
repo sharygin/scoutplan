@@ -25,7 +25,7 @@ class RsvpNagJob < ApplicationJob
 
   def next_needing_rsvp(member)
     events = @unit.events.published.rsvp_required.future.order(:starts_at)
-    events = events.select { |event| event.rsvp_open? && FamilyRsvp.new(member, event).incomplete? }
+    events = events.select { |event| event.rsvp_open? && event.tells?(member) && FamilyRsvp.new(member, event).incomplete? }
     events&.first
   end
 

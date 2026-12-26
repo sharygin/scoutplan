@@ -46,6 +46,19 @@ RSpec.describe "Tag manager", type: :request do
     expect(response.body).to include("is already a tag")
   end
 
+  it "gives a tag an icon, by its name" do
+    as admin
+    post unit_unit_tags_path(unit), params: {unit_tag: {name: "Venturing", icon: " fa-solid fa-Mountain"}}
+    expect(unit.unit_tags.find_by(name: "Venturing").icon).to eq("mountain")
+    as admin
+    get unit_unit_tags_path(unit)
+    expect(response.body).to include("fa-mountain")
+    as admin
+    post unit_unit_tags_path(unit), params: {unit_tag: {name: "Crew", icon: "a\"b"}}
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response.body).to include("should be the name of an icon")
+  end
+
   it "offers to merge when renaming to a tag there already is" do
     other = unit.unit_tags.create!(name: "Hawks", color: "red")
     old = unit.unit_tags.find_by(name: "Hawk Patrol")
@@ -85,22 +98,9 @@ RSpec.describe "Tag manager", type: :request do
       Event.find(event.id).tag_list
     end
 
-    it "lets organizers do so at first" do
+    it "lets organizers do so" do
       expect(tag_event(organizer, ["Hawk Patrol", "New"])).to contain_exactly("Hawk Patrol", "New")
       expect(names).to include("New")
-    end
-
-    it "can be left to admins" do
-      as admin
-      patch creation_unit_unit_tags_path(unit), params: {settings: {only_admins_create: "true"}}
-      expect(tag_event(organizer, ["hawk patrol", "New"])).to eq(["Hawk Patrol"])
-      as organizer
-      get edit_unit_event_path(unit, event)
-      expect(response).to have_http_status(:ok)
-      picker = Nokogiri::HTML(response.body).at_css("#tags_popup")
-      expect(picker.text).to include("Hawk Patrol")
-      expect(picker.at_css("[data-searchable-list-target=newValuePrompt]")).to be_nil
-      expect(tag_event(admin, ["New"])).to eq(["New"])
     end
   end
 end

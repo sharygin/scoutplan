@@ -1,0 +1,3 @@
+/ Who the tags picked in the event form would ask, kept up to date by event-audience (#61). locals: event
+div(data-controller="event-audience" data-event-audience-url-value=(event.persisted? ? unit_event_audience_path(current_unit, event) : audience_unit_events_path(current_unit)))
+  = render "event_audiences/frame", event: event

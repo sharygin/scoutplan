@@ -174,6 +174,7 @@ Rails.application.routes.draw do
       resources :email_invitations, only: [:create]
       resources :event_reminders, path: "reminders", as: "reminders", only: [:create]
       resources :locations, module: :events
+      resource :audience, only: [:show], controller: "event_audiences"
       member do
         get "dashboard", to: "event_dashboard#index", as: "dashboard"
         get "dashboard/history", to: "event_dashboard#history", as: "dashboard_history"
@@ -181,6 +182,7 @@ Rails.application.routes.draw do
         get "organizer_package"
       end
       collection do
+        get "audience", to: "event_audiences#show"
         resource :calendar_subscription, only: [:new], path: "calendar_subscription"
         get "feed/:token", to: "calendar#index", as: "calendar_feed" # ICS link
         get "public",      to: "events#public", as: "public"
@@ -224,7 +226,6 @@ Rails.application.routes.draw do
     resources :unit_tags, path: "settings/tags", except: [:show] do
       collection do
         post :bulk
-        patch :creation
       end
     end
     get "settings/automated_messages", to: "settings#automated_messages", as: "automated_messages"

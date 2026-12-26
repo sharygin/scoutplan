@@ -1,0 +1,26 @@
+= turbo_frame_tag "event_audience", data: { event_audience_target: "frame" } do
+  - if event.for_group?
+    - asked = event.asked_members.includes(:user).sort_by { |member| [member.last_name.to_s, member.first_name.to_s] }
+    - parents = event.told_members - asked
+    - youth, adults = asked.partition(&:youth?)
+    - purpose = event.requires_rsvp? ? "asks" : "for"
+
+    .mt-2.p-2.rounded.border.border-stone-200.bg-white.text-xs.text-stone-700
+      - if asked.empty?
+        = t("event_groups.summary.nobody_#{purpose}_html", count: event.group_names.size)
+      - else
+        - people = [(t("event_groups.summary.scouts_html", count: youth.size) if youth.any?), (t("event_groups.summary.adults_html", count: adults.size) if adults.any?)].compact
+        - whose = adults.any? ? "scouts_parents" : "their_parents"
+        details
+          summary.list-none.cursor-pointer
+            = t("event_groups.summary.#{purpose}#{"_and_#{whose}" if parents.any?}_html", people: safe_join(people, " #{t("event_groups.summary.and")} "), parents: t("event_groups.summary.parents_html", count: parents.size))
+            = " "
+            span.underline.whitespace-nowrap = t("event_groups.summary.see_who")
+          ul.mt-2.space-y-1
+            - asked.each do |member|
+              li = member.full_display_name
+          - if parents.any?
+            p.mt-2.font-semibold = t("event_groups.summary.parents")
+            ul.mt-1.space-y-1
+              - parents.sort_by { |member| [member.last_name.to_s, member.first_name.to_s] }.each do |member|
+                li = member.full_display_name

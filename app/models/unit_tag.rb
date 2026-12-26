@@ -17,10 +17,13 @@ class UnitTag < ApplicationRecord
   belongs_to :unit
 
   normalizes :name, with: ->(name) { name.squish }
+  # "feather", from "fa-feather" or "fa-solid fa-feather" too
+  normalizes :icon, with: ->(icon) { icon.downcase.split.last&.delete_prefix("fa-") }
 
   validates :name, presence: true, length: {maximum: 100}, uniqueness: {scope: :unit_id, case_sensitive: false}
   validates :name, format: {without: /[,"]/, message: :no_commas_or_quotes}
   validates :color, inclusion: {in: COLORS.keys}, allow_nil: true
+  validates :icon, format: {with: /\A[a-z0-9-]+\z/, message: :no_icon_name}, length: {maximum: 50}, allow_nil: true
 
   before_destroy { taggings.each(&:destroy!) }
 
@@ -42,15 +45,22 @@ class UnitTag < ApplicationRecord
         .each_with_object({}) { |((name, type), count), usage| (usage[name] ||= {})[type] = count }
     end
 
+    # What an event's audience can be picked from: all but those that only label documents (#61)
+    def for_audiences(unit)
+      usage = usage(unit)
+      unit.unit_tags.alphabetical.reject { |tag| usage[tag.name.downcase]&.keys == ["Document"] }
+    end
+
     # Turns tags into one with this name, and returns it. A tag that already has the name joins in.
     # A name that isn't valid changes nothing: see the returned tag's errors.
     def merge(unit, tags, name)
       tags = (tags.to_a + unit.unit_tags.named(name).to_a).uniq
       kept = tags.find { |tag| tag.name.casecmp?(name.to_s.squish) } || tags.first
       color = kept.color || tags.filter_map(&:color).first
+      icon = kept.icon || tags.filter_map(&:icon).first
       transaction do
         (tags - [kept]).each { |tag| kept.absorb(tag) }
-        raise ActiveRecord::Rollback unless kept.update(name: name, color: color)
+        raise ActiveRecord::Rollback unless kept.update(name: name, color: color, icon: icon)
       end
       kept
     end

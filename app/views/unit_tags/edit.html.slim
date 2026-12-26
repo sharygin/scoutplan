@@ -7,7 +7,7 @@
 
     h1.text-4xl.font-bold.mb-4 = t("unit_tags.edit")
 
-    = form_with model: [current_unit, @tag], url: unit_unit_tag_path(current_unit, @tag), data: { turbo_frame: "_top" } do |f|
+    = form_with model: [current_unit, @tag], url: unit_unit_tag_path(current_unit, @tag), data: { turbo_frame: "_top", controller: "tag-preview", action: "input->tag-preview#update" } do |f|
       / what Enter does: save, never merge
       button.hidden(type="submit" tabindex="-1" aria-hidden="true")
       - if @twin

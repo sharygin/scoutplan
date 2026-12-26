@@ -8,7 +8,6 @@ require "humanize"
 # rubocop:disable Metrics/MethodLength
 # rubocop:disable Metrics/CyclomaticComplexity
 class EventsController < UnitContextController
-  include LimitsNewTags
   layout :current_layout
 
   # How far back the agenda list loads so the "Show past events" toggle has something to reveal.
@@ -284,7 +283,8 @@ class EventsController < UnitContextController
 
   # member-facing view showing all RSVPable events and their responses
   def my_rsvps
-    @events = current_unit.events.rsvp_required.published.future
+    @events = current_unit.events.rsvp_required.published.future.includes(:tags)
+      .select { |event| FamilyRsvp.new(current_member, event).involved? }
   end
 
   def signups
@@ -391,7 +391,7 @@ class EventsController < UnitContextController
   end
 
   def collate_rsvps
-    @non_respondents = @event.unit.members.status_active - @event.rsvps.collect(&:member)
+    @non_respondents = @event.asked_members - @event.rsvps.collect(&:member)
   end
 
   # def destroy_series
@@ -444,7 +444,6 @@ class EventsController < UnitContextController
                                       event_shifts_attributes: [:id, :name, :_destroy],
                                       event_jobs_attributes: [:id, :name, :needed, :audience, :position, :_destroy])
 
-    p[:tag_list] = permitted_tags(p[:tag_list] || [])
     p[:packing_list_ids] = p[:packing_list_ids].reject(&:blank?) if p[:packing_list_ids].present?
     p[:starts_at] = Date.parse(p[:starts_at_date]).in_time_zone(current_unit.time_zone) if p[:all_day] == "true"
     p[:ends_at] = Date.parse(p[:ends_at_date]).in_time_zone(current_unit.time_zone) if p[:all_day] == "true"

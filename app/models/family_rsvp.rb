@@ -62,23 +62,36 @@ class FamilyRsvp
   end
 
   def family_fully_responded?
-    event_rsvps.map(&:unit_membership) & active_family_members == active_family_members
+    unanswered_members.empty?
   end
 
-  # Active members of the family who haven't answered yet
+  # Whether anyone in the family is asked to RSVP (#61)
+  def asked?
+    active_family_members.any? { |member| event.asks?(member) }
+  end
+
+  # Whether the event has anything to do with the family: they're asked, or somebody answered anyway
+  def involved?
+    !event.for_group? || asked? || event_rsvps.any?
+  end
+
+  # Active members of the family who are asked and haven't answered yet
   def unanswered_members
-    active_family_members.reject { |member| event_rsvps.map(&:unit_membership_id).include?(member.id) }
+    asked = active_family_members.select { |member| event.asks?(member) }
+    asked.reject { |member| event_rsvps.map(&:unit_membership_id).include?(member.id) }
   end
 
-  # Who to list: everyone active, anyone else in the family who has answered, and at least the member
+  # Who to list: everyone active who is asked, anyone else in the family who has answered, and at least
+  # the member
   def shown_members
-    shown = family_members.select { |member| member.status_active? || member.rsvp }
+    shown = family_members.select { |member| (member.status_active? && event.asks?(member)) || member.rsvp }
     shown.presence || family_members.first(1)
   end
 
-  # What the button on a card should offer: :respond, :complete (some have answered) or :change
+  # What the button on a card should offer: :respond, :complete (some have answered), :change, or
+  # :anyway when nobody in the family is asked
   def action
-    return :respond if event_rsvps.none?
+    return (asked? || !event.for_group?) ? :respond : :anyway if event_rsvps.none?
 
     unanswered_members.any? ? :complete : :change
   end
@@ -138,7 +151,7 @@ class FamilyRsvp
   ### Status methods
 
   def status
-    return :completed if active_family_member_ids & event_rsvps&.map(&:unit_membership_id) == active_family_member_ids
+    return :completed if unanswered_members.empty?
     return :partial if event_rsvps.any?
 
     :none
@@ -161,7 +174,7 @@ class FamilyRsvp
   end
 
   def new_record?
-    status == :none
+    event_rsvps.none?
   end
 end
 # rubocop:enable Metrics/ClassLength

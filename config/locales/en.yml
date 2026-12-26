@@ -245,6 +245,7 @@ en:
       declined: "Declined"
       no_response: "Pending"
       registered: "Family & Friends"
+      not_asked: "Not asked"
       no_shift: "Not chosen yet"
       spots: "%{count} of %{limit} spots"
       youth: "%{count} youth"
@@ -494,6 +495,7 @@ en:
         respond: "Respond Now"
         complete: "Finish"
         change: "Change"
+        anyway: "RSVP anyway"
 
     show:
       cancelled_banner:         "This event has been cancelled."

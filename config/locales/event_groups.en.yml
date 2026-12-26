@@ -1,0 +1,43 @@
+en:
+  event_groups:
+    audience: "Audience"
+    anyway: "RSVP anyway"
+    optional: "(optional)"
+    requested: "Response requested for %{names}, optional for others."
+    family_not_asked:
+      one: "This family isn't in this group, so they don't need to respond."
+      other: "This family isn't in these groups, so they don't need to respond."
+    not_in_group:
+      one: "Your family isn't in this group."
+      other: "Your family isn't in these groups."
+    not_asked:
+      one: "Your family isn't in this group, so you don't need to respond."
+      other: "Your family isn't in these groups, so you don't need to respond."
+    cancellation:
+      one: "Yes, to the 1 contactable person it's for (%{groups}, their parents and anyone else going)"
+      other: "Yes, to the %{count} contactable people it's for (%{groups}, their parents and anyone else going)"
+    summary:
+      and: "and"
+      see_who: "See who"
+      parents: "Parents"
+      scouts_html:
+        one: "<strong>1 scout</strong>"
+        other: "<strong>%{count} scouts</strong>"
+      adults_html:
+        one: "<strong>1 adult</strong>"
+        other: "<strong>%{count} adults</strong>"
+      parents_html:
+        one: "<strong>1 parent</strong>"
+        other: "<strong>%{count} parents</strong>"
+      asks_html: "Asks %{people} to RSVP."
+      asks_and_their_parents_html: "Asks %{people} to RSVP and tells their %{parents}."
+      asks_and_scouts_parents_html: "Asks %{people} to RSVP and tells the scouts' %{parents}."
+      for_html: "For %{people}."
+      for_and_their_parents_html: "For %{people} and their %{parents}."
+      for_and_scouts_parents_html: "For %{people}, and the scouts' %{parents}."
+      nobody_asks_html:
+        one: "<strong>Nobody has this tag</strong>, so nobody will be asked to RSVP."
+        other: "<strong>Nobody has these tags</strong>, so nobody will be asked to RSVP."
+      nobody_for_html:
+        one: "<strong>Nobody has this tag</strong> yet."
+        other: "<strong>Nobody has these tags</strong> yet."
