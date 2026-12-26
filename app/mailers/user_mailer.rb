@@ -14,14 +14,6 @@ class UserMailer < ApplicationMailer
          subject: subject)
   end
 
-  def new_user_email
-    @code = params[:code]
-    @email = params[:email]
-    mail(to:      @email,
-         from:    email_address_with_name(ENV.fetch("SUPPORT_MAIL_FROM", "help@scoutplan.org"), "Scoutplan"),
-         subject: "Scoutplan verification code: #{@code}")
-  end
-
   private
 
   def subject
