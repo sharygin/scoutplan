@@ -34,6 +34,7 @@ RSpec.describe Message, type: :model do
       @unit = FactoryBot.create(:unit)
       @event = FactoryBot.create(:event, unit: @unit)
       @youth = FactoryBot.create(:unit_membership, :youth, unit: @unit)
+      @youth.user.update!(email: nil, phone: nil) # so only the parent can be contacted
       @parent = FactoryBot.create(:unit_membership, :adult, unit: @unit)
       @youth.parent_relationships.create!(parent_unit_membership: @parent)
       @event.event_rsvps.create!(unit_membership: @youth, respondent: @parent, response: "accepted")
