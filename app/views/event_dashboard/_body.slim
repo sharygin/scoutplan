@@ -1,11 +1,10 @@
 / Everything on the dashboard that an RSVP can change. It is always redrawn whole from the
 / database (update.turbo_stream), so a person can only ever be in one list.
 - event = event_dashboard.event
-- label = ->(key) { t("event_dashboard.columns.#{(key == "registered" && event.for_group?) ? "not_asked" : key}") }
 - columns = [["accepted", event_dashboard.acceptance_count, event_dashboard.accept_rate, "text-green-800"],
              ["declined", event_dashboard.declines_count, event_dashboard.decline_rate, "text-red-800"],
              ["no_response", event_dashboard.non_respondent_count, event_dashboard.non_response_rate, "text-yellow-800"],
-             ["registered", event_dashboard.non_invitee_count, nil, "text-sky-800"]]
+             ["not_asked", event_dashboard.non_invitee_count, nil, "text-sky-800"]]
 
 #event_dashboard_body.flex.flex-col.min-h-0.overflow-y-auto.md:overflow-hidden
   - if event.jobs?
@@ -19,7 +18,7 @@
           = count
           - if key == "accepted" && event_dashboard.warnings.any?
             i.fa-solid.fa-triangle-exclamation.ml-1.text-xs.text-amber-700.align-middle
-        span.block.leading-tight.text-stone-700(class="text-[11px]") = label.call(key)
+        span.block.leading-tight.text-stone-700(class="text-[11px]") = t("event_dashboard.columns.#{key}")
 
   .grid.grid-cols-1.md:grid-cols-4.md:divide-x.divide-stone-200.md:min-h-0.md:flex-1
     = render layout: "event_dashboard/column", locals: { id: "rsvps_accepted_column", heading: columns[0], event: event, target: "[&.droptarget]:bg-green-100", group: nil } do
@@ -40,7 +39,7 @@
       ol#rsvps_declined = render partial: "event_dashboard/rsvp", collection: event_dashboard.declines, locals: { event: event, event_dashboard: event_dashboard, prefix: nil }
 
     = render layout: "event_dashboard/column", locals: { id: "members_active_column", heading: columns[2], event: event, target: "[&.droptarget]:bg-yellow-50", group: "non-respondents" } do
-      ol#members_active = render partial: "event_dashboard/unit_membership", collection: event.non_respondents, locals: { event: event }
+      ol#members_active = render partial: "event_dashboard/unit_membership", collection: event_dashboard.pending_members, locals: { event: event, event_dashboard: event_dashboard }
 
     = render layout: "event_dashboard/column", locals: { id: "members_registered_column", heading: columns[3], event: event, target: "[&.droptarget]:bg-sky-100", group: "non-respondents" } do
-      ol#members_registered = render partial: "event_dashboard/unit_membership", collection: event.non_invitees, locals: { event: event }
+      ol#members_registered = render partial: "event_dashboard/unit_membership", collection: event_dashboard.not_asked_members, locals: { event: event, event_dashboard: event_dashboard }

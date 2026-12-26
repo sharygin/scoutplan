@@ -29,7 +29,7 @@
 
       / Which list a phone shows, and whether Jobs is open. Outside the body so that redrawing it
       / after a change leaves both as they were.
-      - %w[accepted declined no_response registered].each_with_index do |tab, index|
+      - %w[accepted declined no_response not_asked].each_with_index do |tab, index|
         = radio_button_tag :dashboard_tab, tab, index.zero?, class: "sr-only", "aria-label": t("event_dashboard.columns.#{tab}")
       - if @event.jobs?
         = check_box_tag :dashboard_jobs, "1", @event.event_jobs.any? { |job| !job.filled? && job.volunteered_count.positive? },
@@ -65,12 +65,12 @@
       #dashboard_tab_accepted:checked ~ #event_dashboard_body #rsvps_accepted_column,
       #dashboard_tab_declined:checked ~ #event_dashboard_body #rsvps_declined_column,
       #dashboard_tab_no_response:checked ~ #event_dashboard_body #members_active_column,
-      #dashboard_tab_registered:checked ~ #event_dashboard_body #members_registered_column { display: block; }
+      #dashboard_tab_not_asked:checked ~ #event_dashboard_body #members_registered_column { display: block; }
 
       #dashboard_tab_accepted:checked ~ #event_dashboard_body [for="dashboard_tab_accepted"],
       #dashboard_tab_declined:checked ~ #event_dashboard_body [for="dashboard_tab_declined"],
       #dashboard_tab_no_response:checked ~ #event_dashboard_body [for="dashboard_tab_no_response"],
-      #dashboard_tab_registered:checked ~ #event_dashboard_body [for="dashboard_tab_registered"] {
+      #dashboard_tab_not_asked:checked ~ #event_dashboard_body [for="dashboard_tab_not_asked"] {
         background: white; border-bottom-color: currentColor;
       }
     }

@@ -16,7 +16,8 @@ import { Controller } from "@hotwired/stimulus"
 
 // Pro-only icon name -> free icon shown in its place. Each free icon is used once, and only for a
 // Pro icon, except where upstream itself uses that free icon for the same meaning:
-// clock-rotate-left for past events and clipboard-user for event organizers. The event weather
+// clock-rotate-left for past events and clipboard-user for event organizers. circle-exclamation
+// also marks problems in forms, but never where comment-exclamation is shown. The event weather
 // icons (WeatherService) are the other exception: they map to the nearest free weather icon, so
 // drizzle shows as rain and light, regular and heavy snow all show a snowflake; the label beside
 // each icon still tells them apart.
@@ -40,6 +41,7 @@ const PRO_SUBSTITUTES = {
   "cloud-sleet": "icicles",
   "cloud-snow": "snowflake",
   "columns-3": "table-columns",
+  "comment-exclamation": "circle-exclamation",
   "dash": "minus",
   "ellipsis-stroke": "square-caret-down",
   "file-check": "file-circle-check",

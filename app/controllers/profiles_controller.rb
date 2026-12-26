@@ -129,5 +129,6 @@ class ProfilesController < ApplicationController
       kvpairs.transform_keys(&:to_sym)
       @member.settings(category.to_sym).update!(kvpairs)
     end
+    @member.compute_contactability! # stored, so it has to follow the switches just saved
   end
 end
