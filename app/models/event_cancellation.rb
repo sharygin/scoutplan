@@ -42,6 +42,13 @@ class EventCancellation
     @recipients ||= find_recipients.uniq
   end
 
+  # Everyone active or, for a group's event, the people it's for and anyone else who said they're going
+  def active_members_of(target)
+    return unit.members.contactable?.status_active.to_a unless target.for_group?
+
+    (target.told_members + target.rsvps.accepted.map(&:unit_membership)).uniq.select(&:contactable)
+  end
+
   private
 
   def find_recipients
@@ -51,7 +58,7 @@ class EventCancellation
     when "acceptors"
       events.flat_map { |e| e.rsvps.accepted.includes(:unit_membership).map(&:unit_membership) }
     when "active_members"
-      unit.members.contactable?.status_active.to_a
+      events.flat_map { |e| active_members_of(e) }
     when "all_members"
       unit.members.contactable?.status_active_and_registered.to_a
     else

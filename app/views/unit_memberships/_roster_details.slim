@@ -27,5 +27,5 @@
       - unit_membership.tags.sort_by { |tag| tag.name.downcase }.each do |tag|
         - colors = tag_colors(tag.name)
         li.rounded.px-2.py-1.text-xs.font-medium.break-words.min-w-0(style="background-color: #{colors[100]}; color: #{colors[800]}")
-          i.fa-regular.fa-tag.mr-1
+          i.fa-fw.mr-1(class=tag_icon(tag.name))
           = tag.name

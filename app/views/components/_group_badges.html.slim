@@ -1,0 +1,6 @@
+/ Who an event is for: its tags, each with its icon and name in its color (#61). locals: event
+- event.group_names.sort_by(&:downcase).each do |name|
+  - colors = tag_colors(name)
+  span.group-badge(class="inline-flex items-center gap-1 max-w-full px-1.5 py-0.5 rounded border normal-case tracking-normal" style="background-color: #{colors[100]}; border-color: #{colors[200]}; color: #{colors[800]}")
+    i.fa-fw(class=tag_icon(name) aria-hidden="true")
+    span.truncate = name

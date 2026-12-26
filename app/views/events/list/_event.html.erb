@@ -35,7 +35,7 @@
   <% end %>
 
   <%# every badge on one line of its own, so none is left wrapping around the title %>
-  <% if event.cancelled? || event.draft? || event.multiday? || event.medical_forms || organizing?(event) %>
+  <% if event.cancelled? || event.draft? || event.multiday? || event.medical_forms || organizing?(event) || event.for_group? %>
     <div class="flex flex-wrap items-center gap-1.5 text-xs font-medium uppercase tracking-wider">
       <%= render "components/cancelled_badge", margin: "" if event.cancelled? %>
       <%= render "components/draft_badge", margin: "" if event.draft? %>
@@ -47,6 +47,7 @@
         </span>
       <% end %>
       <%= render "components/medical_forms_badge", event: event, margin: "", short: true if event.medical_forms %>
+      <%= render "components/group_badges", event: event %>
     </div>
   <% end %>
 

@@ -22,7 +22,7 @@ class UserNotifier < ApplicationNotifier
   end
 
   def send_event_list
-    events = @user.events.upcoming.rsvp_required
+    events = @user.events.upcoming.rsvp_required.select { |event| FamilyRsvp.new(event.unit.membership_for(@user), event).involved? }
     send_text { |recipient| EventListTexter.new(recipient, events).send_message }
   end
 

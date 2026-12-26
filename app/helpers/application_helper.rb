@@ -7,9 +7,17 @@ module ApplicationHelper
 
   # The unit's chosen color for a tag (#63), or one made from its name
   def tag_colors(name)
-    @chosen_tag_colors ||= current_unit.unit_tags.where.not(color: nil).to_h { |tag| [tag.name.downcase, tag.color] }
-    chosen = @chosen_tag_colors[name.downcase]
+    chosen = unit_tags_by_name[name.downcase]&.color
     chosen ? preset_tag_colors(chosen) : colors_from_string(name)
+  end
+
+  # Classes for a tag's own icon (#61), or for the usual tag
+  def tag_icon(name)
+    "fa-regular fa-#{unit_tags_by_name[name.downcase]&.icon || "tag"}"
+  end
+
+  def unit_tags_by_name
+    @unit_tags_by_name ||= current_unit.unit_tags.index_by { |tag| tag.name.downcase }
   end
 
   # Darker text than colors_from_string's, so that yellows and greens can be read too

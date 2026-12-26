@@ -6,6 +6,8 @@
     notes = rsvps.map(&:note).uniq.compact.join(", ")
 %>
 
+<%= render "events/who_is_asked", event: event, unit_membership: unit_membership %>
+
 <ul class="space-y-1"<% if event.shifts? %> data-controller="rsvp-shifts" data-action="change->rsvp-shifts#update"<% end %>>
   <% family.each_with_index do |family_member, index| %>
     <% existing_rsvp = event.rsvps.find_by(unit_membership: family_member) %>
@@ -23,6 +25,9 @@
         <div>
           <i class="<%= family_member.youth? ? "fa-solid" : "fa-regular" %> fa-user text-brand-500 mr-1"></i>
           <%= presenter.family_context_name(family_member) %>
+          <% if event.for_group? && !event.asks?(family_member) %>
+            <span class="ml-1 text-sm text-stone-500"><%= t("event_groups.optional") %></span>
+          <% end %>
         </div>
 
         <div>

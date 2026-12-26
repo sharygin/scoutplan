@@ -9,6 +9,7 @@ class Event < ApplicationRecord
   include Remindable
   include MedicalForms
   include Notifiable
+  include Invitees
   extend DateTimeAttributes
 
   date_time_attrs_for :starts_at, :ends_at
@@ -344,11 +345,14 @@ class Event < ApplicationRecord
   end
 
   def non_respondents
-    unit.unit_memberships.includes([:user]).order("users.last_name, users.first_name").status_active - unit_memberships
+    asked_members.includes([:user]).order("users.last_name, users.first_name") - unit_memberships
   end
 
+  # Others an organizer can put down as going: registered members, and active ones outside its groups
   def non_invitees
-    unit.unit_memberships.joins(:user).status_registered.order("users.last_name, users.first_name") - unit_memberships
+    others = for_group? ? unit.unit_memberships.excluding_inactive : unit.unit_memberships.status_registered
+    others = others.joins(:user).order("users.last_name, users.first_name") - unit_memberships
+    for_group? ? others.reject { |member| asks?(member) } : others
   end
 
   def primary_location
@@ -453,8 +457,9 @@ class Event < ApplicationRecord
   end
 
   def notification_recipients
-    recipients = requires_rsvp ? rsvps.accepted.collect(&:member) : unit.members.status_active
-    with_guardians(recipients)
+    return with_guardians(rsvps.accepted.collect(&:member)) if requires_rsvp
+
+    for_group? ? told_members : with_guardians(unit.members.status_active)
   end
 
   def adult_headcount_met?

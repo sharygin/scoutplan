@@ -8,9 +8,9 @@ class EventPromptTexter < UserTexter
     @event = event
     @unit = event.unit
     @member = @unit.members.find_by(user: user)
-    @active_family = @member.family(include_self: :prepend).select(&:status_active?)
+    @active_family = @member.family(include_self: :prepend).select { |member| member.status_active? && event.asks?(member) }
     @event_presenter = EventPresenter.new(@event, @member, plain_text: true)
-    @family_presenter = FamilyPresenter.new(@member)
+    @family_presenter = FamilyPresenter.new(@member, @event)
     super(user)
   end
 

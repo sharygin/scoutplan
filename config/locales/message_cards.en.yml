@@ -16,6 +16,7 @@ en:
       respond: "RSVP: %{url}"
       complete: "Finish your RSVP: %{url}"
       change: "Change your RSVP: %{url}"
+      anyway: "You aren't asked to RSVP, but you can: %{url}"
       approve: "Approve the RSVP: %{url}"
       details: "Details: %{url}"
       dashboard: "Dashboard: %{url}"

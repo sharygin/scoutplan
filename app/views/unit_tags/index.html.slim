@@ -14,6 +14,8 @@
           i.fa-solid.fa-plus.mr-2
           = t("global.add")
 
+    p.mb-4.text-sm.text-stone-600 = t("unit_tags.about")
+
     = form_with url: bulk_unit_unit_tags_path(current_unit), data: { turbo_frame: "_top" } do
       / while selecting, in place of the buttons above
       .hidden.sticky.top-0.z-10.flex-row.flex-wrap.items-center.gap-2.mb-2.p-2.rounded.bg-stone-100.text-sm(class="group-data-selecting/tags:flex")
@@ -46,12 +48,6 @@
           .flex.flex-row.justify-end.gap-2
             button.px-4.py-2.rounded.font-medium.cursor-pointer.hover:bg-stone-100(type="button" data-action="unit-tags#close") = t("global.cancel")
             button.px-4.py-2.rounded.font-medium.cursor-pointer.bg-red-600.hover:bg-red-700.text-white(type="submit" name="operation" value="delete") = t("unit_tags.delete")
-
-    = form_with url: creation_unit_unit_tags_path(current_unit), method: :patch, class: "mt-6 pt-6 border-t", data: { turbo_frame: "_top" } do
-      = switch("settings", "only_admins_create",
-               { label: t("unit_tags.only_admins_create"), checked: current_unit.only_admins_create_tags?,
-                 data: { action: "unit-tags#save" } }, "true", "false")
-      p.mt-1.text-sm.text-stone-600 = t("unit_tags.only_admins_create_hint")
 
   javascript:
     document.title = "#{t("unit_tags.title")} · #{current_unit.name}"

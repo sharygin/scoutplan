@@ -58,7 +58,9 @@ class SmsResponseService < ApplicationService
   end
 
   def candidate_event
-    user.events.published.future.rsvp_required.first
+    @candidate_event ||= user.events.published.future.rsvp_required.find do |event|
+      event.tells?(event.unit.members.find_by(user: user))
+    end
   end
 
   def family
@@ -112,9 +114,9 @@ class SmsResponseService < ApplicationService
   # compute next event needing a response and SMS it to the user
   def prompt_upcoming_event
     reset_context
-    # service = RsvpService.new(member, candidate_event)
-    # member_ids = service.family_non_respondents
-    member_ids = family.select(&:status_active?).map(&:id)
+    return send_event_list if candidate_event.nil?
+
+    member_ids = family.select { |member| member.status_active? && candidate_event.asks?(member) }.map(&:id)
     values = { "type" => "event",
                "event_id" => candidate_event.id,
                "members" => member_ids }

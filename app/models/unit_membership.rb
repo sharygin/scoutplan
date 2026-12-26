@@ -52,6 +52,13 @@ class UnitMembership < ApplicationRecord
   scope :status_active_and_registered, -> { where(status: %i[active registered]) } # everyone except inactives
   scope :message_approver, -> { where(role: %i[admin]) }
 
+  # With any of these tags, whatever their capitals (#61)
+  scope :with_any_tag, lambda { |names|
+    taggings = ActsAsTaggableOn::Tagging.joins(:tag).where(taggable_type: "UnitMembership", context: "tags")
+      .where("lower(tags.name) IN (?)", names.map(&:downcase))
+    where(id: taggings.select(:taggable_id))
+  }
+
   scope :contactable?, -> { where(contactable: true) }
 
   delegate :time_zone, to: :unit

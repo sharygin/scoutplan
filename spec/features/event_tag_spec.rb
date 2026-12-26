@@ -23,9 +23,11 @@ describe "event_tags", type: :feature do
     expect(page).to have_content(@event.title)
   end
 
-  it "reminds members without the tag" do
+  it "reminds only members with the tag" do
     @event.update!(tag_list: ["tag1"], requires_rsvp: false)
     @member.update!(status: "active")
-    expect(@event.notification_recipients).to include(@member)
+    expect(@event.notification_recipients).to be_empty
+    @member.update!(tag_list: ["tag1"])
+    expect(Event.find(@event.id).notification_recipients).to eq([@member])
   end
 end

@@ -16,7 +16,7 @@ class RsvpLastCallJob < ApplicationJob
 
   private
 
-  # Everyone who hasn't answered, and the parents of any youth among them, once each. The email
+  # Everyone asked who hasn't answered, and the parents of any youth among them, once each. The email
   # names who in the family is missing.
   def recipients
     unanswered = event.non_respondents.to_a

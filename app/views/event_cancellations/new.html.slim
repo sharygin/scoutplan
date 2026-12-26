@@ -83,7 +83,10 @@
                 .hidden.peer-checked:inline-block
                   i.fa-solid.fa-circle-dot.text-brand-500.fa-lg
                   
-                span.ml-2= "Yes, to all #{current_unit.members.contactable?.status_active.count} active, contactable members"
+                - if @event.for_group?
+                  span.ml-2 = t("event_groups.cancellation", count: @event_cancellation.active_members_of(@event).size, groups: @event.group_names.to_sentence)
+                - else
+                  span.ml-2= "Yes, to all #{current_unit.members.contactable?.status_active.count} active, contactable members"
               
 
             // ALL MEMBERS RADIO

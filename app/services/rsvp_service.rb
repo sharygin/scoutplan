@@ -34,7 +34,7 @@ class RsvpService < ApplicationService
       self.event = event
       # rsvps = event.rsvps.where("unit_membership_id IN (?)", family_member_ids)
       # res << event unless rsvps.count.positive?
-      res << event unless family_fully_responded?
+      res << event if event.tells?(unit_membership) && !family_fully_responded?
     end
     res
   end
@@ -58,17 +58,18 @@ class RsvpService < ApplicationService
   def non_respondents
     raise ArgumentError, "Event attribute must be set" unless event.present?
 
-    event.unit.members.status_active - event.rsvps.collect(&:unit_membership)
+    event.asked_members - event.rsvps.collect(&:unit_membership)
   end
 
+  # Everyone in the family who is asked has answered. True when nobody is (#61).
   def family_fully_responded?
-    active_family_rsvp_ids = event.rsvps.map(&:unit_membership_id) & active_family_members.map(&:id) # intersection
-    active_family_rsvp_ids.count == active_family_members.count
+    family_non_respondents.empty?
   end
 
   def family_fully_declined?
     return false unless event.requires_rsvp?
     return false unless family_fully_responded?
+    return false if event.for_group? && family_rsvps.none? # not asked, which isn't declining
 
     # a youth's RSVP awaiting a parent's approval is still a plan to go
     family_rsvps.none? { |rsvp| rsvp.accepted? || rsvp.accepted_pending? }
@@ -95,7 +96,7 @@ class RsvpService < ApplicationService
   def family_non_respondents
     return unless event.present?
 
-    active_family_members - event.rsvps.map(&:unit_membership)
+    active_family_members.select { |member| event.asks?(member) } - event.rsvps.map(&:unit_membership)
   end
 
   def family_rsvps
@@ -118,7 +119,7 @@ class RsvpService < ApplicationService
                                                                  30.days.from_now)
     candidate_events.each do |candidate_event|
       self.event = candidate_event
-      return candidate_event unless family_fully_responded?
+      return candidate_event if candidate_event.tells?(unit_membership) && !family_fully_responded?
     end
     nil
   end

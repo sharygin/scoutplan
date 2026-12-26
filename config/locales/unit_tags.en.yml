@@ -7,8 +7,11 @@ en:
             name:
               no_commas_or_quotes: "can't have commas or quotes"
               taken: "is already a tag"
+            icon:
+              no_icon_name: "should be the name of an icon, such as feather"
   unit_tags:
     title: "Tags"
+    about: "On a person, a tag is a group they're in. On an event, it's the audience. On a document, it's a label."
     back: "Back to tags"
     new: "New tag"
     add: "Add tag"
@@ -18,6 +21,9 @@ en:
     selected: "selected"
     name: "Name"
     color: "Color"
+    icon: "Icon"
+    optional: "(optional)"
+    icon_hint_html: "Type the name of a %{link} icon."
     merge: "Merge"
     merge_title: "Merge these tags into one?"
     merge_hint: "Everything that has any of them will have this one instead. This can't be undone."
@@ -27,9 +33,7 @@ en:
     delete_named: "Delete “%{name}”?"
     delete_hint: "They come off every member, event and document that has them. This can't be undone."
     delete_one_hint: "It comes off every member, event and document that has it. This can't be undone."
-    empty: "No tags yet. Tags label members, events and documents."
-    only_admins_create: "Only admins can create new tags"
-    only_admins_create_hint: "When this is off, anyone can create one while tagging something they can edit."
+    empty: "No tags yet."
     colors:
       automatic: "Automatic"
       red: "Red"
@@ -63,4 +67,3 @@ en:
         other: "%{count} tags deleted"
       merged: "Merged %{count} tags into %{name}"
       pick_two: "Pick at least two tags to merge"
-      creation: "Your tag setting has been saved"

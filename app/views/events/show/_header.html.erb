@@ -22,6 +22,10 @@
     <h1 class="text-3xl font-semibold! mt-3"><%= event.title %></h1>
   <% end %>
 
+  <% if event.for_group? %>
+    <div class="mt-2 flex flex-wrap gap-1.5 text-sm font-medium"><%= render "components/group_badges", event: event %></div>
+  <% end %>
+
   <% if event.short_description.present? %>
     <p><%= event.short_description %></p>
   <% end %>

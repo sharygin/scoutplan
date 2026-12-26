@@ -30,7 +30,7 @@ section#document_set_attributes
                              value: tag.name,
                              class: "block rounded p-2 hover:bg-stone-100 block w-full text-left" do
 
-                  i.fa-regular.fa-tag.mr-2
+                  i.fa-fw.mr-2(class=tag_icon(tag.name))
                   = tag.name
 
           
