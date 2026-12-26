@@ -256,6 +256,19 @@ en:
       switched_off: "Can't be reached: messages are switched off"
       no_parents: "Can't be reached: no parent on the roster"
       parents: "Can't be reached: no parent gets messages"
+    changes:
+      count:
+        one: "1 unsaved change"
+        other: "%{count} unsaved changes"
+      notify: "Send a confirmation to %{names}"
+      asked: "%{names} will be asked to approve"
+      nobody: "Nobody will be notified"
+      others:
+        one: "1 other"
+        other: "%{count} others"
+      save: "Save changes"
+      undo: "Put %{name} back"
+      leave: "You have unsaved changes on this dashboard. Leave without saving them?"
     history:
       heading: "RSVP history"
       empty: "No changes recorded yet. Changes made from now on are listed here."

@@ -6,22 +6,28 @@ module EventRsvp::Notifiable
   # the weekly digest, and the event dashboard any time.
   included do
     after_save_commit :enqueue_confirmation
+
+    # Set by an organizer who changes an answer and chooses not to send a confirmation (#29).
+    # Parents are asked to approve all the same.
+    attr_accessor :confirmation_declined
   end
 
-  private
-
+  # Who is told about the answer just saved. Once the event has started these records are
+  # attendance, corrected by an organizer; nobody needs an RSVP confirmation for that.
   def confirmation_recipients
+    return [] if event.started? || !confirmation_needed?
     return unit_membership.family if requires_approval? # <- code smell
 
     [unit_membership]
   end
 
-  # Once the event has started these records are attendance, corrected by an organizer; nobody
-  # needs an RSVP confirmation for that.
-  def enqueue_confirmation
-    return if event.started? || !confirmation_needed?
+  private
 
-    EventRsvpConfirmation.with(record: self, event_rsvp: self).deliver_later(confirmation_recipients)
+  def enqueue_confirmation
+    return if confirmation_declined && !requires_approval?
+
+    recipients = confirmation_recipients
+    EventRsvpConfirmation.with(record: self, event_rsvp: self).deliver_later(recipients) if recipients.any?
   end
 
   # Each event chooses whether its RSVPs are confirmed (#75). A youth's RSVP always goes to the

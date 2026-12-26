@@ -34,10 +34,9 @@ describe "the event dashboard's menu and the pages under it", type: :request do
     expect(menu).not_to include("Payment history")
   end
 
-  it "brings the page underneath up to date when a name is moved" do
+  it "brings the page underneath up to date when moved names are saved" do
     login_as(admin.user, scope: :user)
-    post unit_event_event_rsvps_path(unit, event),
-      params: {event_rsvp: {response: "accepted", unit_membership_id: member.id}}, headers: turbo
+    post dashboard_changes_unit_event_path(unit, event), params: {rsvps: {member.id => "accepted"}}, headers: turbo
 
     expect(response.body).to include('target="event_dashboard_summary"', 'target="rsvp_section"', %(target="event_#{event.id}"))
   end

@@ -1,0 +1,3 @@
+= render "event_dashboard/update"
+= turbo_stream.replace "dashboard_changes" do
+  = render "event_dashboard_changes/form", event: @event

@@ -1,4 +1,12 @@
 module EventDashboardHelper
+  # "Jo, Eli and Max", or "Jo, Eli, Max and 4 others"
+  def first_names(members, limit: 3)
+    names = members.map(&:first_name)
+    others = names.size - limit
+    names = names.first(limit) << t("event_dashboard.changes.others", count: others) if others.positive?
+    names.to_sentence(last_word_connector: " and ")
+  end
+
   # A line of RSVP history in words, with its time: "Pat Smith changed Alex Jones from Going
   # to Declined". Nil when nothing an organizer would recognize changed.
   def rsvp_history_entry(version, members)

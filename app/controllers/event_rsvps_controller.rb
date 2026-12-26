@@ -1,17 +1,10 @@
 class EventRsvpsController < EventContextController
-  before_action :find_rsvp, except: [:index, :new, :create, :create_batch, :create_batch_member, :popup]
+  before_action :find_rsvp, except: [:index, :new, :create_batch, :create_batch_member, :popup]
 
   def index
     respond_to do |format|
       format.pdf { send_event_roster }
     end
-  end
-
-  def create
-    # One RSVP per person: someone who answered since the dashboard was opened is changed, not added
-    member = current_unit.unit_memberships.find(params[:event_rsvp][:unit_membership_id])
-    @rsvp = @event.rsvps.find_or_initialize_by(unit_membership: member)
-    save_response
   end
 
   def popup
@@ -20,16 +13,6 @@ class EventRsvpsController < EventContextController
 
   def edit
     @presenter = EventPresenter.new(@event, current_member)
-  end
-
-  def update
-    if params[:event_rsvp][:response] == "delete"
-      authorize @rsvp
-      @rsvp.destroy
-      render_dashboard
-    else
-      save_response
-    end
   end
 
   def new
@@ -49,19 +32,6 @@ class EventRsvpsController < EventContextController
 
   def find_rsvp
     @rsvp = @event.rsvps.find(params[:id])
-  end
-
-  # Whoever moves the card is the respondent, so an organizer correcting a youth's own RSVP
-  # settles it rather than sending it back for approval
-  def save_response
-    authorize @rsvp, :update?
-    @rsvp.update!(response: params[:event_rsvp][:response], respondent: current_member)
-    render_dashboard
-  end
-
-  def render_dashboard
-    @event_dashboard = EventDashboard.new(@event.reload)
-    render "event_dashboard/update"
   end
 
   def send_event_roster

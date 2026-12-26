@@ -19,7 +19,8 @@ export default class extends Controller {
   }
 
   close(event) {
-    this.dispatch("close", { detail: { content: event } });
+    // a listener can keep it open, to ask about unsaved changes say
+    if (this.dispatch("close", { detail: { content: event } }).defaultPrevented) { return; }
 
     const wrapper = this.element.closest(".modal-wrapper");
     const details = this.element.closest("details");

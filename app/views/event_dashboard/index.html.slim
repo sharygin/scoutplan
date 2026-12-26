@@ -6,10 +6,10 @@
                 class: "fixed inset-0 z-30 flex items-start justify-center p-2 md:p-8 bg-black/50 backdrop-blur-sm",
                 data: { open: "true", controller: "modal", modal_return_url_value: @return_url } do
     #event_dashboard.w-full.max-w-5xl.max-h-full.bg-white.rounded-lg.drop-shadow-overhead.flex.flex-col.overflow-hidden(
-      data-controller="dashboard-drop"
-      data-action="dragover->dashboard-drop#dragover dragleave->dashboard-drop#dragleave drop->dashboard-drop#drop"
-      data-dashboard-drop-unit-id-value="#{current_unit.id}"
-      data-dashboard-drop-event-id-value="#{@event.id}")
+      data-controller="dashboard-drop dashboard-changes"
+      data-action="dragover->dashboard-drop#dragover dragleave->dashboard-drop#dragleave drop->dashboard-drop#drop dashboard-drop:move->dashboard-changes#move modal:close@document->dashboard-changes#confirmClose turbo:before-visit@window->dashboard-changes#confirmLeave beforeunload@window->dashboard-changes#warnUnload turbo:submit-end@document->dashboard-changes#redraw"
+      data-dashboard-changes-url-value="#{preview_dashboard_changes_unit_event_path(current_unit, @event)}"
+      data-dashboard-changes-leave-value=t("event_dashboard.changes.leave"))
 
       header.relative.z-20.flex.items-center.justify-between.gap-3.px-4.py-2.border-b.border-stone-200.text-stone-600
         h1#event_dashboard_title.min-w-0.truncate.font-semibold.text-stone-900
@@ -36,6 +36,7 @@
                         class: "sr-only", "aria-label": t("event_jobs.dashboard.heading")
 
       = render "body", event_dashboard: @event_dashboard
+      = render "event_dashboard_changes/form", event: @event
 
     = turbo_frame_tag :modal_2
 
@@ -54,6 +55,8 @@
     .dragging-from-declined #rsvps_declined_column,
     .dragging-from-members #members_active_column,
     .dragging-from-members #members_registered_column { opacity: 0.4; }
+
+    .member-item.unsaved { background: var(--color-brand-100); box-shadow: inset 3px 0 0 var(--color-brand-500); }
 
     #event_jobs_dashboard { display: none; }
     #dashboard_jobs:checked ~ #event_dashboard_body #event_jobs_dashboard { display: block; }

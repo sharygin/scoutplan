@@ -169,7 +169,6 @@ Rails.application.routes.draw do
       resources :event_attachments, path: "attachments", as: "attachments"
       resources :event_activities
       resources :event_organizers, as: "organizers", path: "organizers"
-      resources :event_job_signups, as: "job_signups", path: "job_signups", only: [:create, :update, :destroy]
       resources :document_types
       resources :email_invitations, only: [:create]
       resources :event_reminders, path: "reminders", as: "reminders", only: [:create]
@@ -177,6 +176,8 @@ Rails.application.routes.draw do
       resource :audience, only: [:show], controller: "event_audiences"
       member do
         get "dashboard", to: "event_dashboard#index", as: "dashboard"
+        post "dashboard/changes", to: "event_dashboard_changes#create", as: "dashboard_changes"
+        post "dashboard/changes/preview", to: "event_dashboard_changes#preview", as: "preview_dashboard_changes"
         get "dashboard/history", to: "event_dashboard#history", as: "dashboard_history"
         get "rsvp",      to: "events#show", as: "rsvp", defaults: { variation: "rsvp" }
         get "organizer_package"

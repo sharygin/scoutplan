@@ -1,0 +1,33 @@
+/ The bar under the dashboard once something is moved (#29): the changes so far, who will hear of
+/ them, and Save. Empty and hidden until then. locals: event, changes
+- changes = local_assigns[:changes]
+- pending = changes&.any?
+= form_with url: dashboard_changes_unit_event_path(event.unit, event), id: "dashboard_changes",
+            class: ["shrink-0 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 border-t border-stone-200 text-sm", pending ? "flex" : "hidden"],
+            data: { turbo_stream: true, dashboard_changes_target: "form", pending: pending.present? } do
+  - if pending
+    - changes.rsvps.each do |member_id, response|
+      = hidden_field_tag "rsvps[#{member_id}]", response, id: nil
+    - changes.jobs.each do |(job_id, member_id), state|
+      = hidden_field_tag "jobs[#{job_id}][#{member_id}]", state, id: nil
+    = hidden_field_tag :notify, (changes.told.any? || !notify?) ? "0" : "1", id: nil
+
+    span.font-semibold(role="status") = t("event_dashboard.changes.count", count: changes.count)
+    - if changes.told.any?
+      label.flex.items-center.gap-2.min-w-0.cursor-pointer
+        = check_box_tag :notify, "1", notify?, id: nil, class: "rounded border-paper-400 text-brand-500"
+        = t("event_dashboard.changes.notify", names: first_names(changes.told))
+    - if changes.asked.any?
+      span.text-stone-600
+        i.fa-regular.fa-envelope.mr-1(aria-hidden="true")
+        = t("event_dashboard.changes.asked", names: first_names(changes.asked))
+    - if changes.told.none? && changes.asked.none?
+      span.text-stone-600
+        i.fa-regular.fa-envelope.mr-1(aria-hidden="true")
+        = t("event_dashboard.changes.nobody")
+
+    .ml-auto.flex.gap-2
+      = button_tag t("global.cancel"), type: "button", data: { action: "dashboard-changes#cancel" },
+                   class: "rounded bg-stone-200 hover:bg-stone-300 font-medium px-3 py-1.5 cursor-pointer"
+      = submit_tag t("event_dashboard.changes.save"), name: nil, data: { dashboard_changes_target: "save" },
+                   class: "rounded bg-brand-500 hover:bg-brand-600 text-white font-semibold px-3 py-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-default"

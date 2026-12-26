@@ -12,9 +12,7 @@
       i.fa-regular.fa-plus.mr-1
       = t("event_jobs.dashboard.assign")
     .hidden.items-center.gap-1.min-w-0(class="peer-checked:flex")
-      = form_with url: unit_event_job_signups_path(event.unit, event), data: { turbo_stream: true },
-                  class: "flex items-center gap-1 min-w-0" do
-        = hidden_field_tag :event_job_id, job.id, id: nil
+      form.flex.items-center.gap-1.min-w-0(data-action="submit->dashboard-changes#assign:prevent:stop" data-dashboard-changes-job-param=job.id)
         = select_tag :unit_membership_id, grouped_options_for_select(groups),
                      prompt: t("event_jobs.dashboard.assign_prompt"), required: true, id: nil,
                      class: "h-6 w-44 min-w-0 py-0 pl-1.5 pr-7 text-sm rounded border border-stone-300", "aria-label": t("event_jobs.dashboard.assign_to", job: job.name)

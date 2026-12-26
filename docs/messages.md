@@ -28,10 +28,10 @@ Every email and text the app sends, what triggers it, who gets it, and where to 
 
 | Message | Sent when | To | Email, text | Where to change it |
 |---|---|---|---|---|
-| **RSVP confirmation** (`EventRsvpConfirmation`) | An answer is given or changed, before the event starts | The member the answer is for | Both | The event's RSVPs section > Confirm each RSVP. Off to start with. |
+| **RSVP confirmation** (`EventRsvpConfirmation`) | An answer is given or changed, before the event starts | The member the answer is for | Both | The event's RSVPs section > Confirm each RSVP. Off to start with. An organizer changing answers on the dashboard can also choose not to send them. |
 | **RSVP approval** (`EventRsvpConfirmation`) | A youth answers for themselves; again when a parent has approved it | The youth's whole family; then the youth | Both | Always sent. Whether youth can RSVP is set in Settings > Policies, on the event and on the youth's profile. |
 | **Event cancelled** (`EventCancellationNotifier`) | An event is cancelled, unpublished or deleted from the Cancel Event dialog | The audience picked there | Both | The dialog: who is told, and a note |
-| **Job confirmed** (`EventJobConfirmationNotifier`) | An organizer confirms a volunteer or assigns someone to a job | That member | Email | Always sent |
+| **Job confirmed** (`EventJobConfirmationNotifier`) | An organizer confirms a volunteer or assigns someone to a job. Nothing is sent when someone is un-confirmed, or loses a job because they are no longer going | That member | Email | Sent unless the organizer unticks "Send a confirmation" when saving |
 | **Organizer assigned** (`EventOrganizerAssignmentNotifier`) | Somebody else makes a member an organizer of an event | That member | Email | Always sent |
 | **Message** (`MessageNotifier`) | A message is sent, or its scheduled time comes | The recipients chosen. A preview goes only to its author. | Both; the text says to check email | Settings > Policies sets who can send messages |
 | **Sign-in link** (`UserMailer#session_email`) | Somebody asks to sign in by email. The link lasts an hour. | That person | Email | Always sent |
