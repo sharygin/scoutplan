@@ -338,7 +338,7 @@ en:
           reminders_prompts_only: "Families who haven't answered are prompted every %{day} at %{hour}."
           reminders_none: "Reminders to answer are off in the unit's automated messages."
           confirmations: "Confirm each RSVP"
-          confirmations_hint: "Email or text a confirmation when someone answers or changes an answer. Parents are always asked to approve a youth's RSVP."
+          confirmations_hint: "Send a confirmation to participants when they RSVP. Parents are always asked to approve a youth's RSVP."
           reminders_last_call: "Families who haven't answered get a last call the day before RSVPs close."
 
       show:
