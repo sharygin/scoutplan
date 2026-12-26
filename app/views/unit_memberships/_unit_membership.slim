@@ -12,26 +12,15 @@ li.text-sm.member.search-wrapper.relative(class="#{row_classes}")
                       aria: { label: unit_membership.full_display_name },
                       data: { member_bulk_edit_target: "checkbox", action: "member-bulk-edit#count",
                               name: unit_membership.full_display_name, tags: unit_membership.tags.map(&:name).to_json }
-  = link_to edit_unit_member_path(current_unit, unit_membership),
-                             class: "block rounded p-2 bg-white border border-stone-200 hover:bg-stone-50",
-                             data: { turbo_action: "advance", turbo_frame: "modal" } do
-    .flex.flex-col.gap-1
-      h3.font-medium.search-value
-        - if unit_membership.status_inactive?
-          i.fa-light.fa-snooze.fa-fw.text-stone-500.mr-1(title="Inactive")
-        - elsif unit_membership.admin?
-          i.fa-solid.fa-crown.fa-fw.text-purple-500.mr-1(title="Unit Administrator")
-
-        = unit_membership.full_display_name
-
-      - if unit_membership.roster_display_email?
-        p.text-stone-500
-          i.fa-light.fa-envelope.fa-fw.mr-1
-          = unit_membership.email
-
-      - if unit_membership.roster_display_phone?
-        p.text-stone-500
-          i.fa-light.fa-phone.fa-fw.mr-1
-          = unit_membership.phone.phony_formatted(country_code: "US")
-
-
+  / admins open the member form; members open only the profiles they may edit
+  - row = "block rounded p-2 bg-white border border-stone-200"
+  - if policy(unit_membership).edit?
+    = link_to edit_unit_member_path(current_unit, unit_membership), class: "#{row} hover:bg-stone-50",
+              data: { turbo_action: "advance", turbo_frame: "modal" } do
+      = render "unit_memberships/roster_details", unit_membership: unit_membership
+  - elsif (profile_path = roster_profile_path(unit_membership))
+    = link_to profile_path, class: "#{row} hover:bg-stone-50", data: { turbo_frame: "_top" } do
+      = render "unit_memberships/roster_details", unit_membership: unit_membership, editable: true
+  - else
+    div(class=row)
+      = render "unit_memberships/roster_details", unit_membership: unit_membership
