@@ -105,6 +105,15 @@ class UnitMembership < ApplicationRecord
     family.map(&:last_name).uniq.join(" / ")
   end
 
+  # contact info other members may see: only what this member chose to show
+  def roster_email
+    email if roster_display_email? && email.present? && !anonymous_email?
+  end
+
+  def roster_phone
+    phone.presence if roster_display_phone?
+  end
+
   # rubocop:disable Metrics/CyclomaticComplexity
   def eligible_for_contact?(via: :any)
     return false if youth? && !contactable_guardian?

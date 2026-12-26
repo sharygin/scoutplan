@@ -663,6 +663,8 @@ en:
       page_title: "Member Roster"
       show_inactive: "Show inactive members"
       hide_inactive: "Hide inactive members"
+      edit_profile: "Edit profile"
+      tags: "Tags"
 
     show:
       children:         "Children, Guardees, and Delegatees"

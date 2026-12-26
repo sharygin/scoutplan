@@ -1,0 +1,31 @@
+/ what one member's row on the roster says; the row around it may or may not be a link
+.flex.flex-col.gap-1
+  .flex.flex-row.items-start.justify-between.gap-2
+    h3.font-medium.search-value
+      - if unit_membership.status_inactive?
+        i.fa-light.fa-snooze.fa-fw.text-stone-500.mr-1(title="Inactive")
+      - elsif unit_membership.admin?
+        i.fa-solid.fa-crown.fa-fw.text-purple-500.mr-1(title="Unit Administrator")
+
+      = unit_membership.full_display_name
+
+    - if local_assigns[:editable]
+      i.fa-regular.fa-pen.fa-fw.text-xs.mt-1.text-stone-400(title=t("members.index.edit_profile"))
+
+  - if unit_membership.roster_email.present?
+    p.text-stone-500.break-words
+      i.fa-light.fa-envelope.fa-fw.mr-1
+      = unit_membership.roster_email
+
+  - if unit_membership.roster_phone.present?
+    p.text-stone-500
+      i.fa-light.fa-phone.fa-fw.mr-1
+      = unit_membership.roster_phone.phony_formatted(country_code: "US")
+
+  - if unit_membership.tags.any?
+    ul.flex.flex-row.flex-wrap.gap-1.pt-1(aria-label=t("members.index.tags"))
+      - unit_membership.tags.sort_by { |tag| tag.name.downcase }.each do |tag|
+        - colors = tag_colors(tag.name)
+        li.rounded.px-2.py-1.text-xs.font-medium.break-words.min-w-0(style="background-color: #{colors[100]}; color: #{colors[800]}")
+          i.fa-regular.fa-tag.mr-1
+          = tag.name

@@ -10,14 +10,16 @@
             <%= t("members.index.page_title") %>
           </h1>
 
-          <%= link_to new_unit_unit_membership_path(@current_unit),
-                      class: "group text-stone-500 text-sm",
-                      data: { turbo_action: "advance", turbo_frame: "modal" } do %>
-            <span class="fa-layers fa-fw mr-1">
-              <i class="fa-solid fa-circle text-white group-hover:text-brand-500" data-fa-transform="grow-3"></i>
-              <i class="fa-regular fa-plus text-brand-500 group-hover:text-white"></i>
-            </span>
-            Add a Member
+          <% if policy(UnitMembership).new? %>
+            <%= link_to new_unit_unit_membership_path(@current_unit),
+                        class: "group text-stone-500 text-sm",
+                        data: { turbo_action: "advance", turbo_frame: "modal" } do %>
+              <span class="fa-layers fa-fw mr-1">
+                <i class="fa-solid fa-circle text-white group-hover:text-brand-500" data-fa-transform="grow-3"></i>
+                <i class="fa-regular fa-plus text-brand-500 group-hover:text-white"></i>
+              </span>
+              Add a Member
+            <% end %>
           <% end %>
         </div>
 

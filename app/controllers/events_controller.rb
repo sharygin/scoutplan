@@ -18,6 +18,7 @@ class EventsController < UnitContextController
   PAST_EVENT_LOOKBACK = 3.months
 
   before_action :authenticate_user!, if: :needs_authentication?
+  skip_before_action :require_active_membership, only: :public # anyone may see it, signed in or not
   before_action :find_event,
                 except: %i[index slow_list list calendar threeup paged_list spreadsheet create new bulk_publish public my_rsvps signups
                            repeat_options]
