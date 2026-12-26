@@ -244,7 +244,6 @@ en:
       accepted: "Going"
       declined: "Declined"
       no_response: "Pending"
-      registered: "Family & Friends"
       not_asked: "Not asked"
       no_shift: "Not chosen yet"
       spots: "%{count} of %{limit} spots"
@@ -252,6 +251,11 @@ en:
       adults:
         one: "1 adult"
         other: "%{count} adults"
+    unreachable:
+      no_details: "Can't be reached: no email address or phone number"
+      switched_off: "Can't be reached: messages are switched off"
+      no_parents: "Can't be reached: no parent on the roster"
+      parents: "Can't be reached: no parent gets messages"
     history:
       heading: "RSVP history"
       empty: "No changes recorded yet. Changes made from now on are listed here."

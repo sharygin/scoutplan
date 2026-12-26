@@ -6,7 +6,8 @@
 # Event#non_respondents, which loads the unit's whole active roster into Ruby to do an Array
 # difference. That is fine on a single event page and ruinous on the agenda list, which renders
 # every event in a ~20-month window. This computes the same figures for a whole collection in
-# four queries, and one more when some of the events are for a group (#61), and #for returns an object that quacks like EventDashboard for the tile partial.
+# four queries, a few for who can be reached (#40), and one more when some of the events are for a
+# group (#61). #for returns an object that quacks like EventDashboard for the tile partial.
 class EventRsvpTally
   Summary = Struct.new(:acceptance_count, :declines_count, :non_respondent_count) do
     def active_count
@@ -40,19 +41,21 @@ class EventRsvpTally
     @event_ids = events.map(&:id)
     return if @event_ids.empty?
 
-    @active_roster = unit.unit_memberships.status_active.count
+    # Pending counts only those who can be reached, as on the dashboard (#40)
+    @asked = unit.unit_memberships.status_active.where.not(id: Unit::Reachability.new(unit).unreachable_ids)
+    @active_roster = @asked.count
     scope          = EventRsvp.where(event_id: @event_ids)
 
     @accepted  = scope.accepted_intent.group(:event_id).count
     @declined  = scope.declined_intent.group(:event_id).count
 
-    # Responders limited to active members, mirroring Event#non_respondents, which subtracts the
+    # Responders limited to the members counted above, mirroring Event#non_respondents, which subtracts the
     # event's responders from the active roster only.
-    @responded = scope.joins(:unit_membership).merge(UnitMembership.status_active)
+    @responded = scope.where(unit_membership_id: @asked.select(:id))
                       .distinct.group(:event_id).count(:unit_membership_id)
 
     @for_groups = events.select(&:for_group?).map(&:id)
-    @group_pending = @for_groups.any? ? count_group_pending(unit) : {}
+    @group_pending = @for_groups.any? ? count_group_pending : {}
   end
 
   def for(event)
@@ -74,8 +77,8 @@ class EventRsvpTally
   end
 
   # For events with tags, the active members with any of them who haven't answered (Event::Invitees)
-  def count_group_pending(unit)
-    unit.unit_memberships.status_active
+  def count_group_pending
+    @asked
       .joins("JOIN taggings member_taggings ON member_taggings.taggable_id = unit_memberships.id " \
              "AND member_taggings.taggable_type = 'UnitMembership' AND member_taggings.context = 'tags'")
       .joins("JOIN tags member_tags ON member_tags.id = member_taggings.tag_id")

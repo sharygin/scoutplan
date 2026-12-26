@@ -46,8 +46,8 @@ export default class extends Controller {
     }
   }
 
-  // The list under the pointer, if dropping there would change anything. No Response and Family &
-  // Friends count as one: which of them someone returns to depends on their membership.
+  // The list under the pointer, if dropping there would change anything. Pending and Not asked
+  // count as one: which of them someone returns to depends on whether the app asks them.
   dropColumn(event) {
     const column = event.target.closest(".member-column")
     if (!column || !this.item || this.kind(column) === this.kind(this.origin)) return null

@@ -1,7 +1,9 @@
-/ Someone who hasn't answered. locals: event
+/ Someone who hasn't answered. locals: event, event_dashboard
+- unreachable = event_dashboard.reachability.reason(unit_membership)
 li.member-item(id=dom_id(unit_membership) data-member-id=unit_membership.id)
   = link_to unit_event_family_rsvp_path(event.unit, event, unit_membership, unit_membership_id: unit_membership.id),
             class: "flex items-center px-3 py-1.5 hover:bg-stone-100",
             draggable: true,
+            title: (t("event_dashboard.unreachable.#{unreachable}") if unreachable),
             data: { turbo_frame: "modal_2", action: "dragstart->dashboard-drop#dragstart dragend->dashboard-drop#dragend" } do
-    = render "event_dashboard/member_name", member: unit_membership
+    = render "event_dashboard/member_name", member: unit_membership, unreachable: unreachable

@@ -32,7 +32,7 @@ class EventDashboard
   end
 
   def non_respondent_count
-    @non_respondent_count ||= @event.non_respondents.count
+    @non_respondent_count ||= pending_members.size
   end
 
   def response_count
@@ -60,7 +60,22 @@ class EventDashboard
   end
 
   def non_invitee_count
-    @non_invitee_count ||= @event.non_invitees.count
+    @non_invitee_count ||= not_asked_members.size
+  end
+
+  # Asked, and yet to answer
+  def pending_members
+    @pending_members ||= unanswered.last
+  end
+
+  # Those the app doesn't ask (#40): first the ones it should but can't reach, whom somebody has to
+  # ask in person, then family and friends and anyone outside the event's groups
+  def not_asked_members
+    @not_asked_members ||= unanswered.first + @event.non_invitees.to_a
+  end
+
+  def reachability
+    @reachability ||= Unit::Reachability.new(@event.unit)
   end
 
   # What is wrong with who is going, by what it is about (:youth, :adults, :total), as
@@ -97,6 +112,11 @@ class EventDashboard
   private
 
   SAFE_ADULTS = 2
+
+  # [those who can't be reached, those who can]
+  def unanswered
+    @unanswered ||= @event.non_respondents.partition { |member| reachability.unreachable?(member) }
+  end
 
   def youth_warning
     [:minimum, event.min_headcount_youth] if event.requires_youth_headcount? && accepted_youth_count < event.min_headcount_youth
