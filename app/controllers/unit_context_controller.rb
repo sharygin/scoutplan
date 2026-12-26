@@ -27,9 +27,12 @@ class UnitContextController < ApplicationController
   private
 
   # inactive members can still sign in (they may be active in another unit),
-  # but they're locked out of this unit
+  # but they're locked out of this unit. Pages open to people who aren't signed in
+  # have their own rules.
   def require_active_membership
-    raise Pundit::NotAuthorizedError if current_member&.status_inactive?
+    return unless user_signed_in?
+
+    raise Pundit::NotAuthorizedError if current_member.nil? || current_member.status_inactive?
   end
 
   def set_unit_cookie
