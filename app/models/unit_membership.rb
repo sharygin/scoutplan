@@ -183,6 +183,7 @@ class UnitMembership < ApplicationRecord
     return unless method
 
     settings(:communication).update!(via_email: false) if method == :email
+    compute_contactability!
   end
 
   def time_zone
