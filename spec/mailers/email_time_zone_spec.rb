@@ -27,6 +27,7 @@ RSpec.describe "Time zones in email", type: :mailer do
   end
 
   it "still writes mail that isn't about a unit" do
-    expect(UserMailer.with(code: "123", email: "a@example.org").new_user_email.subject).to include("123")
+    link = MagicLink.generate_link(member, "/", 1.hour)
+    expect(UserMailer.with(magic_link: link).session_email.subject).to include("sign-in link")
   end
 end

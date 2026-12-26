@@ -1,12 +1,13 @@
 require "rails_helper"
 
 RSpec.describe UserMailer, type: :mailer do
-  describe "new_user_email" do
+  describe "session_email" do
     it "sends" do
-      @code = "123456"
-      @email = "ozzy@blacksabbath.org"
-      mail = UserMailer.with(code: @code, email: @email).new_user_email
-      expect(mail.subject).to eq("Scoutplan verification code: #{@code}")
+      member = create(:member)
+      link = MagicLink.generate_link(member, "/", 1.hour)
+      mail = UserMailer.with(magic_link: link).session_email
+      expect(mail.to).to eq([member.user.email])
+      expect(mail.subject).to eq("Your Scoutplan sign-in link")
     end
   end
 end

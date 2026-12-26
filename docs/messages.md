@@ -35,7 +35,6 @@ Every email and text the app sends, what triggers it, who gets it, and where to 
 | **Organizer assigned** (`EventOrganizerAssignmentNotifier`) | Somebody else makes a member an organizer of an event | That member | Email | Always sent |
 | **Message** (`MessageNotifier`) | A message is sent, or its scheduled time comes | The recipients chosen. A preview goes only to its author. | Both; the text says to check email | Settings > Policies sets who can send messages |
 | **Sign-in link** (`UserMailer#session_email`) | Somebody asks to sign in by email. The link lasts an hour. | That person | Email | Always sent |
-| **Verification code** (`UserMailer#new_user_email`) | Somebody sets up a new unit | That person | Email | Always sent |
 
 Some texts are also sent in reply to a text from a member (`app/texters/`), such as a list of events
 or help.
