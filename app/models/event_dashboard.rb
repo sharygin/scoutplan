@@ -1,10 +1,12 @@
 class EventDashboard
-  attr_reader :event
+  attr_reader :event, :changes
 
   ORDER_CLAUSE = "users.last_name, users.first_name".freeze
 
-  def initialize(event)
+  # changes: an EventDashboard::Changes already applied, when some aren't saved yet
+  def initialize(event, changes: nil)
     @event = event
+    @changes = changes
   end
 
   def acceptances
@@ -95,6 +97,14 @@ class EventDashboard
     @job_signups ||= EventJobSignup.joins(:event_job).includes(:event_job).where(event_jobs: {event_id: event.id})
       .order("event_jobs.id").group_by(&:unit_membership_id)
     @job_signups.fetch(member.id, [])
+  end
+
+  def moved?(member)
+    changes&.moved?(member)
+  end
+
+  def job_changed?(job, member)
+    changes&.job_changed?(job, member)
   end
 
   def shift_groups

@@ -1,0 +1,5 @@
+/ The body first: the form's arrival tells dashboard-changes the redraw is done
+= turbo_stream.replace "event_dashboard_body", method: :morph do
+  = render "event_dashboard/body", event_dashboard: @event_dashboard
+= turbo_stream.replace "dashboard_changes" do
+  = render "event_dashboard_changes/form", event: @event, changes: @changes

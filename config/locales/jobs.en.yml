@@ -50,3 +50,7 @@ en:
       body_html: "Hi, %{name}, you're confirmed as <b>%{job}</b> for this event."
       body_by_html: "Hi, %{name}, %{by} has confirmed you as <b>%{job}</b> for this event."
       change: "If you can no longer do it, please tell an organizer."
+    release_email:
+      subject: "[%{unit}] You're no longer needed as %{job} for %{event}"
+      body_html: "Hi, %{name}, you're no longer needed as <b>%{job}</b> for this event."
+      questions: "If that's a surprise, please ask an organizer."

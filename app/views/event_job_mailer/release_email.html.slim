@@ -1,0 +1,5 @@
+p(style=mail_p_style)
+  = t(".body_html", name: @user.display_first_name, job: @jobs)
+  = " #{t(".questions")}"
+
+= render "mailer_components/event_card", card: @card, actions: false

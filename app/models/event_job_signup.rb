@@ -13,6 +13,9 @@ class EventJobSignup < ApplicationRecord
 
   after_commit :notify_confirmed, if: :just_confirmed?
 
+  # Set by an organizer who confirms someone and chooses not to tell them (#29)
+  attr_accessor :confirmation_declined
+
   scope :confirmed, -> { where.not(confirmed_at: nil) }
   scope :volunteered, -> { where(confirmed_at: nil) }
 
@@ -28,6 +31,11 @@ class EventJobSignup < ApplicationRecord
     update!(confirmed_at: nil, confirmed_by: nil)
   end
 
+  # Being confirmed is news to the member, unless they did it themselves
+  def tells_member?
+    confirmed? && confirmed_by.user != unit_membership.user
+  end
+
   private
 
   def member_is_going
@@ -39,9 +47,8 @@ class EventJobSignup < ApplicationRecord
     saved_change_to_confirmed_at? && confirmed? && confirmed_by.present?
   end
 
-  # Tell the member, unless they confirmed themselves.
   def notify_confirmed
-    return if confirmed_by.user == unit_membership.user
+    return if confirmation_declined || !tells_member?
 
     EventJobConfirmationNotifier.with(event_job_signup: self).deliver_later(unit_membership)
   end

@@ -1,5 +1,6 @@
 / Everything on the dashboard that an RSVP can change. It is always redrawn whole from the
-/ database (update.turbo_stream), so a person can only ever be in one list.
+/ database, with any unsaved changes applied (EventDashboardChangesController), so a person can only
+/ ever be in one list.
 - event = event_dashboard.event
 - columns = [["accepted", event_dashboard.acceptance_count, event_dashboard.accept_rate, "text-green-800"],
              ["declined", event_dashboard.declines_count, event_dashboard.decline_rate, "text-red-800"],
@@ -7,9 +8,10 @@
              ["not_asked", event_dashboard.non_invitee_count, nil, "text-sky-800"]]
 
 #event_dashboard_body.flex.flex-col.min-h-0.overflow-y-auto.md:overflow-hidden
-  - if event.jobs?
+  - if event.jobs? || event.group_names.any?
     = render "event_dashboard/checks", event_dashboard: event_dashboard
-    = render "event_jobs/dashboard", event: event
+  - if event.jobs?
+    = render "event_jobs/dashboard", event: event, event_dashboard: event_dashboard
 
   nav.grid.grid-cols-4.shrink-0.sticky.top-0.z-10.md:hidden.bg-stone-100.border-b.border-stone-200
     - columns.each do |key, count, _rate, color|

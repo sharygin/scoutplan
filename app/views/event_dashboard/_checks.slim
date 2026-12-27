@@ -1,5 +1,10 @@
-/ How many places on jobs are filled; opens the Jobs section below it
-.px-4.py-2.shrink-0.text-xs.border-b.border-stone-200
-  label.cursor-pointer.hover:underline(for="dashboard_jobs")
-    = render "event_dashboard/jobs_filled", event_dashboard: event_dashboard
-    i.jobs-chevron.fa-solid.fa-chevron-down.fa-xs.ml-1.text-stone-500
+/ Who the event is for, and how many places on its jobs are filled, which opens the Jobs section
+/ below it. Shown when there is either.
+- event = event_dashboard.event
+.px-4.py-2.shrink-0.flex.flex-wrap.items-center.gap-x-3.gap-y-1.5.text-xs.border-b.border-stone-200
+  - if event.group_names.any?
+    .flex.flex-wrap.gap-1.5.min-w-0.font-medium = render "components/group_badges", event: event
+  - if event.jobs?
+    label.cursor-pointer.hover:underline(for="dashboard_jobs")
+      = render "event_dashboard/jobs_filled", event_dashboard: event_dashboard
+      i.jobs-chevron.fa-solid.fa-chevron-down.fa-xs.ml-1.text-stone-500

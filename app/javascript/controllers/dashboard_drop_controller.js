@@ -1,13 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
-import { FetchRequest } from "@rails/request.js"
 
-// Dragging a name to another list on the event dashboard changes that person's RSVP. The server
-// answers with the whole dashboard redrawn, so nothing is moved here.
+// Dragging a name to another list on the event dashboard changes that person's RSVP, once saved.
+// dashboard-changes keeps the change and has the dashboard redrawn, so nothing is moved here.
 const RESPONSES = { rsvps_accepted_column: "accepted", rsvps_declined_column: "declined" }
 
 export default class extends Controller {
-  static values = { unitId: String, eventId: String }
-
   dragstart(event) {
     this.item = event.target.closest(".member-item")
     this.origin = this.item.closest(".member-column")
@@ -37,13 +34,8 @@ export default class extends Controller {
     if (!column) return
 
     event.preventDefault()
-    const response = RESPONSES[column.id] || "delete"
-    const { rsvpId, memberId } = this.item.dataset
-    if (rsvpId) {
-      this.send("patch", `${this.path}/${rsvpId}`, { response })
-    } else {
-      this.send("post", this.path, { response, unit_membership_id: memberId })
-    }
+    const response = RESPONSES[column.id] || "none"
+    this.dispatch("move", { detail: { member: this.item.dataset.memberId, response } })
   }
 
   // The list under the pointer, if dropping there would change anything. Pending and Not asked
@@ -63,15 +55,5 @@ export default class extends Controller {
     this.element.querySelectorAll(".member-column").forEach((column) => {
       column.classList.toggle("droptarget", column === target || (!!group && column.dataset.dropGroup === group))
     })
-  }
-
-  send(method, url, fields) {
-    const body = new FormData()
-    Object.entries(fields).forEach(([name, value]) => body.append(`event_rsvp[${name}]`, value))
-    return new FetchRequest(method, url, { body, responseKind: "turbo-stream" }).perform()
-  }
-
-  get path() {
-    return `/u/${this.unitIdValue}/schedule/${this.eventIdValue}/event_rsvps`
   }
 }

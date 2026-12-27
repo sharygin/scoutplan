@@ -30,6 +30,11 @@ describe "event jobs", type: :request do
     job.reload.signups.find_by(unit_membership: member)
   end
 
+  # What the dashboard's Save changes sends
+  def save_job(job, member, state)
+    post dashboard_changes_unit_event_path(unit, event, format: :turbo_stream), params: {jobs: {job.id => {member.id => state}}}
+  end
+
   def going(member)
     event.rsvps.create!(unit_membership: member, respondent: member, response: "accepted")
   end
@@ -165,7 +170,7 @@ describe "event jobs", type: :request do
     it "confirms a volunteer and tells them" do
       as(admin)
       expect {
-        patch unit_event_job_signup_path(unit, event, offer, format: :turbo_stream), params: {confirmed: true}
+        save_job(driver, volunteer, "confirmed")
       }.to change(Noticed::Event, :count).by(1)
 
       expect(response.body).to include("event_jobs_dashboard")
@@ -176,7 +181,7 @@ describe "event jobs", type: :request do
     it "un-confirms" do
       offer.confirm!(admin)
       as(admin)
-      patch unit_event_job_signup_path(unit, event, offer, format: :turbo_stream), params: {confirmed: false}
+      save_job(driver, volunteer, "volunteered")
 
       expect(offer.reload).not_to be_confirmed
     end
@@ -184,8 +189,7 @@ describe "event jobs", type: :request do
     it "assigns someone going, confirmed at once" do
       going(parent)
       as(admin)
-      post unit_event_job_signups_path(unit, event, format: :turbo_stream),
-        params: {event_job_id: cashier.id, unit_membership_id: parent.id}
+      save_job(cashier, parent, "confirmed")
 
       expect(signup(cashier)).to be_confirmed
     end
@@ -206,8 +210,7 @@ describe "event jobs", type: :request do
 
     def assign(member, job = cashier)
       as(admin)
-      post unit_event_job_signups_path(unit, event, format: :turbo_stream),
-        params: {event_job_id: job.id, unit_membership_id: member.id}
+      save_job(job, member, "confirmed")
     end
 
     it "marks someone who hasn't answered as going when assigning them" do
@@ -220,7 +223,6 @@ describe "event jobs", type: :request do
     it "won't assign someone who said Regrets, or who isn't who the job is for" do
       event.rsvps.create!(unit_membership: parent, respondent: parent, response: "declined")
       assign(parent)
-      expect(response).to have_http_status(:unprocessable_entity)
       expect(signup(cashier)).to be_nil
 
       other = FactoryBot.create(:member, unit: unit)
@@ -244,7 +246,7 @@ describe "event jobs", type: :request do
 
     it "is for organizers only" do
       as(parent)
-      patch unit_event_job_signup_path(unit, event, offer, format: :turbo_stream), params: {confirmed: true}
+      save_job(driver, volunteer, "confirmed")
 
       expect(offer.reload).not_to be_confirmed
     end

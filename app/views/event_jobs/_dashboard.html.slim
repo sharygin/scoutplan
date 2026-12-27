@@ -1,7 +1,10 @@
 / The Jobs section of the event dashboard (#4): who has volunteered and who is confirmed for
-/ each job, with Confirm and Assign. A confirmed name un-confirms when tapped.
+/ each job, with Confirm and Assign. A confirmed name un-confirms when tapped. Nothing is saved
+/ until Save changes. locals: event, event_dashboard
 - going = event.rsvps.accepted_intent.includes(unit_membership: :user).map(&:unit_membership)
 - unanswered = event.shifts? ? [] : event.non_respondents # going to time slots means picking some
+- unsaved = ->(job, signup) { "ring-2 ring-brand-500" if event_dashboard.job_changed?(job, signup.unit_membership) }
+- change = ->(job, signup, state) { { action: "dashboard-changes#job", dashboard_changes_job_param: job.id, dashboard_changes_member_param: signup.unit_membership_id, dashboard_changes_state_param: state } }
 section#event_jobs_dashboard.shrink-0.px-4.pt-0.pb-3.border-b.border-stone-200.text-sm
   h3.sr-only = t("event_jobs.dashboard.heading")
 
@@ -18,19 +21,18 @@ section#event_jobs_dashboard.shrink-0.px-4.pt-0.pb-3.border-b.border-stone-200.t
           span.text-stone-500 = " · #{t("event_jobs.dashboard.volunteered_count", count: job.volunteered_count)}"
 
       - job.confirmed_signups.each do |signup|
-        = button_to unit_event_job_signup_path(event.unit, event, signup), method: :patch, params: { confirmed: false },
-                    class: "inline-flex items-center gap-1 h-6 px-1.5 py-0 rounded border border-fuchsia-300 bg-fuchsia-50 text-fuchsia-800 font-medium hover:line-through",
-                    title: t("event_jobs.dashboard.unconfirm", name: signup.unit_membership.display_name),
-                    form: { data: { turbo_stream: true } } do
+        = button_tag type: "button",
+                     class: ["inline-flex items-center gap-1 h-6 px-1.5 py-0 rounded border border-fuchsia-300 bg-fuchsia-50 text-fuchsia-800 font-medium hover:line-through cursor-pointer", unsaved.call(job, signup)],
+                     title: t("event_jobs.dashboard.unconfirm", name: signup.unit_membership.display_name),
+                     data: change.call(job, signup, "volunteered") do
           i.fa-solid.fa-check.fa-xs
           = signup.unit_membership.display_name
 
       - job.volunteered_signups.each do |signup|
-        span.inline-flex.items-center.gap-1.5.h-6.px-1.5.rounded.border.border-dashed.border-stone-400.text-stone-700
+        span.inline-flex.items-center.gap-1.5.h-6.px-1.5.rounded.border.border-dashed.border-stone-400.text-stone-700(class=unsaved.call(job, signup))
           = signup.unit_membership.display_name
-          = button_to t("event_jobs.dashboard.confirm"), unit_event_job_signup_path(event.unit, event, signup),
-                      method: :patch, params: { confirmed: true },
-                      class: "text-brand-600 font-medium underline hover:text-brand-800",
-                      form: { data: { turbo_stream: true }, class: "inline" }
+          = button_tag t("event_jobs.dashboard.confirm"), type: "button",
+                       class: "text-brand-600 font-medium underline hover:text-brand-800 cursor-pointer",
+                       data: change.call(job, signup, "confirmed")
 
       = render "event_jobs/assign", event: event, job: job, going: going, unanswered: unanswered

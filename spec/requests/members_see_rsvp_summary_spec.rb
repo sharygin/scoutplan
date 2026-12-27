@@ -61,8 +61,8 @@ describe "showing RSVP counts to all members", type: :request do
   it "updates a member's counts, but never sends them the lists" do
     show_to_members
     login_as(member.user, scope: :user)
-    post unit_event_event_rsvps_path(unit, event),
-      params: {event_rsvp: {response: "accepted", unit_membership_id: member.id}}, headers: turbo
+    post unit_event_family_rsvps_path(unit, event),
+      params: {unit_memberships: {member.id => {response: "accepted"}}}, headers: turbo
 
     expect(response.body).to include('target="event_dashboard_summary"')
     expect(response.body).not_to include("event_dashboard_body")

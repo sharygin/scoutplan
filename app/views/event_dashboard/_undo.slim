@@ -1,0 +1,5 @@
+/ Puts a name that was moved back where it was. locals: member
+- label = t("event_dashboard.changes.undo", name: member.display_name)
+button.shrink-0.px-3.py-1.5.text-stone-500.hover:text-stone-900.cursor-pointer(type="button" title=label aria-label=label
+    data-action="dashboard-changes#undo" data-dashboard-changes-member-param=member.id)
+  i.fa-solid.fa-rotate-left.fa-xs(aria-hidden="true")
