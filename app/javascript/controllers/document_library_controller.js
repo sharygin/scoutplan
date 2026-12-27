@@ -1,10 +1,11 @@
 import { Controller } from "@hotwired/stimulus"
 
 // The document library's list: filters by tag, searches titles, shows inactive documents, and ticks
-// documents to edit. Everything is already on the page.
+// documents to share or edit. Everything is already on the page.
 export default class extends Controller {
   static targets = ["document", "filter", "query", "inactive", "empty",
-                    "checkbox", "selectAll", "selected", "editButton", "editCount", "editNoun"]
+                    "checkbox", "selectAll", "selected", "editButton", "editCount", "editNoun",
+                    "copyButton", "writeButton", "adultsNote"]
 
   // tag is the one to show: null for every document, "" for those without one
   connect() {
@@ -54,14 +55,20 @@ export default class extends Controller {
     return tag === "" ? tags.length === 0 : tags.includes(tag)
   }
 
-  startEditing() {
-    this.clear()
-    this.element.classList.add("editing")
+  // "sharing" or "editing"
+  start({ params: { mode } }) {
+    this.stop()
+    this.element.classList.add("selecting", mode)
+    this.count()
   }
 
-  stopEditing() {
+  stop() {
+    this.element.classList.remove("selecting", "sharing", "editing")
     this.clear()
-    this.element.classList.remove("editing")
+  }
+
+  get sharing() {
+    return this.element.classList.contains("sharing")
   }
 
   clear() {
@@ -75,19 +82,64 @@ export default class extends Controller {
   }
 
   count() {
-    const count = this.checkboxTargets.filter((box) => box.checked).length
+    const ticked = this.ticked
+    const count = ticked.length
     this.selectedTarget.textContent = count
-    this.editButtonTarget.disabled = count === 0
+
+    // Disabled while sharing too, or Enter would open the edit window
+    this.editButtonTarget.disabled = count === 0 || this.sharing
     this.editCountTarget.textContent = count > 1 ? count : ""
     this.editNounTarget.textContent = count === 1 ? this.editNounTarget.dataset.one : this.editNounTarget.dataset.other
 
+    this.copyButtonTarget.disabled = count === 0
+    this.writeButtonTargets.forEach((button) => { button.disabled = count === 0 })
+    const adultsOnly = this.sharing && ticked.some((box) => box.closest("li").dataset.adultsOnly === "true")
+    this.adultsNoteTarget.classList.toggle("hidden", !adultsOnly)
+
     const shown = this.shownCheckboxes
-    const ticked = shown.filter((box) => box.checked).length
-    this.selectAllTarget.checked = ticked > 0 && ticked === shown.length
-    this.selectAllTarget.indeterminate = ticked > 0 && ticked < shown.length
+    const shownTicked = shown.filter((box) => box.checked).length
+    this.selectAllTarget.checked = shownTicked > 0 && shownTicked === shown.length
+    this.selectAllTarget.indeterminate = shownTicked > 0 && shownTicked < shown.length
   }
 
+  // Each title with its link below
+  async copy() {
+    const links = this.ticked.map((box) => {
+      const { title, url } = box.closest("li").dataset
+      return `${title}\n${url}`
+    })
+    await navigator.clipboard.writeText(links.join("\n\n"))
+
+    const button = this.copyButtonTarget
+    this.copyLabel ??= button.textContent
+    button.textContent = button.dataset.copied
+    clearTimeout(this.copyTimeout)
+    this.copyTimeout = setTimeout(() => { button.textContent = this.copyLabel }, 2000)
+  }
+
+  // Opens the message composer with the ticked documents' links in it
+  write() {
+    const query = new URLSearchParams(this.ticked.map((box) => ["document_ids[]", box.value]))
+    window.Turbo.visit(`${this.writeButtonTarget.dataset.url}?${query}`, { frame: "modal" })
+  }
+
+  // That message has been sent or saved. Attaching a file to it is a form of its own, and stays.
+  sent({ target, detail }) {
+    if (this.sharing && detail.success && target.elements.from_library) this.stop()
+  }
+
+  disconnect() {
+    clearTimeout(this.copyTimeout)
+  }
+
+  get ticked() {
+    return this.checkboxTargets.filter((box) => box.checked)
+  }
+
+  // Those that can be ticked now: only one's own while editing, unless an admin
   get shownCheckboxes() {
-    return this.checkboxTargets.filter((box) => !box.closest("li").classList.contains("hidden"))
+    return this.checkboxTargets.filter((box) => {
+      return (this.sharing || box.dataset.editable === "true") && !box.closest("li").classList.contains("hidden")
+    })
   }
 }

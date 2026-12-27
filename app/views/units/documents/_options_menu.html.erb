@@ -1,4 +1,4 @@
-<%# Beside the search, for those who have documents to look after %>
+<%# Beside the search. Anyone can share, and those with documents to look after can edit them. %>
 <div data-controller="dropdown" class="relative shrink-0">
   <%= button_tag type: "button",
         class: "h-[38px] w-[38px] flex items-center justify-center bg-paper-200 text-paper-600 border border-paper-300 rounded-lg cursor-pointer hover:bg-paper-300 hover:text-paper-800",
@@ -8,23 +8,28 @@
 
   <nav data-dropdown-target="menu"
        class="hidden z-30 w-80 max-w-[calc(100vw-2rem)] mt-1 px-2 py-2 text-sm absolute right-0 rounded-lg dropdown-menu animate-pop-open drop-shadow-overhead border border-paper-300 text-paper-700 bg-paper-50">
-    <div class="px-3 py-2 rounded hover:bg-paper-100 flex items-center gap-3">
-      <i class="fa-solid fa-snooze text-paper-500 fa-fw"></i>
-      <label for="show_inactive_documents" class="flex-1 font-semibold text-paper-900 cursor-pointer"><%= t("document_library.show_inactive") %></label>
-      <span class="switch-wrapper">
-        <%= check_box_tag :show_inactive_documents, "1", false, role: "switch", class: "dp-switch",
-              data: {document_library_target: "inactive", action: "document-library#update"} %>
-        <label for="show_inactive_documents" class="flex items-center">
-          <div class="switch-container"><div class="switch-button"></div></div>
-        </label>
-      </span>
-    </div>
+    <% if editable %>
+      <div class="px-3 py-2 rounded hover:bg-paper-100 flex items-center gap-3">
+        <i class="fa-solid fa-snooze text-paper-500 fa-fw"></i>
+        <label for="show_inactive_documents" class="flex-1 font-semibold text-paper-900 cursor-pointer"><%= t("document_library.show_inactive") %></label>
+        <span class="switch-wrapper">
+          <%= check_box_tag :show_inactive_documents, "1", false, role: "switch", class: "dp-switch",
+                data: {document_library_target: "inactive", action: "document-library#update"} %>
+          <label for="show_inactive_documents" class="flex items-center">
+            <div class="switch-container"><div class="switch-button"></div></div>
+          </label>
+        </span>
+      </div>
+    <% end %>
 
-    <%= button_tag type: "button",
-          class: "w-full text-left px-3 py-2 rounded hover:bg-paper-100 flex items-center gap-3 cursor-pointer",
-          data: {action: "document-library#startEditing dropdown#toggle"} do %>
-      <i class="fa-solid fa-list-check text-paper-500 fa-fw"></i>
-      <span class="font-semibold text-paper-900"><%= t("document_library.edit_documents") %></span>
+    <% [["sharing", "fa-share-nodes", t("document_library.share_documents")],
+        (["editing", "fa-list-check", t("document_library.edit_documents")] if editable)].compact.each do |mode, icon, label| %>
+      <%= button_tag type: "button",
+            class: "w-full text-left px-3 py-2 rounded hover:bg-paper-100 flex items-center gap-3 cursor-pointer",
+            data: {action: "document-library#start dropdown#toggle", document_library_mode_param: mode} do %>
+        <i class="fa-solid <%= icon %> text-paper-500 fa-fw"></i>
+        <span class="font-semibold text-paper-900"><%= label %></span>
+      <% end %>
     <% end %>
   </nav>
 </div>

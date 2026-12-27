@@ -1,0 +1,1 @@
+<div><%= t("document_library.message.introduction", count: documents.size) %></div><ul><% documents.each do |document| %><li><%= link_to document.title, shared_document_url(document.share_token) %></li><% end %></ul>

@@ -1,17 +1,17 @@
-<%# One document in the library's list. The whole row opens it, or ticks it while editing. %>
+<%# One document in the library's list. The whole row opens it, or ticks it while sharing or editing. %>
 <li id="<%= dom_id(document) %>"
     class="relative flex items-start md:items-center rounded px-3 py-2 border bg-white border-stone-200 hover:bg-stone-50 has-[:checked]:bg-brand-100 has-[:checked]:border-brand-300 <%= "hidden" if document.expired? %>"
     data-document-library-target="document"
     data-title="<%= document.title %>" data-inactive="<%= document.expired? %>"
+    data-adults-only="<%= document.adults_only? %>" data-url="<%= shared_document_url(document.share_token) %>"
     data-tags="<%= document.document_tags.map(&:name).to_json %>">
-  <span class="hidden group-[.editing]/library:flex w-8 shrink-0 items-center pt-0.5 md:pt-0">
-    <% if manage_document?(document) %>
-      <label class="absolute inset-0 z-10 pl-3 pt-2.5 md:pt-0 flex md:items-center cursor-pointer">
-        <%= check_box_tag "document_ids[]", document.id, false, id: "select_#{dom_id(document)}",
-              class: "rounded border-paper-400 text-brand-500", aria: {label: document.title},
-              data: {document_library_target: "checkbox", action: "document-library#count"} %>
-      </label>
-    <% end %>
+  <span class="hidden group-[.selecting]/library:flex w-8 shrink-0 items-center pt-0.5 md:pt-0">
+    <% editable = manage_document?(document) %>
+    <label class="absolute inset-0 z-10 pl-3 pt-2.5 md:pt-0 flex md:items-center cursor-pointer <%= "group-[.editing]/library:hidden" unless editable %>">
+      <%= check_box_tag "document_ids[]", document.id, false, id: "select_#{dom_id(document)}",
+            class: "rounded border-paper-400 text-brand-500", aria: {label: document.title},
+            data: {document_library_target: "checkbox", action: "document-library#count", editable: editable} %>
+    </label>
   </span>
 
   <div class="flex-1 min-w-0 library-row">

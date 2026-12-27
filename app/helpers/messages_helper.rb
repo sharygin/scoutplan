@@ -2,6 +2,15 @@
 
 # helpers for displaying Messages
 module MessagesHelper
+  # A message's body for a plain-text email, with each link's address after its words
+  def plain_text_with_links(body)
+    return "" if body.blank?
+
+    body.body.fragment.replace("a[href]") do |link|
+      (link.text == link["href"]) ? link : ActionText::Fragment.wrap("#{ERB::Util.html_escape(link.text)}: #{ERB::Util.html_escape(link["href"])}").source
+    end.then { |fragment| ActionText::Content.new(fragment).to_plain_text }
+  end
+
   def recipients_to_s(message)
     if message.audience == "everyone"
       if message.member_status == "active_and_registered"

@@ -19,7 +19,11 @@ describe "unit documents", type: :feature, js: true do
   def open_menu(choice)
     find("button[aria-label='Document options']").click
     find(".dropdown-menu", text: "Edit documents")
-    (choice == :edit) ? click_button("Edit documents") : find("label", text: "Show inactive documents").click
+    case choice
+    when :edit then click_button "Edit documents"
+    when :share then click_button "Share documents"
+    else find("label", text: "Show inactive documents").click
+    end
   end
 
   it "uploads a file" do
@@ -103,5 +107,48 @@ describe "unit documents", type: :feature, js: true do
     accept_confirm { click_button "Delete 2 documents…" }
     expect(page).to have_text("No documents yet.")
     expect(unit.documents.reload).to be_empty
+  end
+
+  it "copies links, and writes a message with them" do
+    Flipper.enable(:messages)
+    recipient = FactoryBot.create(:member, unit: unit)
+    document("Handbook")
+    review = document("Board of Review", [], adults_only: true)
+    visit unit_documents_path(unit)
+    page.execute_script("Object.defineProperty(navigator, 'clipboard', {value: {writeText: async (text) => { window.copied = text }}})")
+    open_menu(:share)
+    expect(page).to have_button("Copy links", disabled: true)
+    find("#library_documents li", text: "Handbook").click
+    expect(page).to have_no_text("Includes documents for adults only")
+    find("[data-document-library-target=selectAll]").click
+    expect(page).to have_text("Includes documents for adults only")
+    click_button "Copy links"
+    expect(page).to have_button("Copied")
+    expect(page.evaluate_script("window.copied")).to match(%r{\ABoard of Review\nhttp://[^\n]+/library/#{review.share_token}\n\nHandbook\nhttp})
+
+    # closing it keeps the ticks, and it opens again
+    2.times do
+      click_button "Write a message"
+      expect(page).to have_css("trix-editor li a", text: "Handbook")
+      expect(page).to have_field("message_title", with: "Documents")
+      first("button[title=Cancel]").click
+      expect(page).to have_no_css("trix-editor")
+      expect(page).to have_current_path(unit_documents_path(unit))
+      expect(page).to have_text("2 selected")
+    end
+
+    click_button "Write a message"
+    expect(page).to have_css("trix-editor li a", text: "Handbook")
+    page.execute_script(<<~JS, recipient.id)
+      const field = Object.assign(document.createElement("input"), {type: "hidden", name: "message[message_recipients_keys][]", value: arguments[0]})
+      const button = document.getElementById("send_message_button")
+      button.form.append(field)
+      button.disabled = false
+      button.click()
+    JS
+    expect(page).to have_text("Message sent")
+    expect(page).to have_no_button("Copy links")
+    expect(unit.messages.sole.body.to_s).to include(review.share_token)
+    expect(unit.messages.sole.recipients).to eq([recipient])
   end
 end

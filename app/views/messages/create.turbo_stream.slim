@@ -3,5 +3,6 @@
 = turbo_stream.prepend :item_list do
   = render partial: "messages/message", locals: { message: @message }
 
-- if flash[:alert].present?
+/ The library has nothing else to show for it
+- if flash[:alert].present? || params[:from_library]
   = turbo_stream.update :flash, partial: "layouts/flash"

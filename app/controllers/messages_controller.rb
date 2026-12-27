@@ -34,6 +34,7 @@ class MessagesController < UnitContextController
   def new
     authorize current_member.messages.new(author: current_member)
     @message = current_member.messages.new(send_at: Date.current, status: :draft)
+    start_with_documents if params[:document_ids].present?
     # youth protection: a youth's message starts out copied to their parents
     return unless current_member.youth?
 
@@ -78,6 +79,17 @@ class MessagesController < UnitContextController
   end
 
   private
+
+  # Written from the document library: starts with links to the documents picked there
+  def start_with_documents
+    documents = UnitDocumentPolicy::Scope.new(current_member, current_unit.documents).resolve
+      .where(id: params[:document_ids]).by_title.to_a
+    return if documents.empty?
+
+    @shared_documents = documents
+    @message.title = documents.one? ? documents.first.title : t("document_library.message.subject")
+    @message.body = render_to_string(partial: "messages/form/shared_documents", formats: [:html], locals: { documents: documents })
+  end
 
   def associate_attachments
     return unless params[:blob_ids].present?

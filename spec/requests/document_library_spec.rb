@@ -35,9 +35,9 @@ RSpec.describe "Document library", type: :request do
   end
 
   it "offers editing only on a member's own documents" do
-    expect(list_for(youth).css("[name='document_ids[]']").map { |box| box["value"] }).to eq([map.id.to_s])
-    expect(list_for(adult).css("[name='document_ids[]'], [for=show_inactive_documents]")).to be_empty
-    expect(list_for(admin).css("[name='document_ids[]']").size).to eq(3)
+    expect(list_for(youth).css("[data-editable=true]").map { |box| box["value"] }).to eq([map.id.to_s])
+    expect(list_for(adult).css("[data-editable=true], [for=show_inactive_documents]")).to be_empty
+    expect(list_for(admin).css("[data-editable=true]").size).to eq(3)
   end
 
   it "opens one document by itself and several together, leaving out others' documents" do
@@ -117,6 +117,38 @@ RSpec.describe "Document library", type: :request do
     as admin
     post bulk_destroy_unit_documents_path(unit), params: {document_ids: [elsewhere.id, map.id]}
     expect(Document.where(id: [elsewhere.id, map.id])).to contain_exactly(elsewhere)
+  end
+
+  describe "writing a message with documents" do
+    before { Flipper.enable(:messages) }
+
+    def composer(member, documents)
+      as member
+      get new_unit_message_path(unit, document_ids: documents.map(&:id))
+      Nokogiri::HTML(response.body)
+    end
+
+    it "starts with their links, and a note when one is for adults only" do
+      body = composer(admin, [handbook, review]).at_css("input[name='message[body]']")["value"]
+      expect(body).to include("Here are 2 documents from our library:", "Board of Review", "http://www.example.com/library/#{handbook.share_token}")
+      expect(response.body).to include("Includes documents for adults only")
+      page = composer(admin, [handbook])
+      expect(page.at_css("input[name='message[title]']")["value"]).to eq("Handbook")
+      expect(response.body).not_to include("Includes documents for adults only")
+    end
+
+    it "leaves out documents the sender can't see" do
+      allow_any_instance_of(MessagePolicy).to receive(:sender?).and_return(true)
+      composer(youth, [handbook, review])
+      expect(response.body).to include("Handbook")
+      expect(response.body).not_to include("Board of Review")
+    end
+
+    it "is offered only to those who may send messages" do
+      expect(list_for(adult).css("[data-document-library-target=writeButton]")).to be_empty
+      expect(list_for(adult).css("[data-document-library-target=copyButton]")).to be_present
+      expect(list_for(admin).css("[data-document-library-target=writeButton]")).to be_present
+    end
   end
 
   it "keeps a unit's own home page to what each member may see" do

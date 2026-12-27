@@ -2,10 +2,11 @@
   tags = @documents.flat_map { |document| document.document_tags.map(&:name) }.uniq.sort_by(&:downcase)
   selected = (params[:tag] == "_untagged") ? "" : tags.find { |tag| tag.casecmp?(params[:tag].to_s) }
   editable = @documents.any? { |document| manage_document?(document) }
+  can_write = policy(:message).new? && Flipper.enabled?(:messages, current_member)
 %>
 <%= turbo_frame_tag :main do %>
   <div class="group/library max-md:px-4 md:schedule-gutter pb-28" data-controller="document-library"
-       data-action="turbo:render@document->document-library#update">
+       data-action="turbo:render@document->document-library#update turbo:submit-end@document->document-library#sent">
     <header class="pt-4 md:pt-6 pb-4 flex flex-col md:flex-row justify-between md:items-center">
       <div class="flex flex-row items-baseline gap-6">
         <h1 class="text-2xl font-semibold"><%= t("document_library.title") %></h1>
@@ -24,7 +25,7 @@
                 class: "text-sm block w-full rounded px-3 py-2 pl-10 placeholder-stone-400 border border-paper-400",
                 data: {document_library_target: "query", action: "input->document-library#update"} %>
         </div>
-        <%= render "units/documents/options_menu" if editable %>
+        <%= render "units/documents/options_menu", editable: editable if @documents.any? %>
       </div>
     </header>
 
@@ -47,8 +48,14 @@
         <span class="text-stone-500"><%= t(current_member.admin? ? "document_library.edit_hint" : "document_library.edit_own_hint") %></span>
       </div>
 
+      <div class="hidden group-[.sharing]/library:flex rounded bg-paper-100 border border-paper-300 px-3 py-2 text-sm mb-3 items-center gap-2">
+        <i class="fa-solid fa-share-nodes text-brand-500"></i>
+        <span class="font-medium"><%= t("document_library.share") %></span>
+        <span class="text-stone-500"><%= t(can_write ? "document_library.share_hint" : "document_library.copy_hint") %></span>
+      </div>
+
       <div class="flex items-center px-3 pb-2 text-xs font-medium text-stone-500">
-        <label class="hidden group-[.editing]/library:flex items-center gap-3 md:w-8 shrink-0 cursor-pointer">
+        <label class="hidden group-[.selecting]/library:flex items-center gap-3 md:w-8 shrink-0 cursor-pointer">
           <input type="checkbox" class="rounded border-paper-400 text-brand-500" aria-label="<%= t("document_library.select_all") %>"
                  data-document-library-target="selectAll" data-action="document-library#selectShown">
           <span class="md:hidden"><%= t("document_library.select_all") %></span>
@@ -67,19 +74,7 @@
         <%= t(@documents.any? ? "document_library.none_shown" : "document_library.none_yet") %>
       </p>
 
-      <div class="hidden group-[.editing]/library:flex fixed bottom-4 left-1/2 -translate-x-1/2 z-10 w-[calc(100%-1rem)] md:w-auto bg-white border border-paper-300 rounded-lg drop-shadow-overhead px-3 py-2 items-center gap-x-4 text-sm">
-        <span class="font-semibold whitespace-nowrap"><span data-document-library-target="selected">0</span> <%= t("document_library.selected") %></span>
-        <button type="button" class="text-stone-500 hover:underline cursor-pointer" data-action="document-library#clear"><%= t("document_library.clear") %></button>
-        <span class="grow md:grow-0"></span>
-        <button type="button" class="rounded bg-stone-200 hover:bg-stone-300 font-medium px-3 py-1.5 cursor-pointer" data-action="document-library#stopEditing"><%= t("document_library.cancel") %></button>
-        <button type="submit" class="rounded bg-brand-500 hover:bg-brand-600 text-white font-semibold px-3 py-1.5 whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-default"
-                data-document-library-target="editButton" disabled>
-          <%= t("document_library.edit") %>
-          <span data-document-library-target="editCount"></span>
-          <span class="max-md:hidden" data-document-library-target="editNoun"
-                data-one="<%= t("document_library.document", count: 1) %>" data-other="<%= t("document_library.document", count: 2) %>"><%= t("document_library.document", count: 2) %></span>
-        </button>
-      </div>
+      <%= render "units/documents/selection_bar", can_write: can_write %>
     <% end %>
   </div>
 

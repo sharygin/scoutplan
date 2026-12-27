@@ -37,7 +37,7 @@ switch there.
 | **Job confirmed** (`EventJobConfirmationNotifier`) | An organizer confirms a volunteer or assigns someone to a job | That member | Email | Sent unless the organizer unticks "Send a confirmation" when saving |
 | **No longer needed for a job** (`EventJobReleaseNotifier`) | An organizer un-confirms someone on the dashboard, or moves someone confirmed for a job out of Going, before the event starts. Not when members or their families change their own answer | That member | Email | Sent unless the organizer unticks "Send a confirmation" when saving |
 | **Organizer assigned** (`EventOrganizerAssignmentNotifier`) | Somebody else makes a member an organizer of an event | That member | Email | Always sent |
-| **Message** (`MessageNotifier`) | A message is sent, or its scheduled time comes | The recipients chosen. A preview goes only to its author. | Both; the text says to check email | Settings > Policies sets who can send messages |
+| **Message** (`MessageNotifier`) | A message is sent, or its scheduled time comes. "Share documents" in the document library starts one with links to the documents | The recipients chosen. A preview goes only to its author. | Both; the text says to check email | Settings > Policies sets who can send messages |
 | **Sign-in link** (`UserMailer#session_email`) | Somebody asks to sign in by email. The link lasts an hour. | That person | Email | Always sent |
 
 Some texts are also sent in reply to a text from a member (`app/texters/`), such as a list of events
