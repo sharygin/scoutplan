@@ -1,6 +1,7 @@
 FactoryBot.define do
   factory :document do
-    documentable_type { "MyString" }
-    documentable_id { 1 }
+    documentable factory: :unit
+    title { "Troop Handbook" }
+    file { {io: StringIO.new(title), filename: "handbook.txt", content_type: "text/plain"} }
   end
 end

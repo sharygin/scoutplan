@@ -97,6 +97,16 @@
   padding-inline: max(1.5rem, calc((100% - 79rem) / 2));
 }
 
+/* The document library's columns, for its headings and each document. Stacked on a phone. */
+@utility library-row {
+  @variant md {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 17rem) 11rem;
+    gap: 1rem;
+    align-items: center;
+  }
+}
+
 /* Tailwind v4 defaults an uncoloured `border` to currentColor, so every bare
    `border` in this codebase - written against v3 - was rendering in dark body
    text. Restore a sane default. */

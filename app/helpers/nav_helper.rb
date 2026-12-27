@@ -11,7 +11,7 @@ module NavHelper
       unread = flags.first ? current_member.notifications.unread.count : 0
 
       [current_member, current_unit, flags, unread, policy(:message).new?,
-        current_unit.documents.any?, current_member.user, current_member.user.units]
+        current_member.user, current_member.user.units]
     end
   end
 

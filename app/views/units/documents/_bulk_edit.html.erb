@@ -1,0 +1,51 @@
+<%= render layout: "units/documents/window", locals: {title: t("document_library.window.edit_several", count: documents.size)} do %>
+  <p class="px-5 py-2 text-xs text-stone-500"><%= documents.map(&:title).join(", ") %></p>
+
+  <%= form_with url: bulk_update_unit_documents_path(current_unit), id: "bulk_edit_documents", data: {turbo_frame: "_top"} do %>
+    <%
+      tags = current_unit.unit_tags.alphabetical.to_a
+      in_use = documents.flat_map { |document| document.document_tags.map(&:name) }.uniq.sort_by(&:downcase)
+    %>
+    <% documents.each do |document| %><%= hidden_field_tag "document_ids[]", document.id, id: nil %><% end %>
+
+    <div class="px-5 divide-y divide-paper-200">
+      <% if UnitDocumentPolicy.new(current_member, Document).restrict? %>
+        <%= document_field t("document_library.window.visibility") do %>
+          <%= bulk_edit_choices "visibility", [[t("document_library.window.everyone"), "everyone"], [adults_only_label, "adults"]] %>
+        <% end %>
+      <% end %>
+
+      <%= document_field t("document_library.window.expires") do %>
+        <div class="flex flex-wrap items-center gap-2" data-controller="document-expiration" data-action="change->document-expiration#update">
+          <%= bulk_edit_choices "expires", [[t("document_library.window.never"), "never"], [t("document_library.window.on_a_date"), "date"]] %>
+          <%= date_field_tag :expires_on, nil, hidden: true, aria: {label: t("document_library.window.expires")},
+                data: {document_expiration_target: "date"}, class: "text-sm rounded border border-paper-400 px-3 py-1 bg-white" %>
+        </div>
+      <% end %>
+
+      <%= document_field t("document_library.window.add_tags") do %>
+        <%= render "tags/tags_popup", taggable: Document.new, tags: tags %>
+        <div class="rail-group md:pt-1"><%= render "tags/tag_field", taggable: Document.new, tags: tags %></div>
+      <% end %>
+
+      <% if in_use.any? %>
+        <%= document_field t("document_library.window.remove_tags") do %>
+          <div class="flex flex-wrap gap-1.5 md:pt-1">
+            <% in_use.each do |tag| %>
+              <label class="cursor-pointer">
+                <%= check_box_tag "remove_tags[]", tag, false, id: nil, class: "peer sr-only" %>
+                <span class="inline-flex items-center gap-1 rounded-full bg-paper-200 px-2 py-0.5 text-xs peer-checked:bg-red-100 peer-checked:text-red-800 peer-checked:line-through peer-focus-visible:ring-2">
+                  <%= tag %><i class="fa-solid fa-xmark text-stone-500"></i>
+                </span>
+              </label>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+    <%= render "units/documents/window_buttons" %>
+  <% end %>
+
+  <%= render "units/documents/danger_zone", url: bulk_destroy_unit_documents_path(current_unit), method: :post,
+        params: {document_ids: documents.map(&:id)}, count: documents.size %>
+<% end %>

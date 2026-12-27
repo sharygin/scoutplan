@@ -28,7 +28,7 @@
                    "group-[.messages]/controller:text-paper-900 group-[.messages]/controller:bg-paper-200") %>
 <% end %>
 
-<% if (policy(:unit_document).index? && current_unit.documents.any?) || policy(:unit_document).create? %>
+<% if policy(:unit_document).create? %>
   <% nav_link.call(unit_documents_path(current_unit), t("main_nav.document_library"), "books", "documents",
                    "group-[.documents]/controller:text-paper-900 group-[.documents]/controller:bg-paper-200") %>
 <% end %>

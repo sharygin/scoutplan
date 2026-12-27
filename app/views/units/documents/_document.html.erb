@@ -1,0 +1,45 @@
+<%# One document in the library's list. The whole row opens it, or ticks it while editing. %>
+<li id="<%= dom_id(document) %>"
+    class="relative flex items-start md:items-center rounded px-3 py-2 border bg-white border-stone-200 hover:bg-stone-50 has-[:checked]:bg-brand-100 has-[:checked]:border-brand-300 <%= "hidden" if document.expired? %>"
+    data-document-library-target="document"
+    data-title="<%= document.title %>" data-inactive="<%= document.expired? %>"
+    data-tags="<%= document.document_tags.map(&:name).to_json %>">
+  <span class="hidden group-[.editing]/library:flex w-8 shrink-0 items-center pt-0.5 md:pt-0">
+    <% if manage_document?(document) %>
+      <label class="absolute inset-0 z-10 pl-3 pt-2.5 md:pt-0 flex md:items-center cursor-pointer">
+        <%= check_box_tag "document_ids[]", document.id, false, id: "select_#{dom_id(document)}",
+              class: "rounded border-paper-400 text-brand-500", aria: {label: document.title},
+              data: {document_library_target: "checkbox", action: "document-library#count"} %>
+      </label>
+    <% end %>
+  </span>
+
+  <div class="flex-1 min-w-0 library-row">
+    <h3 class="font-medium break-words min-w-0">
+      <% if document.expired? %>
+        <span title="<%= t("document_library.inactive", date: l(document.expires_on, format: "%b %-d, %Y")) %>"><i class="fa-light fa-snooze fa-fw text-stone-500 mr-1"></i></span>
+      <% end %>
+      <%= link_to document.title, shared_document_path(document.share_token), target: "_blank", rel: "noopener",
+            class: "after:absolute after:inset-0" %>
+      <span class="whitespace-nowrap">
+        <% if document.file.attached? && document.extension.present? %>
+          <span class="rounded-full bg-paper-200 text-paper-600 px-2 py-0.5 text-[0.65rem] leading-none inline-block align-middle uppercase"><%= document.extension %></span>
+        <% end %>
+        <% if document.adults_only? %>
+          <span class="relative z-1 ml-1" title="<%= t("document_library.adults_only_tip") %>"><i class="fa-regular fa-user fa-fw text-brand-500 text-xs"></i></span>
+        <% end %>
+      </span>
+    </h3>
+
+    <ul class="flex flex-wrap gap-1 <%= "max-md:pt-1.5" if document.document_tags.any? %>">
+      <% document.document_tags.map(&:name).sort_by(&:downcase).each do |tag| %>
+        <% colors = tag_colors(tag) %>
+        <li class="rounded px-2 py-1 text-xs font-medium break-words min-w-0" style="background-color: <%= colors[100] %>; color: <%= colors[800] %>">
+          <i class="fa-fw mr-1 <%= tag_icon(tag) %>"></i><%= tag %>
+        </li>
+      <% end %>
+    </ul>
+
+    <p class="text-xs text-stone-500 max-md:pt-1.5"><%= document_added(document) %></p>
+  </div>
+</li>

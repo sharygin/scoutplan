@@ -1,0 +1,135 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+RSpec.describe "Document library", type: :request do
+  let(:unit) { FactoryBot.create(:unit) }
+  let(:admin) { FactoryBot.create(:member, :admin, unit: unit) }
+  let(:adult) { FactoryBot.create(:member, unit: unit) }
+  let(:youth) { FactoryBot.create(:member, :youth, unit: unit) }
+  let!(:handbook) { document("Handbook", document_tag_list: ["New families"]) }
+  let!(:review) { document("Board of Review", document_tag_list: ["Advancement"], adults_only: true) }
+  let!(:map) { document("Trail Map", uploader: youth) }
+
+  def document(title, **details)
+    FactoryBot.create(:document, documentable: unit, title: title, **details)
+  end
+
+  def as(member)
+    login_as(member.user, scope: :user)
+  end
+
+  def list_for(member)
+    as member
+    get unit_documents_path(unit)
+    expect(response).to have_http_status(:ok)
+    Nokogiri::HTML(response.body)
+  end
+
+  it "keeps adults-only documents and their tags from youth" do
+    page = list_for(youth)
+    expect(page.css("li[id^=document_] h3 a").map(&:text)).to eq(["Handbook", "Trail Map"])
+    expect(page.css("button[data-tag]").map { |filter| JSON.parse(filter["data-tag"]) }).to eq([nil, "New families", ""])
+    expect(response.body).not_to include("Board of Review")
+    expect(list_for(adult).css("li[id^=document_]").size).to eq(3)
+  end
+
+  it "offers editing only on a member's own documents" do
+    expect(list_for(youth).css("[name='document_ids[]']").map { |box| box["value"] }).to eq([map.id.to_s])
+    expect(list_for(adult).css("[name='document_ids[]'], [for=show_inactive_documents]")).to be_empty
+    expect(list_for(admin).css("[name='document_ids[]']").size).to eq(3)
+  end
+
+  it "opens one document by itself and several together, leaving out others' documents" do
+    as admin
+    post edit_selected_unit_documents_path(unit), params: {document_ids: [handbook.id, review.id]}
+    expect(response.body).to include("Edit 2 documents", "Remove tags")
+    as youth
+    post edit_selected_unit_documents_path(unit), params: {document_ids: [handbook.id, map.id]}
+    expect(response.body).to include("Edit document", "Trail Map")
+    expect(response.body).not_to include("Handbook", "Adults only")
+  end
+
+  it "saves a document's details" do
+    as admin
+    patch unit_document_path(unit, handbook), params: {document: {title: "Troop Handbook", adults_only: "1",
+                                                                  expires_on: "2030-05-01", tag_list: ["", "Forms"]}}
+    expect(response).to redirect_to(unit_documents_path(unit))
+    expect(handbook.reload).to have_attributes(title: "Troop Handbook", adults_only: true, expires_on: Date.new(2030, 5, 1))
+    expect(handbook.document_tags.map(&:name)).to eq(["Forms"])
+    expect(unit.unit_tags.map(&:name)).to include("Forms")
+  end
+
+  it "says what's wrong with a title" do
+    as admin
+    patch unit_document_path(unit, handbook), params: {document: {title: "a" * 101}}
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response.body).to include("Title is too long")
+    expect(handbook.reload.title).to eq("Handbook")
+  end
+
+  it "lets members change and delete only their own, and youth not hide theirs" do
+    as youth
+    patch unit_document_path(unit, map), params: {document: {title: "Lake Map", adults_only: "1"}}
+    expect(map.reload).to have_attributes(title: "Lake Map", adults_only: false)
+    [youth, adult].each do |member|
+      as member
+      patch unit_document_path(unit, handbook), params: {document: {title: "Mine"}}
+      as member
+      delete unit_document_path(unit, handbook)
+      as member
+      post bulk_update_unit_documents_path(unit), params: {document_ids: [handbook.id], expires: "date", expires_on: "2020-01-01"}
+      as member
+      post bulk_destroy_unit_documents_path(unit), params: {document_ids: [handbook.id]}
+    end
+    expect(handbook.reload).to have_attributes(title: "Handbook", expires_on: nil)
+    as youth
+    delete unit_document_path(unit, map)
+    expect(unit.documents.reload).to contain_exactly(handbook, review)
+  end
+
+  it "lets any member upload, but not an inactive one" do
+    inactive = FactoryBot.create(:member, :inactive, unit: unit)
+    [youth, adult, inactive].each do |member|
+      as member
+      post unit_documents_path(unit), params: {documents: [fixture_file_upload("cover.png")]}
+    end
+    uploads = unit.documents.where(title: "cover")
+    expect(uploads.map(&:uploader)).to contain_exactly(youth, adult)
+    expect(uploads.map(&:adults_only)).to eq([false, false])
+    expect(list_for(youth).css("#upload_document_field")).to be_present
+  end
+
+  it "changes several at once, and only what was picked" do
+    as admin
+    post bulk_update_unit_documents_path(unit), params: {document_ids: [handbook.id, review.id], visibility: "", expires: "date",
+                                                         expires_on: "2030-05-01", document: {tag_list: ["", "Forms"]}, remove_tags: ["Advancement"]}
+    expect([handbook, review].map { |doc| doc.reload.adults_only }).to eq([false, true])
+    expect([handbook, review].map { |doc| doc.document_tags.map(&:name).sort }).to eq([["Forms", "New families"], ["Forms"]])
+    expect([handbook, review, map.reload].map(&:expires_on)).to eq([Date.new(2030, 5, 1), Date.new(2030, 5, 1), nil])
+    as admin
+    post bulk_update_unit_documents_path(unit), params: {document_ids: [handbook.id, review.id], visibility: "everyone", expires: "never"}
+    expect([handbook, review].map { |doc| doc.reload.slice(:adults_only, :expires_on).values }).to all(eq([false, nil]))
+  end
+
+  it "never touches another unit's documents" do
+    elsewhere = FactoryBot.create(:document)
+    as admin
+    post bulk_destroy_unit_documents_path(unit), params: {document_ids: [elsewhere.id, map.id]}
+    expect(Document.where(id: [elsewhere.id, map.id])).to contain_exactly(elsewhere)
+  end
+
+  it "keeps a unit's own home page to what each member may see" do
+    unit.settings(:documents).update!(home_layout: [{"type" => "periodical", "tag" => "Advancement"}].to_yaml)
+    as adult
+    get unit_documents_path(unit)
+    expect(response.body).to include("Board of Review", "View all documents")
+    as youth
+    get unit_documents_path(unit)
+    expect(response.body).to include("View all documents")
+    expect(response.body).not_to include("Board of Review")
+    as youth
+    get unit_documents_path(unit, tag: "_all")
+    expect(response.body).to include("Library home", "Handbook")
+  end
+end

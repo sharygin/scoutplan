@@ -1025,15 +1025,6 @@ en:
       upload_logo: "Upload a logo"
       remove_logo: "Remove logo"
   
-  units:
-    documents:
-      index:
-        title: "Document Library"
-        page_title: "Document Library - %{unit_name}"
-
-      upload_form:
-        new_document: "Upload files"
-
   unit_memberships:
     edit:
       page_title: "Edit %{name} - %{unit_name}"
