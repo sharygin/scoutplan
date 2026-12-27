@@ -21,14 +21,17 @@ Every email and text the app sends, what triggers it, who gets it, and where to 
 |---|---|---|---|---|
 | **Weekly newsletter** (`WeeklyDigestNotifier`) | Once a week, on the unit's day and hour | All members | Both | Settings > Automated messages: on/off, day, hour, how far ahead, how many events, and a note at the top. A member's "Show RSVP counts for all events in messages" switch, which only admins can change, adds counts to every event here and in the other emails with an event card. Only admins and organizers get the link to the dashboard beside them. |
 | **RSVP prompt** (`RsvpNagNotifier`) | Once a week, on the unit's day and hour, about the next open event only | Everyone in a family where somebody asked hasn't answered, so a half-finished RSVP is still prompted. For an event with tags: those with a tag, and the parents of any youth among them | Both | Settings > Automated messages > RSVP prompts: on/off, day, hour |
-| **RSVP last call** (`RsvpLastCallNotifier`) | Once per event, 36 hours before the end of the day RSVPs close, moved to between 9 AM and 6 PM. | Active members who are asked and haven't answered, and the parents of any youth among them. An event with tags asks only members with one of them | Both | Settings > Automated messages > RSVP prompts > Send RSVP last calls. It doesn't depend on the weekly prompts. |
+| **RSVP last call** (`RsvpLastCallNotifier`) | Once per event, 36 hours before the end of the day RSVPs close, moved to between 9 AM and 6 PM. | Active members who are asked and haven't answered, and the parents of any youth among them. An event with tags asks only members with one of them | Both | Settings > Automated messages > RSVP last calls. It doesn't depend on the weekly prompts. |
 | **Event reminder** (`EventReminderNotifier`) | 12 hours before the start, moved to between 9 AM and 6 PM | With RSVPs: those going, and the parents of any youth. Without: all active members, or for an event with tags, those with a tag; and the parents of any youth. | Both | Settings > Automated messages > Event reminders turns all of them on or off. Each event has its own switch, which starts at its category's default. |
 
 ## Sent when somebody does something
 
+Settings > Automated messages lists these for admins under "Also sent", except the first, which has a
+switch there.
+
 | Message | Sent when | To | Email, text | Where to change it |
 |---|---|---|---|---|
-| **RSVP confirmation** (`EventRsvpConfirmation`) | An answer is given or changed, before the event starts | The member the answer is for | Both | The event's RSVPs section > Confirm each RSVP. Off to start with. An organizer changing answers on the dashboard can also choose not to send them. |
+| **RSVP confirmation** (`EventRsvpConfirmation`) | An answer is given or changed, before the event starts | The member the answer is for | Both | Settings > Automated messages > RSVP confirmations, for all of the unit's events. Off to start with. An organizer changing answers on the dashboard can also choose not to send them. |
 | **RSVP approval** (`EventRsvpConfirmation`) | A youth answers for themselves; again when a parent has approved it | The youth's whole family; then the youth | Both | Always sent. Whether youth can RSVP is set in Settings > Policies, on the event and on the youth's profile. |
 | **Event cancelled** (`EventCancellationNotifier`) | An event is cancelled, unpublished or deleted from the Cancel Event dialog | The audience picked there | Both | The dialog: who is told, and a note |
 | **Job confirmed** (`EventJobConfirmationNotifier`) | An organizer confirms a volunteer or assigns someone to a job | That member | Email | Sent unless the organizer unticks "Send a confirmation" when saving |

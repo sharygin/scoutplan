@@ -1,0 +1,13 @@
+/ The day and hour a weekly message goes out
+- communication = current_unit.settings(:communication)
+- name = t("settings.automated_messages.controlled.#{key}.name")
+- classes = "min-w-0 rounded border-stone-400 text-stone-800 text-sm py-1 pl-2 pr-7"
+.flex.flex-row.gap-1.items-center
+  = weekday_select "settings[communication]", "#{key}_day_of_week",
+                   {selected: communication.public_send("#{key}_day_of_week").capitalize},
+                   class: classes, "aria-label": t("settings.automated_messages.day", name: name)
+  = select_tag "settings[communication][#{key}_hour_of_day]",
+               options_for_select((0..23).map { |hour| [Time.utc(2000, 1, 1, hour).strftime("%-l %p"), hour] },
+                                  communication.public_send("#{key}_hour_of_day").to_i),
+               id: "settings_communication_#{key}_hour_of_day",
+               class: "#{classes} shrink-0", "aria-label": t("settings.automated_messages.hour", name: name)

@@ -14,6 +14,9 @@ class Event < ApplicationRecord
 
   date_time_attrs_for :starts_at, :ends_at
 
+  # Confirming RSVPs is the unit's choice now (#92). Drop the column once this has been deployed.
+  self.ignored_columns += %w[rsvp_confirmations]
+
   attr_accessor :repeats, :repeats_until, :notify_members, :notify_recipients, :notify_message, :document_library_ids,
     :current_member, :event_organizer_unit_membership_ids
 

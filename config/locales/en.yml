@@ -350,8 +350,6 @@ en:
           reminders_with_prompts: "Families who haven't answered are prompted every %{day} at %{hour}, with a last call the day before RSVPs close."
           reminders_prompts_only: "Families who haven't answered are prompted every %{day} at %{hour}."
           reminders_none: "Reminders to answer are off in the unit's automated messages."
-          confirmations: "Confirm each RSVP"
-          confirmations_hint: "Send a confirmation to participants when they RSVP. Parents are always asked to approve a youth's RSVP."
           reminders_last_call: "Families who haven't answered get a last call the day before RSVPs close."
 
       show:
@@ -935,11 +933,6 @@ en:
       digest_note_none:   "No note for the next newsletter."
       digest_note_once:   "Appears in the next newsletter only."
       digest_note_kept:   "Appears in every newsletter until you change it."
-      event_reminders: "Enable email and text message reminders before events start (day before for morning events; same day for afternoon events)."
-      event_reminders_details: "This turns ALL reminders on or off for the whole unit. While it's on, each event has its own reminder setting, which starts at its category's default."
-      digest:         "Send a weekly message with the upcoming announcements, events, and RSVPs. 1 week ahead for SMS, up to 60 days for emails."
-      rsvp_nag:       "Once a week, remind families who haven't finished an RSVP."
-      rsvp_last_call: "The day before RSVPs close, to anyone who hasn't answered. Not sent for events starting 4 or more days after that."
       event_organizer_digest: "Send a daily summary of new RSVPs to event organizers."
 
     icons:
@@ -958,10 +951,6 @@ en:
       digest_note_draft: "DRAFT"
       digest_note:      "Note for the next newsletter"
       digest_note_keep: "Keep this note in future newsletters"
-      event_reminders: "Send event reminders"
-      digest:         "Send weekly newsletters"
-      rsvp_nag:       "Send RSVP prompts"
-      rsvp_last_call: "Send RSVP last calls"
       event_organizer_digest: "Send event organizer roundups"
       digest_day_of_week: "Send on"
       digest_hour_of_day: "Send at"

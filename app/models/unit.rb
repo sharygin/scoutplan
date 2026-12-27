@@ -59,7 +59,8 @@ class Unit < ApplicationRecord
 
   has_settings class_name: "UnitSettings" do |s|
     s.key :appearance, defaults: {main_color: "#003F87"}
-    s.key :communication, defaults: {config_timestamp: nil, digest: true, rsvp_nag: "true", rsvp_last_call: "true", event_reminders: true,
+    s.key :communication, defaults: {config_timestamp: nil, digest: true, rsvp_nag: "true", rsvp_last_call: "true", rsvp_confirmation: "false",
+                                     event_reminders: true,
                                      digest_note_keep: "false",
                                      digest_day_of_week: SendWeeklyDigestJob::DEFAULT_DAY_OF_WEEK,
                                      digest_hour_of_day: SendWeeklyDigestJob::DEFAULT_HOUR_OF_DAY,
@@ -174,6 +175,11 @@ class Unit < ApplicationRecord
   # Whether to remind those who haven't answered just before an event's RSVPs close (#75)
   def rsvp_last_calls?
     settings(:communication).rsvp_last_call.to_s == "true"
+  end
+
+  # Whether every RSVP is confirmed to the participant (#92). Approvals are sent either way.
+  def rsvp_confirmations?
+    settings(:communication).rsvp_confirmation.to_s == "true"
   end
 
   def keep_digest_note?

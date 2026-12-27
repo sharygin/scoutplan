@@ -1,0 +1,67 @@
+# Unit Settings → Automated Messages. docs/messages.md says more about each message.
+en:
+  settings:
+    automated_messages:
+      intro: "Each member chooses email, text or both on their profile."
+      to: "To: %{who}"
+      day: "Day to send: %{name}"
+      hour: "Hour to send: %{name}"
+      controlled:
+        title: "Messages you control"
+        hint: "Choose which of these Scoutplan sends for you."
+        digest:
+          name: "Weekly newsletter"
+          what: "Upcoming events and announcements."
+          who: "all members"
+        rsvp_nag:
+          name: "RSVP prompts"
+          what: "A reminder to answer the next open event."
+          who: "families who haven't finished an RSVP"
+        rsvp_last_call:
+          name: "RSVP last calls"
+          what: "A final reminder to answer."
+          who: "anyone who hasn't"
+          when: "The day before RSVPs close"
+        rsvp_confirmation:
+          name: "RSVP confirmations"
+          what: "A record of each answer, for every event."
+          who: "the participant"
+          when: "After each RSVP"
+        event_reminders:
+          name: "Event reminders"
+          what: "When and where."
+          who: "those going, or everyone if there are no RSVPs"
+          when: "The day before morning events, or the same day for later ones. Each event can turn its own off."
+      also_sent:
+        title: "Also sent"
+        hint: "Scoutplan sends these when somebody does something, so they have no switch here."
+        rsvp_approval:
+          name: "RSVP approval"
+          what: "A youth answers for themselves."
+          who: "their family, then the youth once a parent approves"
+          control_html: "Always sent. %{policies} sets whether youth can RSVP."
+        event_cancelled:
+          name: "Event cancelled"
+          what: "An event is cancelled."
+          who: "whoever the organizer picks"
+          control_html: "Chosen when cancelling"
+        job:
+          name: "Job confirmed, or no longer needed"
+          what: "An organizer changes who has a job."
+          who: "that member"
+          control_html: "Chosen when saving the dashboard"
+        organizer:
+          name: "Organizer assigned"
+          what: "Someone is made an organizer of an event."
+          who: "that member"
+          control_html: "Always sent"
+        message:
+          name: "Messages"
+          what: "Someone writes one."
+          who: "whoever they pick"
+          control_html: "%{policies} sets who can send"
+        sign_in:
+          name: "Sign-in link"
+          what: "Someone asks to sign in by email."
+          who: "that person"
+          control_html: "Always sent"

@@ -7,13 +7,14 @@ describe "moving names on the event dashboard", type: :feature, js: true do
   let(:unit) { FactoryBot.create(:unit) }
   let(:admin) { FactoryBot.create(:member, :admin, unit: unit) }
   let(:event) do
-    FactoryBot.create(:event, :published, :requires_rsvp, unit: unit, rsvp_confirmations: true,
+    FactoryBot.create(:event, :published, :requires_rsvp, unit: unit,
       starts_at: 5.days.from_now, ends_at: 5.days.from_now + 8.hours, rsvp_closes_at: 3.days.from_now)
   end
   let!(:jo) { FactoryBot.create(:member, unit: unit) }
   let!(:eli) { FactoryBot.create(:member, unit: unit) }
 
   before do
+    unit.settings(:communication).update!(rsvp_confirmation: "true")
     [jo, eli].zip(%w[Jo Eli]).each { |member, name| member.user.update!(first_name: name, last_name: "Alvarez", nickname: nil) }
     event.event_jobs.create!(name: "Driver", needed: 1)
     login_as(admin.user, scope: :user)

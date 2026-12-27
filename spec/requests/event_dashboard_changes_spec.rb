@@ -10,10 +10,12 @@ describe "unsaved changes on the event dashboard", type: :request do
   let(:jo) { FactoryBot.create(:member, unit: unit) }
   let(:eli) { FactoryBot.create(:member, unit: unit) }
   let(:event) do
-    FactoryBot.create(:event, :published, :requires_rsvp, unit: unit, rsvp_confirmations: true,
+    FactoryBot.create(:event, :published, :requires_rsvp, unit: unit,
       starts_at: 5.days.from_now, ends_at: 5.days.from_now + 8.hours, rsvp_closes_at: 3.days.from_now)
   end
   let!(:driver) { event.event_jobs.create!(name: "Driver", needed: 2) }
+
+  before { unit.settings(:communication).update!(rsvp_confirmation: "true") }
 
   before { [jo, eli].zip(%w[Jo Eli]).each { |member, name| member.user.update!(first_name: name, nickname: nil) } }
 
@@ -80,7 +82,7 @@ describe "unsaved changes on the event dashboard", type: :request do
       answer(eli)
       expect(preview(move(eli, "none")).text).to include("Nobody will be notified")
 
-      event.update!(rsvp_confirmations: false)
+      unit.settings(:communication).update!(rsvp_confirmation: "false")
       expect(preview(move(jo, "accepted")).text).to include("Nobody will be notified")
     end
 
@@ -91,7 +93,7 @@ describe "unsaved changes on the event dashboard", type: :request do
     end
 
     it "marks someone assigned a job as going, until they are moved or put back" do
-      event.update!(rsvp_confirmations: false)
+      unit.settings(:communication).update!(rsvp_confirmation: "false")
       bar = preview({change: "job", job: driver.id, member: jo.id, state: "confirmed"})
       expect(bar.text.squish).to include("1 unsaved change", "Send a confirmation to Jo")
       expect(redrawn("event_dashboard_body").at_css("#rsvps_accepted .unsaved").text).to include(jo.display_name)
@@ -131,7 +133,7 @@ describe "unsaved changes on the event dashboard", type: :request do
         answer(member)
         driver.signups.create!(unit_membership: member, confirmed_at: Time.current, confirmed_by: admin)
       end
-      event.update!(rsvp_confirmations: false)
+      unit.settings(:communication).update!(rsvp_confirmation: "false")
 
       form = {rsvps: {eli.id => "declined"}, jobs: {driver.id => {jo.id => "volunteered"}}}
 
