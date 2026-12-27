@@ -9,7 +9,7 @@ class EventJobMailer < ScoutplanMailer
     @recipient = params[:recipient]
     @member = @signup.unit_membership
     @user = @member.user
-    @card = MailEventCard.new(@event, @member, tally: false)
+    @card = MailEventCard.new(@event, @member)
 
     mail(to: @user.email, from: unit_from_address_with_name, reply_to: @event.email,
       subject: t(".subject", unit: @unit.name, job: @job.name, event: @event.title))
@@ -22,7 +22,7 @@ class EventJobMailer < ScoutplanMailer
     @recipient = @member = params[:recipient]
     @user = @member.user
     @jobs = params[:job_names].to_sentence
-    @card = MailEventCard.new(@event, @member, tally: false)
+    @card = MailEventCard.new(@event, @member)
 
     mail(to: @user.email, from: unit_from_address_with_name, reply_to: @event.email,
       subject: t(".subject", unit: @unit.name, job: @jobs, event: @event.title))
