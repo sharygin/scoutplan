@@ -48,10 +48,12 @@ class EventDashboard::Changes
 
   def apply(notify: true)
     before = answers
+    confirmed_before = confirmed_jobs
     rsvps.select! { |member_id, response| apply_response(member_id, response, notify) }
     jobs.select! { |(job_id, member_id), state| apply_job(job_id, member_id, state, notify) }
     after = answers
     @moved_ids = (before.keys | after.keys).reject { |id| before[id] == after[id] }
+    release(confirmed_before - confirmed_jobs, notify)
   end
 
   def count
@@ -90,6 +92,31 @@ class EventDashboard::Changes
 
   def answers
     event.rsvps.reload.to_h { |rsvp| [rsvp.unit_membership_id, rsvp.going? ? "accepted" : "declined"] }
+  end
+
+  # [job id, member id] of everyone confirmed for a job
+  def confirmed_jobs
+    EventJobSignup.confirmed.joins(:event_job).where(event_jobs: {event_id: event.id}).pluck(:event_job_id, :unit_membership_id)
+  end
+
+  # Tell those who were confirmed for a job and no longer are, whether they were un-confirmed or
+  # moved out of Going: one email each, once the changes are kept. After the event has started, this
+  # is a record of who came, and there is nothing to tell.
+  def release(lost, notify)
+    return if event.started?
+
+    lost.group_by(&:last).each do |member_id, pairs|
+      member = member(member_id)
+      next if member.user == by.user || !member.contactable_via?(:email)
+
+      @told << member
+      next unless notify
+
+      names = event.event_jobs.where(id: pairs.map(&:first)).map(&:name)
+      ActiveRecord.after_all_transactions_commit do
+        EventJobReleaseNotifier.with(event: event, job_names: names).deliver_later(member)
+      end
+    end
   end
 
   def member(id)

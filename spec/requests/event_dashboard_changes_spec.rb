@@ -126,15 +126,31 @@ describe "unsaved changes on the event dashboard", type: :request do
       expect([response_of(jo), response_of(eli)]).to eq(%w[accepted accepted])
     end
 
-    it "tells nobody they were un-confirmed, or lost a job with their place" do
+    it "tells those who were confirmed for a job and no longer are, once each, unless unticked" do
       [jo, eli].each do |member|
         answer(member)
         driver.signups.create!(unit_membership: member, confirmed_at: Time.current, confirmed_by: admin)
       end
       event.update!(rsvp_confirmations: false)
 
-      expect { save(rsvps: {eli.id => "declined"}, jobs: {driver.id => {jo.id => "volunteered"}}) }.not_to change(Noticed::Event, :count)
+      form = {rsvps: {eli.id => "declined"}, jobs: {driver.id => {jo.id => "volunteered"}}}
+
+      expect { expect(preview(form: form).text).to include("Send a confirmation to").and include("Jo").and include("Eli") }
+        .not_to change(Noticed::Event, :count)
+      expect { save(form) }.to change(EventJobReleaseNotifier, :count).by(2)
+      expect(EventJobReleaseNotifier.all.flat_map { |notice| notice.notifications.map(&:recipient) }).to match_array([jo, eli])
       expect(driver.reload.signups.map { |signup| [signup.unit_membership, signup.confirmed?] }).to eq([[jo, false]])
+    end
+
+    it "says nothing of a lost job when unticked, or once the event has started" do
+      answer(jo)
+      signup = driver.signups.create!(unit_membership: jo, confirmed_at: Time.current, confirmed_by: admin)
+      expect { save(jobs: {driver.id => {jo.id => "volunteered"}}, notify: "0") }.not_to change(Noticed::Event, :count)
+
+      signup.reload.update_columns(confirmed_at: Time.current)
+      event.update_columns(starts_at: 1.hour.ago)
+      expect { save(rsvps: {jo.id => "declined"}) }.not_to change(Noticed::Event, :count)
+      expect(driver.reload.signups).to be_empty
     end
 
     it "asks parents to approve what a youth organizer answers, even when unticked" do

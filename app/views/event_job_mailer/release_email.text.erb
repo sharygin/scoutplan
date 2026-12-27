@@ -1,0 +1,3 @@
+<%= I18n.t("body_html", scope: "event_job_mailer.release_email", name: @user.display_first_name, job: @jobs).gsub(%r{</?b>}, "") %> <%= t(".questions") %>
+
+<%= render "mailer_components/event_card", card: @card, actions: false %>
