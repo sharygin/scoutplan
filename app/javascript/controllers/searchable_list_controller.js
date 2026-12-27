@@ -22,6 +22,7 @@ export default class extends Controller {
     newValueMethod: String,
     taggableGid: String,
     taggableType: String,
+    picker: String,
   };
 
   connect() {
@@ -79,6 +80,7 @@ export default class extends Controller {
     const formData = new FormData();
     formData.append(this.newValueParam, newValue);
     formData.append("taggable_type", this.taggableTypeValue);
+    formData.append("picker", this.pickerValue);
 
     let params = { responseKind: "turbo-stream" };
 

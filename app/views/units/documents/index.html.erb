@@ -10,7 +10,7 @@
     <header class="pt-4 md:pt-6 pb-4 flex flex-col md:flex-row justify-between md:items-center">
       <div class="flex flex-row items-baseline gap-6">
         <h1 class="text-2xl font-semibold"><%= t("document_library.title") %></h1>
-        <%= render "units/documents/upload_form" if UnitDocumentPolicy.new(current_member, Document).create? %>
+        <%= render "units/documents/upload_button" if UnitDocumentPolicy.new(current_member, Document).create? %>
         <% if @home_layout %>
           <%= link_to t("document_library.home"), unit_documents_path(current_unit),
                 class: "text-stone-500 hover:text-stone-900 text-sm", data: {turbo_action: "advance"} %>

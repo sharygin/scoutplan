@@ -1,9 +1,10 @@
 / The tags something has, and the button that opens the picker (tags_popup). Goes in a .rail-group.
-.flex.flex-row.flex-wrap.items-center.gap-1.text-xs#tag_tag_field(data-controller="tag-field" data-tag-field-checkable-list-outlet="#tags_popup")
+- picker = local_assigns.fetch(:picker, "")
+.flex.flex-row.flex-wrap.items-center.gap-1.text-xs(id="tag_tag_field#{picker}" data-controller="tag-field" data-tag-field-checkable-list-outlet="#tags_popup#{picker}")
   - tags.each do |tag|
-    = render partial: "tags/tag_label", locals: { tag_name: tag.name, visible: taggable.tag_list.include?(tag.name) }
+    = render partial: "tags/tag_label", locals: { tag_name: tag.name, visible: taggable.tag_list.include?(tag.name), picker: picker }
 
-  details.relative#tags(data-event-edit-target="tagListWrapper" data-controller="dismissable" data-dismissable-popup-id-value="tags_popup")
+  details.relative(id="tags#{picker}" data-event-edit-target="tagListWrapper" data-controller="dismissable" data-dismissable-popup-id-value="tags_popup#{picker}")
     summary.cursor-pointer.list-none.text-paper-600.hover:text-paper-900.rounded.px-1.py-1
       span.rail-empty
         i.fa-light.fa-plus.fa-fw.mr-1

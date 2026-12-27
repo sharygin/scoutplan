@@ -67,9 +67,10 @@ Rails.application.routes.draw do
     resources :searches
 
     scope module: :units do
-      resources :documents, path: "library", only: [:index, :create, :update, :destroy] do
+      resources :documents, path: "library", only: [:index, :new, :create, :update, :destroy] do
         get "preview", on: :member
         collection do
+          post "duplicates"
           post "edit_selected"
           post "bulk_update"
           post "bulk_destroy"

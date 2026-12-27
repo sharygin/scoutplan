@@ -26,15 +26,92 @@ describe "unit documents", type: :feature, js: true do
     end
   end
 
-  it "uploads a file" do
-    visit unit_documents_path(unit)
-    expect(page).to have_button("Upload")
-    # The button only opens the OS file picker, which Capybara can't drive, so attach to the hidden input itself
-    page.execute_script("document.getElementById('upload_document_field').closest('.hidden').classList.remove('hidden')")
-    attach_file("upload_document_field", Rails.root.join("spec/support/test_member_import_with_me.csv"))
+  # A file of these contents to choose in the upload window
+  def file(name, content)
+    @folder ||= Dir.mktmpdir
+    File.join(@folder, name).tap { |path| File.write(path, content) }
+  end
 
-    expect(page).to have_css("#library_documents", text: "test_member_import_with_me")
-    expect(unit.documents.sole.uploader).to eq(admin)
+  after { FileUtils.remove_entry(@folder) if @folder }
+
+  def choose(*files)
+    # The button opens the browser's own file picker, which Capybara can't drive
+    expect(page).to have_button("Choose files")
+    page.execute_script("document.getElementById('document_files').hidden = false")
+    attach_file("document_files", files)
+    page.execute_script("document.getElementById('document_files').hidden = true")
+    expect(page).to have_no_text("Checking for duplicates…")
+  end
+
+  it "uploads several files, each with its own settings" do
+    unit.unit_tags.create!(name: "Camping")
+    visit unit_documents_path(unit)
+    click_link "Upload"
+    expect(page).to have_button("Choose files")
+    expect(page).to have_no_button("Upload", exact: true)
+    choose file("Permission.Slip v2.txt", "one"), file("Notes.txt", "two")
+    slip, notes = page.all("[data-card]").to_a
+    expect(slip.find("[data-title-field]").value).to eq("Permission.Slip v2")
+
+    slip.find("[data-title-field]").set("a" * 101)
+    expect(slip).to have_text("This title is too long.")
+    expect(page).to have_button("Upload", disabled: true)
+    slip.find("[data-title-field]").set("Permission Slip")
+
+    slip.find("label", text: "Adults only").click
+    page.execute_script("arguments[0].value = '2031-01-15'", slip.find("[data-expires-on]"))
+    slip.find("summary", text: "Add a tag").click
+    slip.find("label", text: "Camping").click
+    slip.find("[data-searchable-list-target=searchField]").set("Forms")
+    slip.find("button", text: "Create").click
+    expect(slip).to have_css(".rail-chip", text: "Forms")
+    slip.find("[data-title-field]").click
+    click_button "Use these settings for all files"
+    expect(notes).to have_css(".rail-chip", text: "Forms")
+    notes.find("label", text: "Adults only").click
+
+    click_button "Upload"
+    expect(page).to have_text("2 documents uploaded.")
+    expect(shown).to eq(["Notes", "Permission Slip"])
+    documents = unit.documents.by_title
+    expect(documents.map(&:adults_only)).to eq([false, true])
+    expect(documents.map(&:expires_on).uniq).to eq([Date.new(2031, 1, 15)])
+    expect(documents.map { |doc| doc.document_tags.map(&:name).sort }).to all(eq(%w[Camping Forms]))
+  end
+
+  it "holds back duplicates and files that are too large until they're removed" do
+    stub_const("DocumentUpload::SIZE_LIMIT", 20)
+    document("Handbook")
+    visit unit_documents_path(unit)
+    click_link "Upload"
+    choose file("copy.txt", "Handbook"), file("big.mov", "a" * 21), file("map.txt", "Map"), file("map2.txt", "Map")
+    expect(page).to have_text("This appears to be a duplicate of an existing file: “Handbook”.")
+    expect(page).to have_text("This file is too large. The limit is 100 MB.")
+    expect(page).to have_text("This is the same as another file you chose: “map”.")
+    expect(page).to have_button("Upload", disabled: true)
+
+    # without the first of the two, the other is fine
+    ["copy.txt", "big.mov", "map.txt"].each { |name| find("button[aria-label='Remove #{name}']", visible: :all).trigger("click") }
+    expect(page).to have_field(with: "map2")
+    click_button "Upload"
+    expect(page).to have_text("1 document uploaded.")
+    expect(unit.documents.map(&:title)).to contain_exactly("Handbook", "map2")
+  end
+
+  it "keeps a file that failed, to try again" do
+    visit unit_documents_path(unit)
+    click_link "Upload"
+    choose file("a.txt", "a"), file("b.txt", "b")
+    allow_any_instance_of(DocumentUpload).to receive(:save).and_wrap_original do |save|
+      raise "Storage is down" if unit.documents.exists?
+      save.call
+    end
+    click_button "Upload"
+    expect(page).to have_text("This file couldn't be uploaded.")
+    expect(page).to have_css("[data-card]", count: 1)
+    allow_any_instance_of(DocumentUpload).to receive(:save).and_call_original
+    click_button "Upload"
+    expect(page).to have_text("2 documents uploaded.")
   end
 
   it "filters by tag, search and inactive, and ticks only what's shown" do
@@ -112,8 +189,9 @@ describe "unit documents", type: :feature, js: true do
   it "copies links, and writes a message with them" do
     Flipper.enable(:messages)
     recipient = FactoryBot.create(:member, unit: unit)
-    document("Handbook")
+    handbook = document("Handbook")
     review = document("Board of Review", [], adults_only: true)
+    map = document("Map")
     visit unit_documents_path(unit)
     page.execute_script("Object.defineProperty(navigator, 'clipboard', {value: {writeText: async (text) => { window.copied = text }}})")
     open_menu(:share)
@@ -134,7 +212,7 @@ describe "unit documents", type: :feature, js: true do
       first("button[title=Cancel]").click
       expect(page).to have_no_css("trix-editor")
       expect(page).to have_current_path(unit_documents_path(unit))
-      expect(page).to have_text("2 selected")
+      expect(page).to have_text("3 selected")
     end
 
     click_button "Write a message"
@@ -150,5 +228,9 @@ describe "unit documents", type: :feature, js: true do
     expect(page).to have_no_button("Copy links")
     expect(unit.messages.sole.body.to_s).to include(review.share_token)
     expect(unit.messages.sole.recipients).to eq([recipient])
+    email = MessageMailer.with(message: unit.messages.sole, recipient: recipient).message_notification
+    links = [review, handbook, map].map { |doc| "/library/#{doc.share_token}" }
+    expect(email.html_part.body.decoded).to include(*links)
+    expect(email.text_part.body.decoded).to include("Here are 3 documents", *links)
   end
 end

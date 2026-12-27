@@ -4,5 +4,6 @@ class TagsController < UnitContextController
     authorize UnitTag
     @taggable_type = params[:taggable_type]
     @tag_name = params[:value]
+    @picker = params[:picker].to_s[/\A_\d+\z/]
   end
 end

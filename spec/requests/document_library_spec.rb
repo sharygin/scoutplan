@@ -88,16 +88,59 @@ RSpec.describe "Document library", type: :request do
     expect(unit.documents.reload).to contain_exactly(handbook, review)
   end
 
-  it "lets any member upload, but not an inactive one" do
-    inactive = FactoryBot.create(:member, :inactive, unit: unit)
-    [youth, adult, inactive].each do |member|
-      as member
-      post unit_documents_path(unit), params: {documents: [fixture_file_upload("cover.png")]}
+  describe "uploading" do
+    def upload(content, name: "slip.txt", **details)
+      file = Rack::Test::UploadedFile.new(StringIO.new(content), "text/plain", original_filename: name)
+      post unit_documents_path(unit), params: {document: details.merge(file: file)}
+      response.parsed_body["error"] if response.media_type == "application/json"
     end
-    uploads = unit.documents.where(title: "cover")
-    expect(uploads.map(&:uploader)).to contain_exactly(youth, adult)
-    expect(uploads.map(&:adults_only)).to eq([false, false])
-    expect(list_for(youth).css("#upload_document_field")).to be_present
+
+    it "is open to any member, but not an inactive one" do
+      [youth, adult, FactoryBot.create(:member, :inactive, unit: unit)].each do |member|
+        as member
+        upload("By #{member.id}", title: "Slip")
+      end
+      expect(unit.documents.where(title: "Slip").map(&:uploader)).to contain_exactly(youth, adult)
+    end
+
+    it "keeps the title and settings, though not a youth's visibility" do
+      [adult, youth].each do |member|
+        as member
+        upload("By #{member.id}", title: "Slip", adults_only: "1", expires_on: "2030-05-01", tag_list: ["", "Forms"])
+        expect(response).to have_http_status(:created)
+      end
+      slips = unit.documents.where(title: "Slip").order(:id)
+      expect(slips.map(&:adults_only)).to eq([true, false])
+      expect(slips.map(&:expires_on)).to all(eq(Date.new(2030, 5, 1)))
+      expect(slips.flat_map { |slip| slip.document_tags.map(&:name) }).to eq(%w[Forms Forms])
+    end
+
+    it "refuses an exact copy, naming it only to those who can see it" do
+      as adult
+      expect(upload("Board of Review")).to include("duplicate of an existing file: “Board of Review”")
+      as youth
+      expect(upload("Board of Review")).to eq("This file is already in the library. Remove it to continue.")
+      post duplicates_unit_documents_path(unit), params: {checksums: [handbook, review].map { |doc| doc.file.checksum } + ["new"]}
+      expect(response.parsed_body.values).to contain_exactly(include("“Handbook”"), include("already in the library"))
+      expect(unit.documents.count).to eq(3)
+    end
+
+    it "lets another unit have the same file" do
+      elsewhere = FactoryBot.create(:member)
+      as elsewhere
+      post unit_documents_path(elsewhere.unit), params: {document: {file: Rack::Test::UploadedFile.new(StringIO.new("Handbook"), "text/plain", original_filename: "a.txt")}}
+      expect(response).to have_http_status(:created)
+    end
+
+    it "refuses files that are too large, long titles, and anything that isn't a file" do
+      stub_const("DocumentUpload::SIZE_LIMIT", 10)
+      as adult
+      expect(upload("a" * 11)).to include("too large")
+      expect(upload("a" * 10, title: "a" * 101)).to include("Title is too long")
+      post unit_documents_path(unit), params: {document: {file: handbook.file.signed_id}}
+      expect(response.parsed_body["error"]).to include("Choose a file")
+      expect(unit.documents.count).to eq(3)
+    end
   end
 
   it "changes several at once, and only what was picked" do

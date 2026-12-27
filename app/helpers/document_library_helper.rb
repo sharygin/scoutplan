@@ -37,6 +37,14 @@ module DocumentLibraryHelper
     end
   end
 
+  # The same, smaller, for a file in the upload window
+  def upload_field(label, id: nil, &block)
+    tag.div(class: "flex items-start gap-3 py-1.5") do
+      safe_join([label_tag(id, label, class: "w-16 shrink-0 text-xs font-medium text-stone-600 pt-1"),
+        tag.div(class: "flex-1 min-w-0", &block)])
+    end
+  end
+
   def adults_only_label
     safe_join([tag.i(class: "fa-regular fa-user mr-1"), t("document_library.adults_only")])
   end

@@ -21,11 +21,28 @@ class Units::DocumentsController < UnitContextController
     redirect_to @document.file.representation(resize_to_limit: [300, 300]).processed.url, allow_other_host: true
   end
 
+  def new
+    authorize Document, policy_class: UnitDocumentPolicy
+  end
+
+  # The upload window asks about its files before sending them
+  def duplicates
+    authorize Document, :create?, policy_class: UnitDocumentPolicy
+    render json: DocumentUpload.duplicates(current_unit, current_member, params[:checksums])
+  end
+
+  # One file. The upload window sends them one at a time, then returns to the library, which shows the
+  # notice for all of them.
   def create
     authorize Document, policy_class: UnitDocumentPolicy
-    files = Array(params[:documents]).compact_blank
-    files.each { |file| current_unit.documents.create!(file: file, uploader: current_member) }
-    back_to_library t("document_library.notices.uploaded", count: files.size)
+    upload = DocumentUpload.new(current_unit, current_member, params.dig(:document, :file), document_params(Document).to_h)
+    if upload.save
+      flash[:notice] = t("document_library.notices.uploaded", count: params[:uploaded].to_i.clamp(0, 10_000) + 1)
+      head :created
+    else
+      flash.keep
+      render json: {error: upload.error}, status: :unprocessable_entity
+    end
   end
 
   # Opens the ticked documents for editing: one by itself, or several together
@@ -40,7 +57,7 @@ class Units::DocumentsController < UnitContextController
   end
 
   def update
-    return back_to_library(t("document_library.notices.updated", count: 1)) if @document.update(document_params)
+    return back_to_library(t("document_library.notices.updated", count: 1)) if @document.update(document_params(@document))
 
     open_window "edit", status: :unprocessable_entity, document: @document
   end
@@ -77,9 +94,9 @@ class Units::DocumentsController < UnitContextController
     authorize @document, (action_name == "preview") ? :show? : nil, policy_class: UnitDocumentPolicy
   end
 
-  def document_params
+  def document_params(document)
     allowed = [:title, :expires_on, {tag_list: []}]
-    allowed << :adults_only if UnitDocumentPolicy.new(current_member, @document).restrict?
+    allowed << :adults_only if UnitDocumentPolicy.new(current_member, document).restrict?
     params.require(:document).permit(allowed)
   end
 

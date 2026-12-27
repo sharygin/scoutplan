@@ -68,9 +68,29 @@ en:
       confirm_delete:
         one: "Delete this document? This can't be undone."
         other: "Delete %{count} documents? This can't be undone."
+    upload_window:
+      title: "Upload documents"
+      choose: "Choose files"
+      add_more: "Add more files"
+      remove: "Remove %{name}"
+      add_tag: "Add a tag"
+      upload: "Upload"
+      uploading: "Uploading %{number} of %{count}…"
+      checking: "Checking for duplicates…"
+      expires_hint: "Expiration is optional. After this date the document becomes marked as inactive."
+      use_for_all: "Use these settings for all files"
+      used_for_all: "Copied to all files"
+      no_title: "This file needs a title."
+      long_title: "This title is too long. Use 100 characters or fewer."
+      no_file: "Choose a file to upload."
+      too_large: "This file is too large. The limit is 100 MB. Remove it to continue."
+      duplicate: "This appears to be a duplicate of an existing file: “%{title}”. Remove it to continue."
+      duplicate_unseen: "This file is already in the library. Remove it to continue."
+      chosen_twice: "This is the same as another file you chose: “%{title}”. Remove it to continue."
+      failed: "This file couldn't be uploaded. Check your connection, then try again."
+      stop: "Files are still uploading. Stop and close?"
     notices:
       uploaded:
-        zero: "No files were chosen."
         one: "1 document uploaded."
         other: "%{count} documents uploaded."
       updated:
