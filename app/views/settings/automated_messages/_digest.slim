@@ -1,79 +1,41 @@
-- task_key = "digest"
-- enabled = current_unit.settings(:communication).digest == "true"
-- icon_class = t("settings.icons.#{task_key}")
-- icon_color = t("settings.icon_colors.#{task_key}")
+/ The newsletter's own options, shown while its switch is on
+#digest_options.hidden.mt-3.p-3.rounded.text-sm.bg-stone-100.dark:bg-stone-800 class="md:ml-10 group-has-[[role=switch]:checked]:block"
+  .grid.grid-cols-2.gap-2.items-end
+    div
+      = label_tag "settings_communication_digest_horizon_days", t("settings.labels.digest_horizon_days"), class: "block font-bold mb-1"
+      = select_tag "settings[communication][digest_horizon_days]",
+                   options_for_select(Unit::DIGEST_HORIZON_DAYS.map { |days| [t("settings.digest_horizon_days", count: days), days] },
+                                      current_unit.digest_horizon_days),
+                   id: "settings_communication_digest_horizon_days",
+                   class: "w-full rounded text-stone-800 border-stone-400"
+    div
+      = label_tag "settings_communication_digest_max_events", t("settings.labels.digest_max_events"), class: "block font-bold mb-1"
+      = select_tag "settings[communication][digest_max_events]",
+                   options_for_select(Unit::DIGEST_MAX_EVENTS.map { |max| [t("settings.digest_max_events", count: max), max] },
+                                      current_unit.digest_max_events.to_i),
+                   id: "settings_communication_digest_max_events",
+                   class: "w-full rounded text-stone-800 border-stone-400"
 
-article#digest_settings.py-4.switch-toggle-container.border.border-stone-400.rounded.p-4
-  h2.font-bold.text-xl.mb-2
-    i(class="fa-solid fa-fw mr-1 #{icon_class} #{icon_color}")
-    = t("settings.titles.#{task_key}")
+  #digest_note_panel.mt-4
+    .block.font-bold.mb-1 = t("settings.labels.digest_note")
+    - if current_unit.digest_note.present?
+      .border.border-stone-300.dark:border-stone-600.rounded.p-3.bg-stone-50.dark:bg-stone-800.text-sm
+        = current_unit.digest_note
+      p.text-sm.text-stone-600.dark:text-stone-400.mt-1
+        = t(current_unit.keep_digest_note? ? "settings.descriptions.digest_note_kept" : "settings.descriptions.digest_note_once")
+    - else
+      p.text-sm.text-stone-600.dark:text-stone-400 = t("settings.descriptions.digest_note_none")
 
-  p.text-md.text-stone-600.dark:text-stone-400.mb-3
-    = t("settings.descriptions.#{task_key}")
+    = link_to t(current_unit.digest_note.present? ? "settings.buttons.digest_note_change" : "settings.buttons.digest_note_add"),
+              unit_edit_digest_note_path(current_unit),
+              data: { turbo_frame: "modal" },
+              class: "inline-block mt-2 rounded font-semibold border border-stone-400 px-4 py-2 hover:bg-stone-100 dark:hover:bg-stone-800"
 
-  = switch("settings[communication]", task_key, { label: t("settings.labels.digest"), checked: enabled, container: "article" }, "true", "false")
-
-  .config.mt-4
-    = label_tag :digest_day_of_week, t("settings.labels.digest_day_of_week"), class: "block font-bold mb-1"
-
-    .flex.flex-row.gap-2.items-center
-      = weekday_select "settings[communication]", "digest_day_of_week", { selected: current_unit.settings(:communication).digest_day_of_week.capitalize }, class: "text-stone-800 w-full rounded border-paper-400"
-      = " at "
-      = select_hour(current_unit.settings(:communication).digest_hour_of_day.to_i,
-                    { prefix: "settings[communication]",
-                      field_name: "digest_hour_of_day",
-                      leading_zeros: false,
-                      use_two_digit_numbers: false,
-                      ampm: true },
-                    class: "w-full rounded text-stone-800 border-stone-400")
-
-    .grid.grid-cols-2.gap-2.mt-4
-      div
-        = label_tag "settings_communication_digest_horizon_days", t("settings.labels.digest_horizon_days"), class: "block font-bold mb-1"
-        = select_tag "settings[communication][digest_horizon_days]",
-                     options_for_select(Unit::DIGEST_HORIZON_DAYS.map { |days| [t("settings.digest_horizon_days", count: days), days] },
-                                        current_unit.digest_horizon_days),
-                     id: "settings_communication_digest_horizon_days",
-                     class: "w-full rounded text-stone-800 border-stone-400"
-      div
-        = label_tag "settings_communication_digest_max_events", t("settings.labels.digest_max_events"), class: "block font-bold mb-1"
-        = select_tag "settings[communication][digest_max_events]",
-                     options_for_select(Unit::DIGEST_MAX_EVENTS.map { |max| [t("settings.digest_max_events", count: max), max] },
-                                        current_unit.digest_max_events.to_i),
-                     id: "settings_communication_digest_max_events",
-                     class: "w-full rounded text-stone-800 border-stone-400"
-
-    #digest_note_panel.mt-4
-      .block.font-bold.mb-1 = t("settings.labels.digest_note")
-      - if current_unit.digest_note.present?
-        .border.border-stone-300.dark:border-stone-600.rounded.p-3.bg-stone-50.dark:bg-stone-800.text-sm
-          = current_unit.digest_note
-        p.text-sm.text-stone-600.dark:text-stone-400.mt-1
-          = t(current_unit.keep_digest_note? ? "settings.descriptions.digest_note_kept" : "settings.descriptions.digest_note_once")
-      - else
-        p.text-sm.text-stone-600.dark:text-stone-400 = t("settings.descriptions.digest_note_none")
-
-      = link_to t(current_unit.digest_note.present? ? "settings.buttons.digest_note_change" : "settings.buttons.digest_note_add"),
-                unit_edit_digest_note_path(current_unit),
-                data: { turbo_frame: "modal" },
-                class: "inline-block mt-2 rounded font-semibold border border-stone-400 px-4 py-2 hover:bg-stone-100 dark:hover:bg-stone-800"
-
-    .flex.flex-col.md:flex-row.gap-2.mt-4
-      = link_to t("settings.buttons.digest_preview"), unit_digest_preview_path(current_unit),
-                target: "_blank", rel: "noopener", data: { turbo: false },
-                class: "rounded font-semibold border border-stone-400 px-4 py-2 text-center hover:bg-stone-100 dark:hover:bg-stone-800"
-      = button_tag t("settings.buttons.digest_test_send"),
-                   type: "submit",
-                   form: "digest_test_send_form",
-                   class: "rounded font-semibold border border-stone-400 px-4 py-2 hover:bg-stone-100 dark:hover:bg-stone-800"
-
-/ See build_options in https://github.com/rails/rails/blob/049c95161d32092663376b0b14d1a454fd43aa01/actionview/lib/action_view/helpers/date_helper.rb#L1194
-
-css:
-  #digest_settings .config {
-    display: none;
-  }
-
-  #digest_settings.switch-on .config {
-    display: block;
-  }
+  .flex.flex-col.md:flex-row.gap-2.mt-4
+    = link_to t("settings.buttons.digest_preview"), unit_digest_preview_path(current_unit),
+              target: "_blank", rel: "noopener", data: { turbo: false },
+              class: "rounded font-semibold border border-stone-400 px-4 py-2 text-center hover:bg-stone-100 dark:hover:bg-stone-800"
+    = button_tag t("settings.buttons.digest_test_send"),
+                 type: "submit",
+                 form: "digest_test_send_form",
+                 class: "rounded font-semibold border border-stone-400 px-4 py-2 hover:bg-stone-100 dark:hover:bg-stone-800"

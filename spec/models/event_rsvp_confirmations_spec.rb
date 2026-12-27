@@ -2,7 +2,7 @@
 
 require "rails_helper"
 
-# Whether RSVPs are confirmed is each event's choice, off to start with (#75)
+# Whether RSVPs are confirmed is the unit's choice, off to start with (#92)
 RSpec.describe "RSVP confirmations", type: :model do
   include ActiveJob::TestHelper
 
@@ -21,10 +21,10 @@ RSpec.describe "RSVP confirmations", type: :model do
     perform_enqueued_jobs(only: Noticed::EventJob) { event.rsvps.create!(unit_membership: member, respondent: respondent, response: response) }
   end
 
-  it "are off unless the event asks for them" do
+  it "are off unless the unit asks for them" do
     expect { answer(parent, parent) }.not_to change { confirmations }
 
-    event.update!(rsvp_confirmations: true)
+    unit.settings(:communication).update!(rsvp_confirmation: "true")
     expect { answer(youth, parent) }.to change { confirmations }.by(1)
   end
 

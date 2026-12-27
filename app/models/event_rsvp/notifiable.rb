@@ -30,10 +30,10 @@ module EventRsvp::Notifiable
     EventRsvpConfirmation.with(record: self, event_rsvp: self).deliver_later(recipients) if recipients.any?
   end
 
-  # Each event chooses whether its RSVPs are confirmed (#75). A youth's RSVP always goes to the
+  # The unit chooses whether RSVPs are confirmed (#92). A youth's RSVP always goes to the
   # parents to approve, and the youth always hears once it is approved.
   def confirmation_needed?
-    event.rsvp_confirmations? || requires_approval? || just_approved?
+    event.unit.rsvp_confirmations? || requires_approval? || just_approved?
   end
 
   def just_approved?

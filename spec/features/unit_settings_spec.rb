@@ -140,12 +140,46 @@ describe "unit settings", type: :feature do
         expect(@unit.settings(:communication).rsvp_nag).to be_truthy
       end
 
-      it "saves the last call switch, inside the RSVP prompts box" do
+      it "saves the last call switch" do
         visit unit_automated_messages_path(@member.unit)
-        within("article", text: "RSVP prompts") { find("#settings_communication_rsvp_last_call", visible: false).click }
+        find("#settings_communication_rsvp_last_call", visible: false).click
         click_button I18n.t("settings.buttons.save")
 
         expect(Unit.find(@unit.id).rsvp_last_calls?).to be(false)
+      end
+
+      it "saves the RSVP confirmation switch, which starts off" do
+        visit unit_automated_messages_path(@member.unit)
+        expect(find("#settings_communication_rsvp_confirmation", visible: false)).not_to be_checked
+        find("#settings_communication_rsvp_confirmation", visible: false).click
+        click_button I18n.t("settings.buttons.save")
+
+        expect(Unit.find(@unit.id).rsvp_confirmations?).to be(true)
+      end
+
+      it "saves the day and hour of the prompts" do
+        visit unit_automated_messages_path(@member.unit)
+        find("select[aria-label='Day to send: RSVP prompts']").select("Thursday")
+        find("select[aria-label='Hour to send: RSVP prompts']").select("6 PM")
+        click_button I18n.t("settings.buttons.save")
+
+        communication = Unit.find(@unit.id).settings(:communication)
+        expect([communication.rsvp_nag_day_of_week, communication.rsvp_nag_hour_of_day]).to eq(%w[Thursday 18])
+      end
+
+      it "lists what else is sent, with messages only where they are on" do
+        visit unit_automated_messages_path(@member.unit)
+        within("#also_sent") do
+          expect(page).to have_text("Sign-in link")
+          expect(page).not_to have_text("Someone writes one")
+          expect(page).not_to have_css("input")
+        end
+
+        Flipper.enable(:messages)
+        visit unit_automated_messages_path(@member.unit)
+        within("#also_sent") { expect(page).to have_text("Policies sets who can send") }
+      ensure
+        Flipper.disable(:messages)
       end
 
       it "saves digest settings" do

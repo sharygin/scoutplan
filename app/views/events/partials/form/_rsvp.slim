@@ -33,14 +33,10 @@ section.py-4#rsvp_fields
     - if Flipper.enabled?(:headcount_limit, current_unit)
       = render partial: "events/partials/form/headcount_limit", locals: { f: f, event: @event }
 
-    .pt-3.pb-2.text-sm
-      = switch(:event, :rsvp_confirmations, { checked: event.rsvp_confirmations?, label: t(".confirmations") }, "true", "false")
-      p.mt-1.text-xs.text-stone-600 = t(".confirmations_hint")
-
     / one switch for both minimums: it reveals the boxes, and switching it off clears them rather
     / than leaving a minimum enforced out of sight
     - minimum = event.requires_adult_headcount? || event.requires_youth_headcount?
-    .min-h-10.text-sm.flex.flex-row.flex-wrap.items-center.gap-3(data-controller="enable")
+    .mt-2.min-h-10.text-sm.flex.flex-row.flex-wrap.items-center.gap-3(data-controller="enable")
       = switch("", :show_min_headcount,
                { checked: minimum,
                  label: t(".minimum_headcount"),

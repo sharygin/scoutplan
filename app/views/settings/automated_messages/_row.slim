@@ -1,0 +1,10 @@
+/ One message: its name or switch, what it is and who gets it, and when it goes out or what controls
+/ it. Three columns, or stacked on a phone, where indent lines the text up with the switch's label.
+- inset = indent ? "pl-10 md:pl-0" : ""
+.grid.gap-x-4.gap-y-1.text-sm class="md:grid-cols-[13.5rem_minmax(0,1fr)_13rem]"
+  .font-medium = name
+  .text-stone-600.dark:text-stone-400 class=inset
+    = t("#{scope}.what")
+    = " "
+    = t("settings.automated_messages.to", who: t("#{scope}.who"))
+  .text-stone-600.dark:text-stone-400 class=inset = control
