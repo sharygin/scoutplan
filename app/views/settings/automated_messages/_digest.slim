@@ -27,12 +27,11 @@
     - else
       p.text-sm.text-stone-600.dark:text-stone-400 = t("settings.descriptions.digest_note_none")
 
+  .flex.flex-wrap.gap-2.mt-3
     = link_to t(current_unit.digest_note.present? ? "settings.buttons.digest_note_change" : "settings.buttons.digest_note_add"),
               unit_edit_digest_note_path(current_unit),
               data: { turbo_frame: "modal" },
-              class: "inline-block mt-2 rounded font-semibold border border-stone-400 px-4 py-2 hover:bg-stone-100 dark:hover:bg-stone-800"
-
-  .flex.flex-col.md:flex-row.gap-2.mt-4
+              class: "rounded font-semibold border border-stone-400 px-4 py-2 hover:bg-stone-100 dark:hover:bg-stone-800"
     = link_to t("settings.buttons.digest_preview"), unit_digest_preview_path(current_unit),
               target: "_blank", rel: "noopener", data: { turbo: false },
               class: "rounded font-semibold border border-stone-400 px-4 py-2 text-center hover:bg-stone-100 dark:hover:bg-stone-800"
