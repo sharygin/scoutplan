@@ -64,19 +64,9 @@ Rails.application.routes.draw do
     #
     resources :searches
 
-    resources :document_sets, only: [:new] do
-      collection do
-        patch "update", as: "update"
-        delete "destroy"
-      end
-    end
-
     scope module: :units do
-      resources :documents, path: "library" do
+      resources :documents, path: "library", only: [:index, :create, :destroy] do
         collection do
-          # get "files", to: "documents#tag", as: "files"
-          # get "list", as: "list"
-          post "batch_update"
           post "batch_delete"
           post "batch_tag"
           post "batch_untag"
