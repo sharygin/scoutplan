@@ -19,7 +19,8 @@
   #digest_note_panel.mt-4
     .block.font-bold.mb-1 = t("settings.labels.digest_note")
     - if current_unit.digest_note.present?
-      .border.border-stone-300.dark:border-stone-600.rounded.p-3.bg-stone-50.dark:bg-stone-800.text-sm
+      / a long note fades out after about six lines; Change note and the preview show all of it
+      .overflow-hidden.max-h-36.border.border-stone-300.dark:border-stone-600.rounded.p-3.bg-stone-50.dark:bg-stone-800.text-sm class="[mask-image:linear-gradient(black_6.5rem,transparent_9rem)]"
         = current_unit.digest_note
       p.text-sm.text-stone-600.dark:text-stone-400.mt-1
         = t(current_unit.keep_digest_note? ? "settings.descriptions.digest_note_kept" : "settings.descriptions.digest_note_once")
