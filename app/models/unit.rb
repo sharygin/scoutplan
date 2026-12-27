@@ -157,7 +157,7 @@ class Unit < ApplicationRecord
   end
 
   # The events whose digest cards show RSVP counts for +member+: those they organize, or every
-  # event if their "RSVPs for all events" switch is on. Only events that take RSVPs, haven't
+  # event if their "Show RSVP counts for all events" switch is on. Only events that take RSVPs, haven't
   # started and fall within the digest's horizon, and only those the member may see.
   def digest_rsvp_event_ids_for(member)
     scope = events.published.where(requires_rsvp: true, starts_at: Time.current..digest_horizon_end)

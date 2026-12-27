@@ -3,8 +3,8 @@
 class MailEventCard
   attr_reader :event, :member
 
-  # +tally+: whether to show the organizers' row. Left out, organizers of the event and members with
-  # "RSVPs for all events" on see it.
+  # +tally+: whether to show the row of RSVP counts. Left out, organizers of the event and members
+  # with "Show RSVP counts for all events in messages" on see it.
   def initialize(event, member, tally: nil)
     @event = event
     @member = member
@@ -79,6 +79,11 @@ class MailEventCard
       I18n.t("mail_event_card.declined", count: dashboard.declines_count),
       I18n.t("mail_event_card.pending", count: dashboard.non_respondent_count),
       (I18n.t("mail_event_card.still_needed", jobs: jobs) if jobs)].compact.join(" · ")
+  end
+
+  # Only for those the dashboard would open for: a member may see the counts without being an organizer
+  def dashboard_link?
+    EventDashboardPolicy.new(member, EventDashboard.new(event)).index?
   end
 
   # Cost and payment, and whether the event still needs people, for events that have them

@@ -26,7 +26,9 @@
 <% end -%>
 <% if card.tally? -%>
 <%= "#{t("mail_event_card.organizer")}: " if card.organizer? %><%= card.tally %>
+<% if card.dashboard_link? -%>
 <%= t("mail_event_card.text.dashboard", url: magic_url_for(card.member, dashboard_unit_event_url(event.unit, event))) %>
+<% end -%>
 <% elsif card.organizer? -%>
 <%= t("mail_event_card.organizer") %>
 <% end -%>
