@@ -26,7 +26,7 @@ RSpec.describe WeeklyDigestMailer, type: :mailer do
   end
 
   def rsvp_line?(member, title)
-    card(member, title).text.include?("Dashboard")
+    card(member, title).text.include?("pending")
   end
 
   def all_rsvps!(member)

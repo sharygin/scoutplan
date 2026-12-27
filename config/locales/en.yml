@@ -1041,7 +1041,7 @@ en:
       modal:
         communication_settings_fields:
           notifications: "Notifications"
-          receives_all_rsvps: "Include RSVPs for all events in the weekly digest"
+          receives_all_rsvps: "Show RSVP counts for all events in messages"
 
   unit_membership_profiles:
     index:

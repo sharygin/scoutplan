@@ -101,12 +101,24 @@ RSpec.describe "Event card in emails", type: :mailer do
       expect(MagicLink.where(unit_membership: organizer).pluck(:path)).to include(a_string_ending_with("/schedule/#{sale.id}/dashboard"))
     end
 
-    it "gives the same, without the word, to members who follow every event's RSVPs" do
+    it "gives the counts, without a dashboard they can't open, to members who follow every event's RSVPs" do
       parent.settings(:communication).update!(receives_all_rsvps: "true")
 
       [digest(parent), reminder(parent)].each do |mail|
-        expect(html(mail)).to include(row)
-        expect(html(mail)).not_to include("Organizer")
+        expect(html(mail)).to include(row.delete_suffix(" · Dashboard"))
+        expect(html(mail) + text(mail)).not_to match(/Organizer|Dashboard/)
+      end
+    end
+
+    it "gives admins and unit organizers who follow every event's RSVPs the dashboard too" do
+      %w[admin event_organizer].each do |role|
+        follower = FactoryBot.create(:member, unit: unit, role: role)
+        follower.settings(:communication).update!(receives_all_rsvps: "true")
+
+        [digest(follower), reminder(follower)].each do |mail|
+          expect(html(mail)).to match(/still needed: [^·]+ · Dashboard/)
+          expect(text(mail)).to include("Dashboard: ")
+        end
       end
     end
 
