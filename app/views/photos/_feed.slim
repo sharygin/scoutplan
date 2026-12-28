@@ -66,7 +66,7 @@
                   - if image.representable?
                     .flex.items-center.bg-stone-300.relative(style="min-height:12rem;width:512px;")
                       .absolute.left-0.right-0.top-0.bottom-0.flex.content-center.items-center.justify-center
-                        i.fa-refresh.fas.fa-spin.inline-block.mr-2
+                        i.fa-solid.fa-spinner.fa-pulse.inline-block.mr-2
                         = "Loading..."
 
                       = image_tag image.representation(resize_to_fit: [800, 800]), class: "z-10"
