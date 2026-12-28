@@ -76,6 +76,23 @@ describe "unsaved changes on the event dashboard", type: :request do
       expect(fields(preview(move(jo, "none")))).to be_empty
     end
 
+    # Nobody inactive is asked, so they're on the dashboard only while they have an RSVP
+    it "keeps an inactive person whose RSVP is taken away in view until that's saved" do
+      answer(eli)
+      eli.update!(status: "inactive")
+      form = fields(preview(move(eli, "none")))
+      row = redrawn("event_dashboard_body").at_css("#members_registered .unsaved")
+      expect(row&.text.to_s.squish).to include(eli.display_name, "Inactive")
+      expect(row.at_css("button")["title"]).to eq("Put #{eli.display_name} back")
+
+      preview({change: "undo", member: eli.id}, form: form)
+      expect(redrawn("event_dashboard_body").at_css("#rsvps_accepted").text).to include(eli.display_name)
+
+      save(form)
+      expect(response_of(eli)).to be_nil
+      expect(redrawn("event_dashboard_body").text).not_to include(eli.display_name)
+    end
+
     it "says when nobody will hear" do
       answer(eli)
       expect(preview(move(eli, "none")).text).to include("Nobody will be notified")

@@ -263,6 +263,7 @@ en:
       notify: "Send a confirmation to %{names}"
       asked: "%{names} will be asked to approve"
       nobody: "Nobody will be notified"
+      leaving: "Inactive, removed once saved"
       others:
         one: "1 other"
         other: "%{count} others"

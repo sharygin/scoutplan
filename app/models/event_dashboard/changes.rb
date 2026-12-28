@@ -68,6 +68,11 @@ class EventDashboard::Changes
     @moved_ids.include?(member.id)
   end
 
+  # Those whose answer is taken away
+  def cleared_ids
+    rsvps.select { |_, response| response == "none" }.keys
+  end
+
   def job_changed?(job, member)
     jobs.key?([job.id, member.id])
   end
