@@ -1,0 +1,48 @@
+<%# The upload window: document_upload_controller.js makes a card for each file chosen %>
+<%
+  texts = %i[uploading checking no_title long_title too_large chosen_twice failed stop used_for_all choose add_more remove]
+    .index_with { |key| t("document_library.upload_window")[key] }
+  data = {
+    controller: "modal document-upload",
+    action: "modal:close->document-upload#closing beforeunload@window->document-upload#leaving",
+    document_upload_url_value: unit_documents_path(current_unit),
+    document_upload_duplicates_url_value: duplicates_unit_documents_path(current_unit),
+    document_upload_library_url_value: unit_documents_path(current_unit, tag: "_all"),
+    document_upload_size_limit_value: DocumentUpload::SIZE_LIMIT,
+    document_upload_title_length_value: Document::TITLE_LENGTH,
+    document_upload_texts_value: texts
+  }
+%>
+<%= turbo_frame_tag :modal do %>
+  <%= render layout: "units/documents/window", locals: {title: t("document_library.upload_window.title"), data: data} do %>
+    <div class="px-5 py-4" data-document-upload-target="body">
+      <ul class="flex flex-col gap-2 not-empty:mb-3" data-document-upload-target="list" data-action="toggle->document-upload#pickerOpened:capture"></ul>
+      <div data-document-upload-target="chooser">
+        <input type="file" multiple hidden id="document_files" data-document-upload-target="input" data-action="document-upload#choose">
+        <button type="button" class="rounded bg-stone-200 hover:bg-stone-300 font-medium text-sm px-4 py-2 cursor-pointer" data-action="document-upload#browse">
+          <i class="fa-regular fa-folder-open fa-fw mr-1"></i><span data-document-upload-target="chooseLabel"><%= t("document_library.upload_window.choose") %></span>
+        </button>
+      </div>
+      <p class="hidden text-xs text-stone-500 pt-3" data-document-upload-target="hint"><%= t("document_library.upload_window.expires_hint") %></p>
+    </div>
+
+    <div class="px-5 pt-1 pb-4 flex justify-end gap-2">
+      <button type="button" class="rounded bg-stone-200 hover:bg-stone-300 text-sm font-medium px-4 py-2 cursor-pointer" data-action="modal#close"><%= t("document_library.cancel") %></button>
+      <button type="button" class="hidden rounded bg-brand-500 enabled:hover:bg-brand-600 text-white text-sm font-semibold px-4 py-2 cursor-pointer disabled:opacity-50 disabled:cursor-default"
+              data-document-upload-target="uploadButton" data-action="document-upload#upload" data-label="<%= t("document_library.upload_window.upload") %>"><%= t("document_library.upload_window.upload") %></button>
+    </div>
+
+    <%# __CARD__ becomes the card's number %>
+    <template data-document-upload-target="cardTemplate"><%= render "units/documents/upload_card", card: "__CARD__" %></template>
+    <template data-document-upload-target="problemTemplate">
+      <li class="rounded border border-red-300 bg-red-50 p-3 flex gap-2.5 items-start" data-card>
+        <i data-icon></i>
+        <div class="flex-1 min-w-0">
+          <p class="text-xs text-stone-500 break-words" data-file></p>
+          <p class="text-xs text-red-600 pt-1" role="alert" data-problem></p>
+        </div>
+        <button type="button" class="text-stone-500 hover:text-stone-900 cursor-pointer" data-remove data-action="document-upload#remove"><i class="fa-regular fa-xmark fa-fw"></i></button>
+      </li>
+    </template>
+  <% end %>
+<% end %>

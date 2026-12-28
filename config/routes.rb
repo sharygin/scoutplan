@@ -5,6 +5,8 @@ require "mission_control/jobs"
 # rubocop:disable Metrics/BlockLength
 # rubocop:disable Style/FormatStringToken
 Rails.application.routes.draw do
+  get "library/:token", to: "shared_documents#show", as: "shared_document"
+
   get "diagnostics/index"
   get "diagnostics", to: "diagnostics#index"
   get "calendar_subscriptions/new"
@@ -64,23 +66,14 @@ Rails.application.routes.draw do
     #
     resources :searches
 
-    resources :document_sets, only: [:new] do
-      collection do
-        patch "update", as: "update"
-        delete "destroy"
-      end
-    end
-
     scope module: :units do
-      resources :documents, path: "library" do
+      resources :documents, path: "library", only: [:index, :new, :create, :update, :destroy] do
+        get "preview", on: :member
         collection do
-          # get "files", to: "documents#tag", as: "files"
-          # get "list", as: "list"
-          post "batch_update"
-          post "batch_delete"
-          post "batch_tag"
-          post "batch_untag"
-          post "batch_clear_tags"
+          post "duplicates"
+          post "edit_selected"
+          post "bulk_update"
+          post "bulk_destroy"
         end
       end
     end

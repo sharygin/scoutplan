@@ -1,0 +1,29 @@
+<%# What to do with the ticked documents, while sharing or editing %>
+<div class="hidden group-[.selecting]/library:block fixed bottom-4 left-1/2 -translate-x-1/2 z-10 w-[calc(100%-1rem)] md:w-auto bg-white border border-paper-300 rounded-lg drop-shadow-overhead px-3 py-2 text-sm">
+  <p class="hidden pb-2 text-xs text-stone-700" role="status" data-document-library-target="adultsNote">
+    <i class="fa-regular fa-user fa-fw text-brand-500 mr-1"></i><%= t("document_library.adults_only_shared") %>
+  </p>
+  <div class="flex flex-wrap md:flex-nowrap items-center gap-x-4 gap-y-2">
+    <span class="font-semibold whitespace-nowrap"><span data-document-library-target="selected">0</span> <%= t("document_library.selected") %></span>
+    <button type="button" class="text-stone-500 hover:underline cursor-pointer" data-action="document-library#clear"><%= t("document_library.clear") %></button>
+    <span class="grow"></span>
+    <button type="button" class="rounded bg-stone-200 hover:bg-stone-300 font-medium px-3 py-1.5 cursor-pointer" data-action="document-library#stop"><%= t("document_library.cancel") %></button>
+
+    <button type="submit" class="hidden group-[.editing]/library:block rounded bg-brand-500 hover:bg-brand-600 text-white font-semibold px-3 py-1.5 whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-default"
+            data-document-library-target="editButton" disabled>
+      <%= t("document_library.edit") %>
+      <span data-document-library-target="editCount"></span>
+      <span class="max-md:hidden" data-document-library-target="editNoun"
+            data-one="<%= t("document_library.document", count: 1) %>" data-other="<%= t("document_library.document", count: 2) %>"><%= t("document_library.document", count: 2) %></span>
+    </button>
+
+    <div class="hidden group-[.sharing]/library:flex gap-2 max-md:w-full">
+      <button type="button" class="max-md:flex-1 md:min-w-28 rounded font-medium px-3 py-1.5 whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-default <%= can_write ? "bg-stone-200 enabled:hover:bg-stone-300" : "bg-brand-500 enabled:hover:bg-brand-600 text-white" %>"
+              data-document-library-target="copyButton" data-action="document-library#copy" data-copied="<%= t("document_library.copied") %>" disabled><%= t("document_library.copy_links") %></button>
+      <% if can_write %>
+        <button type="button" class="max-md:flex-1 rounded bg-brand-500 enabled:hover:bg-brand-600 text-white font-semibold px-3 py-1.5 whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-default"
+                data-document-library-target="writeButton" data-action="document-library#write" data-url="<%= new_unit_message_path(current_unit) %>" disabled><%= t("document_library.write_message") %></button>
+      <% end %>
+    </div>
+  </div>
+</div>

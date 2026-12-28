@@ -1,0 +1,50 @@
+<%# A chosen file, with its own title and settings %>
+<%
+  tags = current_unit.unit_tags.alphabetical.to_a
+  picker = "_#{card}"
+%>
+<li class="rounded border border-paper-300 bg-white p-3" data-card>
+  <form data-action="submit->document-upload#ignore">
+    <fieldset class="flex gap-2.5 items-start min-w-0 disabled:opacity-60 data-sending:opacity-100">
+      <i data-icon></i>
+      <div class="flex-1 min-w-0">
+        <input type="text" name="document[title]" autocomplete="off" aria-label="<%= t("document_library.window.title") %>"
+               class="text-sm rounded border border-paper-400 w-full px-3 py-1.5 bg-white" data-title-field data-action="document-upload#refresh">
+        <p class="flex flex-wrap gap-x-2 text-xs text-stone-500 pt-1">
+          <span class="min-w-0 break-words" data-file></span>
+          <span class="hidden whitespace-nowrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="<%= t("document_library.upload") %>" data-progress>
+            <i class="fa-solid fa-spinner fa-spin-pulse mr-0.5" aria-hidden="true"></i>
+            <span class="tabular-nums" data-percent>0%</span>
+          </span>
+        </p>
+        <p class="text-xs text-red-600 pt-1 empty:hidden" role="alert" data-problem></p>
+        <p class="text-xs text-stone-500 pt-1 empty:hidden" role="status" data-status></p>
+
+        <div class="mt-2 pt-1 border-t border-paper-200" data-settings>
+          <% if UnitDocumentPolicy.new(current_member, Document).restrict? %>
+            <%= upload_field t("document_library.window.visibility"), id: "adults_only#{picker}" do %>
+              <div class="flex items-center gap-2 text-xs pt-0.5">
+                <span class="switch-wrapper">
+                  <%= check_box_tag "document[adults_only]", "1", false, id: "adults_only#{picker}", role: "switch", class: "dp-switch", data: {adults_only: true} %>
+                  <label for="adults_only<%= picker %>" class="flex items-center"><div class="switch-container"><div class="switch-button"></div></div></label>
+                </span>
+                <label for="adults_only<%= picker %>" class="cursor-pointer"><%= adults_only_label %></label>
+              </div>
+            <% end %>
+          <% end %>
+          <%= upload_field t("document_library.window.expires"), id: "expires_on#{picker}" do %>
+            <%= date_field_tag "document[expires_on]", nil, id: "expires_on#{picker}", class: "text-xs rounded border border-paper-400 px-2 py-1 bg-white", data: {expires_on: true} %>
+          <% end %>
+          <%= upload_field t("document_library.window.tags") do %>
+            <%= render "tags/tags_popup", taggable: Document.new, tags: tags, picker: picker %>
+            <div class="rail-group"><%= render "tags/tag_field", taggable: Document.new, tags: tags, picker: picker %></div>
+          <% end %>
+          <p class="hidden text-right pt-1" data-use-for-all>
+            <button type="button" class="text-xs text-brand-600 hover:underline cursor-pointer" data-action="document-upload#useForAll"><%= t("document_library.upload_window.use_for_all") %></button>
+          </p>
+        </div>
+      </div>
+      <button type="button" class="text-stone-500 hover:text-stone-900 cursor-pointer mt-1.5" data-remove data-action="document-upload#remove"><i class="fa-regular fa-xmark fa-fw"></i></button>
+    </fieldset>
+  </form>
+</li>

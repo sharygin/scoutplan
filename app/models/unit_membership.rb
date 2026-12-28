@@ -32,6 +32,8 @@ class UnitMembership < ApplicationRecord
   has_many :children, through: :child_relationships, source: :child_unit_membership
   has_many :event_rsvps, dependent: :destroy
   has_many :magic_links, dependent: :destroy
+  has_many :uploaded_documents, class_name: "Document", foreign_key: :uploader_id, inverse_of: :uploader,
+    dependent: :nullify
   has_many :messages, foreign_key: :author_id
   has_many :visits, class_name: "Ahoy::Visit"
   has_many :event_organizers

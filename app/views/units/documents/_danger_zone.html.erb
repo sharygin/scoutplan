@@ -1,0 +1,8 @@
+<div class="mx-5 mb-5 rounded-lg border border-red-200 bg-red-50 p-3">
+  <h3 class="text-xs text-red-900/70 mb-2"><%= t("document_library.window.danger_zone") %></h3>
+  <%= button_to url, method: method, params: params, form: {data: {turbo_frame: "_top", turbo_confirm: t("document_library.window.confirm_delete", count: count)}},
+        class: "w-full flex flex-row items-center gap-2 -mx-1 px-1 py-1 rounded text-sm text-red-700 hover:text-red-900 hover:bg-red-100 cursor-pointer" do %>
+    <i class="fa-regular fa-trash-can fa-fw shrink-0"></i>
+    <%= t("document_library.window.delete", count: count) %>
+  <% end %>
+</div>

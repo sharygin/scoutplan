@@ -1,0 +1,20 @@
+<%# A library home page the unit has laid out for itself: see settings/documents %>
+<%= turbo_frame_tag :main do %>
+  <div class="max-md:px-4 md:schedule-gutter pb-8">
+    <header class="pt-4 md:pt-6 pb-4 flex flex-row items-baseline gap-6">
+      <h1 class="text-2xl font-semibold"><%= t("document_library.title") %></h1>
+      <%= link_to t("document_library.all_documents"), unit_documents_path(current_unit, tag: "_all"),
+            class: "text-stone-500 hover:text-stone-900 text-sm", data: {turbo_action: "advance"} %>
+    </header>
+
+    <div class="max-w-4xl mx-auto">
+      <% @home_layout.each do |element| %>
+        <%= render partial: "units/documents/home_layout/#{element["type"]}", locals: {element_definition: element} %>
+      <% end %>
+    </div>
+  </div>
+
+  <%= turbo_stream.update "page_title" do %>
+    <%= t("document_library.page_title", unit_name: current_unit.name) %>
+  <% end %>
+<% end %>

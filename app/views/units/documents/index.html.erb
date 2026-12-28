@@ -1,130 +1,84 @@
-<% at_home = params[:tag].blank? && @home_layout.present? %>
-
+<%
+  tags = @documents.flat_map { |document| document.document_tags.map(&:name) }.uniq.sort_by(&:downcase)
+  selected = (params[:tag] == "_untagged") ? "" : tags.find { |tag| tag.casecmp?(params[:tag].to_s) }
+  editable = @documents.any? { |document| manage_document?(document) }
+  can_write = policy(:message).new? && Flipper.enabled?(:messages, current_member)
+%>
 <%= turbo_frame_tag :main do %>
-  <div class="w-full"
-       data-controller="document-index list-selection"
-       data-document-index-unit-id-value="<%= current_unit.id %>"
-       data-list-selection-unit-id-value="<%= current_unit.id %>"
-  >
-    <header class="px-10 py-2 flex items-center justify-between sticky top-0 bg-paper-50 border-b border-stone-300">
-      <div class="flex gap-4">
-        <h1 class="text-xl font-semibold">
-          <% if params[:tag].present? && params[:tag] == "_all" %>
-            All Files
-          <% elsif params[:tag].present? && params[:tag] == "_untagged" %>
-            Untagged Files
-          <% elsif params[:tag].present? %>
-            Files tagged "<%= @selected_tag %>"
-          <% else %>
-            <%= t(".title") %>
-          <% end %>
-        </h1>
-
-        <% if !at_home %>
-          <%= link_to unit_documents_path(current_unit),
-                class: "cursor-pointer text-sm text-stone-500 hover:bg-stone-100 hover:text-stone-900 rounded px-2 py-1",
-                data: { turbo_action: "advance" } do %>
-            <i class="fa-regular fa-arrow-left mr-0.5"></i>
-            Back to Library Home
-          <% end %>        
+  <div class="group/library max-md:px-4 md:schedule-gutter pb-28" data-controller="document-library"
+       data-action="turbo:render@document->document-library#update turbo:submit-end@document->document-library#sent">
+    <header class="pt-4 md:pt-6 pb-4 flex flex-col md:flex-row justify-between md:items-center">
+      <div class="flex flex-row items-baseline gap-6">
+        <h1 class="text-2xl font-semibold"><%= t("document_library.title") %></h1>
+        <%= render "units/documents/upload_button" if UnitDocumentPolicy.new(current_member, Document).create? %>
+        <% if @home_layout %>
+          <%= link_to t("document_library.home"), unit_documents_path(current_unit),
+                class: "text-stone-500 hover:text-stone-900 text-sm", data: {turbo_action: "advance"} %>
         <% end %>
       </div>
 
-      <div class="flex items-center gap-1">
-        <% if !at_home %>
-          <% if @available_tags.any? %>
-            <select data-action="change->document-index#navigateByTag"
-                    class="text-sm border border-stone-300 rounded px-2 py-1 w-48">
-              <option value="" disabled <%= "selected" unless @selected_tag.present? %>>Select a tag to filter</option>
-              <option value="_all" <%= "selected" if @selected_tag == "_all" %>>All</option>
-              <option value="_untagged" <%= "selected" if @selected_tag == "_untagged" %>>Untagged</option>
-              <% @available_tags.each do |tag| %>
-                <option value="<%= tag %>" <%= "selected" if @selected_tag.downcase == tag.downcase %>><%= tag %></option>
-              <% end %>
-            </select>
-          <% end # if @available_tags.any? %>
-        <% else %>
-          <%= link_to unit_documents_path(current_unit, tag: "_all"),
-                class: "cursor-pointer text-sm text-stone-500 hover:bg-stone-100 hover:text-stone-900 rounded px-2 py-1",
-                data: { turbo_action: "advance" } do %>
-            View all documents
-          <% end # link_to %>
-        <% end %>
-
-        <% if UnitDocumentPolicy.new(current_member, Document).create? %>
-          <%= render partial: "upload_form" %>
-        <% end %>
+      <div class="flex flex-row items-center gap-2 mt-3 md:mt-0">
+        <div class="relative text-sm grow md:grow-0 md:w-72">
+          <i class="fa-regular fa-magnifying-glass absolute left-3 text-stone-400" style="top:50%;transform:translateY(-50%);"></i>
+          <%= search_field_tag :search, "", id: "document_search", autocomplete: "off", spellcheck: false,
+                placeholder: t("document_library.search"), aria: {label: t("document_library.search")},
+                class: "text-sm block w-full rounded px-3 py-2 pl-10 placeholder-stone-400 border border-paper-400",
+                data: {document_library_target: "query", action: "input->document-library#update"} %>
+        </div>
+        <%= render "units/documents/options_menu", editable: editable if @documents.any? %>
       </div>
     </header>
 
-    <% if @home_layout.present? && params[:tag].blank? %>
-      <div class="max-w-4xl mx-auto">
-        <% @home_layout.each do |element| %>
-          <%= render partial: "units/documents/home_layout/#{element["type"]}", locals: { element_definition: element } %>
+    <nav class="pb-3 mb-3 border-b border-paper-300">
+      <ul class="flex gap-2 overflow-x-auto [scrollbar-width:none]">
+        <li class="shrink-0"><%= library_filter t("document_library.all"), nil, selected: selected %></li>
+        <% tags.each do |tag| %>
+          <li class="shrink-0"><%= library_filter tag, tag, selected: selected %></li>
         <% end %>
+        <% if tags.any? && @documents.any? { |document| document.document_tags.empty? } %>
+          <li class="shrink-0"><%= library_filter t("document_library.untagged"), "", selected: selected %></li>
+        <% end %>
+      </ul>
+    </nav>
+
+    <%= form_with url: edit_selected_unit_documents_path(current_unit), id: "edit_documents" do %>
+      <div class="hidden group-[.editing]/library:flex rounded bg-paper-100 border border-paper-300 px-3 py-2 text-sm mb-3 items-center gap-2">
+        <i class="fa-solid fa-list-check text-brand-500"></i>
+        <span class="font-medium"><%= t("document_library.edit") %></span>
+        <span class="text-stone-500"><%= t(current_member.admin? ? "document_library.edit_hint" : "document_library.edit_own_hint") %></span>
       </div>
-    <% else %>
-      <%= render partial: "units/documents/index/list" %>
-    <% end %>
 
-    <%# Floating toolbar — visible when documents are selected %>
-    <div class="bulk-tag-toolbar hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-white border border-stone-300 rounded-lg shadow-xl px-3 py-3 items-center gap-2 z-30">
-      <button type="button"
-              class="text-sm text-stone-600 bg-stone-100 hover:bg-stone-200 rounded-full px-3 py-1.5 flex items-center gap-1.5 cursor-pointer"
-              data-list-selection-target="selectionPrompt"
-              data-action="click->list-selection#deselectAll">
-        <span>0 selected</span>
-        <i class="fa-solid fa-xmark text-stone-400"></i>
-      </button>
+      <div class="hidden group-[.sharing]/library:flex rounded bg-paper-100 border border-paper-300 px-3 py-2 text-sm mb-3 items-center gap-2">
+        <i class="fa-solid fa-share-nodes text-brand-500"></i>
+        <span class="font-medium"><%= t("document_library.share") %></span>
+        <span class="text-stone-500"><%= t(can_write ? "document_library.share_hint" : "document_library.copy_hint") %></span>
+      </div>
 
-      <details class="relative">
-        <summary class="text-sm bg-brand-500 hover:bg-brand-600 text-white rounded px-3 py-1.5 font-medium cursor-pointer list-none">
-          <i class="fa-solid fa-tag mr-1"></i> Tag
-        </summary>
-
-        <div class="absolute bottom-full left-0 mb-2 w-64 bg-white border border-stone-300 rounded-lg shadow-xl">
-          <div class="p-2 border-b border-stone-200">
-            <input type="text"
-                   placeholder="Search or create tag..."
-                   class="w-full text-sm border border-stone-300 rounded px-2 py-1.5"
-                   data-document-index-target="tagSearchField"
-                   data-action="input->document-index#performTagSearch">
-          </div>
-
-          <ul class="max-h-48 overflow-y-auto p-1" data-document-index-target="tagList">
-            <% @available_tags.each do |tag| %>
-              <li class="tag-list-item" data-tag-name="<%= tag %>">
-                <button type="button"
-                        class="w-full text-left text-sm px-3 py-1.5 rounded hover:bg-stone-100"
-                        data-tag-name="<%= tag %>"
-                        data-action="click->document-index#batchTagSelected">
-                  <%= tag %>
-                </button>
-              </li>
-            <% end %>
-          </ul>
-
-          <div class="p-2 border-t border-stone-200 hidden" data-document-index-target="newTagName">
-            <button type="button"
-                    class="w-full text-left text-sm px-3 py-1.5 rounded hover:bg-stone-100 text-brand-600"
-                    data-action="click->document-index#batchNewTagSelected">
-              <i class="fa-solid fa-plus mr-1"></i>
-              Create "<span data-document-index-target="newTagLabel"></span>"
-            </button>
-          </div>
+      <div class="flex items-center px-3 pb-2 text-xs font-medium text-stone-500">
+        <label class="hidden group-[.selecting]/library:flex items-center gap-3 md:w-8 shrink-0 cursor-pointer">
+          <input type="checkbox" class="rounded border-paper-400 text-brand-500" aria-label="<%= t("document_library.select_all") %>"
+                 data-document-library-target="selectAll" data-action="document-library#selectShown">
+          <span class="md:hidden"><%= t("document_library.select_all") %></span>
+        </label>
+        <div class="flex-1 max-md:hidden library-row">
+          <span><%= t("document_library.columns.title") %></span>
+          <span><%= t("document_library.columns.tags") %></span>
+          <span><%= t("document_library.columns.added") %></span>
         </div>
-      </details>
+      </div>
 
-      <button type="button"
-              class="text-sm bg-stone-200 hover:bg-stone-300 text-stone-700 rounded px-3 py-1.5 font-medium cursor-pointer"
-              data-action="click->document-index#batchClearTags">
-        Untag
-      </button>
+      <ol class="flex flex-col gap-2 text-sm" id="library_documents">
+        <%= render partial: "units/documents/document", collection: @documents %>
+      </ol>
+      <p class="hidden py-8 text-center text-sm text-stone-500" data-document-library-target="empty">
+        <%= t(@documents.any? ? "document_library.none_shown" : "document_library.none_yet") %>
+      </p>
 
-    </div>
+      <%= render "units/documents/selection_bar", can_write: can_write %>
+    <% end %>
   </div>
 
   <%= turbo_stream.update "page_title" do %>
-    <%= t(".page_title", unit_name: current_unit.name) %>
+    <%= t("document_library.page_title", unit_name: current_unit.name) %>
   <% end %>
 <% end %>

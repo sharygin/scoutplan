@@ -1,0 +1,13 @@
+<%# The frame around the upload and edit windows. data adds to its element. %>
+<section class="fixed backdrop-blur-md inset-0 pt-4 md:pt-16 pb-4 px-2 bg-black/50 z-20 overflow-y-auto" role="dialog" aria-modal="true"
+         aria-labelledby="document_window_title" data-open="true" <%= tag.attributes(data: {controller: "modal"}.merge(local_assigns.fetch(:data, {}))) %>>
+  <div class="relative mx-auto max-w-xl bg-paper-50 rounded-lg drop-shadow-overhead border border-paper-300">
+    <header class="px-5 py-3 border-b border-paper-300 flex justify-between items-center">
+      <h2 id="document_window_title" class="font-semibold text-lg"><%= title %></h2>
+      <button type="button" class="text-stone-500 hover:text-stone-900 cursor-pointer" aria-label="<%= t("document_library.cancel") %>" data-action="modal#close">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </header>
+    <%= yield %>
+  </div>
+</section>

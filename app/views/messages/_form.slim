@@ -1,11 +1,13 @@
 - actions = [ "beforeunload@window->message-form#confirmLeave", "turbo:before-fetch-request@document->message-form#confirmLeave" ]
 
 = turbo_frame_tag :modal
-  = content_tag :section, role: "dialog", class: "fixed backdrop-blur-md inset-0 pt-20 md:pb-16 bg-black/50 z-20 px-1", data: { open: "true", controller: "modal message-form", message_form_unit_id_value: current_unit.id, modal_return_url_value: unit_messages_path(current_unit) } do
+  = content_tag :section, role: "dialog", class: "fixed backdrop-blur-md inset-0 pt-20 md:pb-16 bg-black/50 z-20 px-1", data: { open: "true", controller: "modal message-form", message_form_unit_id_value: current_unit.id, modal_return_url_value: (unit_messages_path(current_unit) unless @shared_documents) } do
     = render partial: "messages/form/attachments_form"
 
     = form_with model: [current_unit, @message], class: "h-full", data: { turbo_action: "advance", message_form_target: "form" } do |f|
       = f.hidden_field :cohort_name, data: { message_form_target: "cohortName" }
+      - if @shared_documents
+        = hidden_field_tag :from_library, true
       = hidden_field_tag :test_mode, "false", id: "test_mode", data: { message_form_target: "testMode" }
 
       article.mx-auto.max-w-4xl.bg-white.rounded-lg.flex.flex-col.overflow-y-hidden.min-h-96.max-h-full.relative(data-action="#{actions.join(" ")}" class="h-[40rem]")
@@ -23,6 +25,10 @@
           = render partial: "messages/form/subject", locals: { f: f }
           = render partial: "messages/form/attachments"
           = render partial: "messages/form/body", locals: { f: f }
+          - if @shared_documents&.any?(&:adults_only?)
+            p.py-3.text-xs.text-stone-700
+              i.fa-regular.fa-user.fa-fw.text-brand-500.mr-1
+              = t("document_library.adults_only_shared")
 
         = render partial: "messages/form/footer", locals: { f: f }
 
@@ -32,4 +38,12 @@
     css:
       trix-toolbar { 
         display: none !important;
+      }
+      trix-editor a {
+        color: var(--color-brand-600);
+        text-decoration: underline;
+      }
+      trix-editor ul {
+        list-style: disc;
+        padding-left: 1.5rem;
       }

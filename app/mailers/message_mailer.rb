@@ -2,6 +2,7 @@
 
 class MessageMailer < ApplicationMailer
   layout "basic_mailer"
+  helper MessagesHelper
 
   before_action :set_message
   before_action :attach_files

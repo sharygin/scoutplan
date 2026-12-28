@@ -1,139 +1,115 @@
+# frozen_string_literal: true
+
+# The unit's document library
 class Units::DocumentsController < UnitContextController
-  # layout :select_layout
+  include ActiveStorage::SetCurrent
+
+  before_action :find_document, only: [:preview, :update, :destroy]
 
   def index
     authorize Document, policy_class: UnitDocumentPolicy
-    @selected_tag = params[:tag]
-    @available_tags = available_document_tags
-    @home_layout = YAML.load(current_unit.settings(:documents).home_layout)
-    @selected_tag = "_all" if @home_layout.blank? && @selected_tag.blank?
-    set_page_and_extract_portion_from filtered_documents(@selected_tag), per_page: [25]
+    @home_layout = home_layout
+    return render :home if @home_layout && params[:tag].blank?
+
+    @documents = library.with_attached_file.includes(:document_tags, uploader: :user).by_title.to_a
   end
 
+  # A picture of its first page
+  def preview
+    return head :not_found unless @document.file.attached? && @document.file.representable?
+
+    redirect_to @document.file.representation(resize_to_limit: [300, 300]).processed.url, allow_other_host: true
+  end
+
+  def new
+    authorize Document, policy_class: UnitDocumentPolicy
+  end
+
+  # The upload window asks about its files before sending them
+  def duplicates
+    authorize Document, :create?, policy_class: UnitDocumentPolicy
+    render json: DocumentUpload.duplicates(current_unit, current_member, params[:checksums])
+  end
+
+  # One file. The upload window sends them one at a time, then returns to the library, which shows the
+  # notice for all of them.
   def create
     authorize Document, policy_class: UnitDocumentPolicy
-    @can_edit = UnitDocumentPolicy.new(current_member, Document).edit?
-    @documents = []
-    files = params[:documents].reject(&:blank?)
-    files.each { |file| @documents << current_unit.documents.create!(file: file) }
+    upload = DocumentUpload.new(current_unit, current_member, params.dig(:document, :file), document_params(Document).to_h)
+    if upload.save
+      flash[:notice] = t("document_library.notices.uploaded", count: params[:uploaded].to_i.clamp(0, 10_000) + 1)
+      head :created
+    else
+      flash.keep
+      render json: {error: upload.error}, status: :unprocessable_entity
+    end
+  end
+
+  # Opens the ticked documents for editing: one by itself, or several together
+  def edit_selected
+    authorize Document, :index?, policy_class: UnitDocumentPolicy
+    bulk_edit = DocumentBulkEdit.new(current_unit, current_member, params[:document_ids])
+    case bulk_edit.documents.size
+    when 0 then head :no_content
+    when 1 then open_window "edit", document: bulk_edit.documents.first
+    else open_window "bulk_edit", documents: bulk_edit.documents
+    end
   end
 
   def update
-    authorize Document, policy_class: UnitDocumentPolicy
+    return back_to_library(t("document_library.notices.updated", count: 1)) if @document.update(document_params(@document))
+
+    open_window "edit", status: :unprocessable_entity, document: @document
   end
 
   def destroy
-    @document = current_unit.documents.find(params[:id])
-    authorize @document, policy_class: UnitDocumentPolicy
-    @document.destroy
-    respond_to do |format|
-      format.turbo_stream { render turbo_stream: turbo_stream.remove(@document) }
-    end
+    @document.destroy!
+    back_to_library t("document_library.notices.deleted", count: 1)
   end
 
-  def show
-    @document = current_unit.documents.find(params[:id])
+  def bulk_update
+    authorize Document, :index?, policy_class: UnitDocumentPolicy
+    count = DocumentBulkEdit.new(current_unit, current_member, params[:document_ids]).update(
+      visibility: params[:visibility], expires: params[:expires], expires_on: params[:expires_on],
+      add_tags: params.dig(:document, :tag_list), remove_tags: params[:remove_tags]
+    )
+    back_to_library t("document_library.notices.updated", count: count)
   end
 
-  def tag
-    authorize Document, policy_class: UnitDocumentPolicy
-
-    cookies[:documents_variant] = params[:variant]
-
-    scope = current_unit.documents.includes(file_attachment: :blob).order("active_storage_blobs.filename ASC")
-    @documents = scope.all
-    @can_delete = UnitDocumentPolicy.new(current_member, Document).destroy?
-  end
-
-  def list
-    scope = current_unit.documents.includes(file_attachment: :blob).order("active_storage_blobs.filename ASC")
-    scope = scope.tagged_with(params[:tag]) if params[:tag].present?
-    @documents = scope.all
-  end
-
-  # rubocop:disable Metrics/MethodLength
-  # rubocop:disable Metrics/AbcSize
-  def batch_update
-    authorize Document, policy_class: UnitDocumentPolicy
-
-    tags = params[:multi_select_action][:tags]
-    filename = params[:multi_select_action][:filename]
-    document_date = params[:multi_select_action][:document_date]
-    documents = current_unit.documents.where(id: params[:document_ids])
-
-    documents.each do |document|
-      document.document_tag_list.add(tags, parse: true) if tags.present?
-      document.file.blob.update(filename: filename) if filename.present?
-      document.update(document_date: document_date) if document_date.present?
-      document.save
-    end
-  end
-  # rubocop:enable Metrics/AbcSize
-  # rubocop:enable Metrics/MethodLength
-
-  def batch_delete
-    authorize Document, policy_class: UnitDocumentPolicy
-    @document_ids = params[:document_ids].split(",")
-    current_unit.documents.where(id: @document_ids).destroy_all
-  end
-
-  def batch_tag
-    authorize Document, policy_class: UnitDocumentPolicy
-    batch_apply_tag(:add)
-  end
-
-  def batch_untag
-    authorize Document, policy_class: UnitDocumentPolicy
-    batch_apply_tag(:remove)
-  end
-
-  def batch_clear_tags
-    authorize Document, :batch_tag?, policy_class: UnitDocumentPolicy
-    @can_edit = UnitDocumentPolicy.new(current_member, Document).edit?
-    @documents = current_unit.documents.where(id: params[:document_ids].split(","))
-    @documents.each do |document|
-      document.document_tag_list.clear
-      document.save
-    end
-  end
-
-  # rubocop:disable Metrics/AbcSize
-  def batch_apply_tag(operation)
-    @document_ids = params[:document_ids].split(",")
-    @documents = current_unit.documents.where(id: @document_ids)
-    @tag_name = params[:tag_name]
-    @can_delete = UnitDocumentPolicy.new(current_member, Document).destroy?
-    @documents.each do |document|
-      document.document_tag_list.add(@tag_name) if operation == :add
-      document.document_tag_list.remove(@tag_name) if operation == :remove
-      document.save
-    end
-  end
-  # rubocop:enable Metrics/AbcSize
-
-  def select_layout
-    return "full_page" if action_name == "tag"
-
-    "application"
+  def bulk_destroy
+    authorize Document, :index?, policy_class: UnitDocumentPolicy
+    count = DocumentBulkEdit.new(current_unit, current_member, params[:document_ids]).destroy
+    back_to_library t("document_library.notices.deleted", count: count)
   end
 
   private
 
-  def available_document_tags
-    ActsAsTaggableOn::Tagging.joins(:tag)
-                             .where(context: "document_tags", tenant: current_unit.id)
-                             .pluck(Arel.sql("DISTINCT tags.name"))
-                             .sort
+  # What this member gets to see of it
+  def library
+    UnitDocumentPolicy::Scope.new(current_member, current_unit.documents).resolve
   end
 
-  def filtered_documents(tag)
-    scope = current_unit.documents.includes(file_attachment: :blob)
-                        .order("active_storage_blobs.filename ASC")
-    if tag == "_untagged"
-      scope = scope.left_joins(:taggings).where(taggings: { id: nil })
-    elsif tag.present? && tag != "_all"
-      scope = scope.tagged_with(tag)
-    end
-    scope.all
+  def find_document
+    @document = current_unit.documents.find(params[:id])
+    authorize @document, (action_name == "preview") ? :show? : nil, policy_class: UnitDocumentPolicy
+  end
+
+  def document_params(document)
+    allowed = [:title, :expires_on, {tag_list: []}]
+    allowed << :adults_only if UnitDocumentPolicy.new(current_member, document).restrict?
+    params.require(:document).permit(allowed)
+  end
+
+  def open_window(partial, status: :ok, **locals)
+    render turbo_stream: turbo_stream.update("modal", partial: "units/documents/#{partial}", locals: locals), status: status
+  end
+
+  # What the unit has laid out for the library's home page, if it has one
+  def home_layout
+    YAML.safe_load(current_unit.settings(:documents).home_layout.to_s).presence
+  end
+
+  def back_to_library(notice)
+    redirect_to unit_documents_path(current_unit, tag: ("_all" if home_layout)), notice: notice, status: :see_other
   end
 end

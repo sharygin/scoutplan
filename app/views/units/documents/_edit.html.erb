@@ -1,0 +1,50 @@
+<%= render layout: "units/documents/window", locals: {title: t("document_library.window.edit")} do %>
+  <%= form_with model: document, scope: :document, url: unit_document_path(current_unit, document), method: :patch,
+        id: "edit_document", data: {turbo_frame: "_top"} do |f| %>
+    <% tags = current_unit.unit_tags.alphabetical.to_a %>
+    <div class="px-5 divide-y divide-paper-200">
+      <%= document_field t("document_library.window.title"), id: "document_title" do %>
+        <%= f.text_field :title, required: true, maxlength: (Document::TITLE_LENGTH if document.title_in_database.to_s.length <= Document::TITLE_LENGTH),
+              class: "text-sm rounded border border-paper-400 w-full px-3 py-1.5 bg-white" %>
+        <% if document.errors.any? %>
+          <p class="text-xs text-red-600 pt-1" role="alert"><%= document.errors.full_messages.to_sentence %></p>
+        <% end %>
+        <% if document.file.attached? %>
+          <p class="text-xs text-stone-500 pt-1 break-words"><%= t("document_library.window.file", name: document.file.filename, size: number_to_human_size(document.file.byte_size), added: document_added(document)) %></p>
+        <% end %>
+      <% end %>
+
+      <% if UnitDocumentPolicy.new(current_member, document).restrict? %>
+        <%= document_field t("document_library.window.visibility"), id: "document_adults_only" do %>
+          <div class="flex items-center gap-2 text-sm md:py-1.5">
+            <span class="switch-wrapper">
+              <%= f.check_box :adults_only, role: "switch", class: "dp-switch" %>
+              <label for="document_adults_only" class="flex items-center"><div class="switch-container"><div class="switch-button"></div></div></label>
+            </span>
+            <label for="document_adults_only" class="cursor-pointer"><%= adults_only_label %></label>
+          </div>
+        <% end %>
+      <% end %>
+
+      <%= document_field t("document_library.window.expires"), id: "document_expires_on" do %>
+        <%= f.date_field :expires_on, class: "text-sm rounded border border-paper-400 px-3 py-1.5 bg-white" %>
+        <p class="text-xs text-stone-500 pt-1">
+          <% if document.expired? %>
+            <span class="text-stone-700"><i class="fa-light fa-snooze fa-fw mr-1"></i><%= t("document_library.window.expired") %></span>
+            <%= t("document_library.window.expired_hint") %>
+          <% else %>
+            <%= t("document_library.window.expires_hint") %>
+          <% end %>
+        </p>
+      <% end %>
+
+      <%= document_field t("document_library.window.tags") do %>
+        <%= render "tags/tags_popup", taggable: document, tags: tags %>
+        <div class="rail-group md:pt-1"><%= render "tags/tag_field", taggable: document, tags: tags %></div>
+      <% end %>
+    </div>
+    <%= render "units/documents/window_buttons" %>
+  <% end %>
+
+  <%= render "units/documents/danger_zone", url: unit_document_path(current_unit, document), method: :delete, params: {}, count: 1 %>
+<% end %>
