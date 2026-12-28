@@ -70,7 +70,29 @@ describe "an RSVP panel taller than a phone", type: :feature, js: true do
     expect_to_scroll_inside("#rsvp_popup", submit: "#rsvp_submit")
     expect(page).to have_css("main", style: {"overflow-y" => "hidden"})
 
-    find("[data-action='click->popup#close']").trigger("click")
+    within("#rsvp_popup") { click_button "Cancel" }
     expect(page).to have_css("main", style: {"overflow-y" => "auto"})
+  end
+
+  it "stays in view above the keyboard" do
+    visit unit_event_path(unit, event)
+    find("details:has(#rsvp_popup) summary").trigger("click")
+    expect(page).to have_css("#rsvp_popup #note")
+    page.execute_script("document.querySelector('#rsvp_popup section').scrollTop = 9999")
+    find("#rsvp_popup #note").click
+    expect(page.evaluate_script("document.activeElement.id")).to eq("note")
+    # what a phone reports when its keyboard covers the bottom 280 pixels
+    page.execute_script(<<~JS)
+      Object.defineProperty(visualViewport, "height", {value: 320, configurable: true})
+      visualViewport.dispatchEvent(new Event("resize"))
+    JS
+
+    submit_top, submit_bottom = top_and_bottom("#rsvp_submit")
+    expect(submit_bottom).to be <= 320
+    expect(top_and_bottom("#note").last).to be <= submit_top
+    expect_on_screen("#rsvp_popup h2")
+
+    page.execute_script("delete visualViewport.height; visualViewport.dispatchEvent(new Event('resize'))")
+    expect(top_and_bottom("#rsvp_submit").last).to be > 320
   end
 end

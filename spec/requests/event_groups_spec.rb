@@ -54,7 +54,7 @@ RSpec.describe "Events for a group", type: :request do
     page = page_for(other, new_unit_event_family_rsvp_path(unit, event))
     expect(page.text).to include("(optional)")
     expect(page.at_css(".who-is-asked").text).to include("Your family isn't in this group, so you don't need to respond.")
-    expect(page.at_css("#accept")["value"]).to eq("Send Your RSVP")
+    expect(page.at_css("#accept")["value"]).to eq("Send RSVP")
     login_as(other.user, scope: :user)
     post unit_event_family_rsvps_path(unit, event, unit_membership_id: other.id),
       params: {unit_memberships: {other.id => {response: "accepted"}}}, as: :turbo_stream

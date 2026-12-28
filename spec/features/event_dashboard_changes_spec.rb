@@ -82,7 +82,7 @@ describe "moving names on the event dashboard", type: :feature, js: true do
     click_link "Eli Alvarez"
     within("#modal_2") do
       find("label", text: /Going/i, match: :first).click
-      click_button "Send Your RSVP"
+      click_button "Send RSVP"
     end
     expect(page).to have_no_css("#modal_2 .modal-dialog")
     expect(page).to have_css("#rsvps_accepted .unsaved", text: "Jo Alvarez")
