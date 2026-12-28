@@ -15,7 +15,7 @@ css:
         placeholder: "Search tags",
         autofocus: true,
         autocomplete: "off",
-        data: { action: "input->searchable-list#search", searchable_list_target: "searchField" }
+        data: { action: "input->searchable-list#search keydown.enter->searchable-list#search:prevent", searchable_list_target: "searchField" }
 
   / Hidden field ensures empty array is submitted when no tags are checked
   = hidden_field_tag "#{taggable_type}[tag_list][]", "", id: nil

@@ -27,9 +27,9 @@
       <%= bulk_edit_row("Role") { bulk_edit_choices("member[role]", [["Member", "member"], ["Event organizer", "event_organizer"], ["Admin", "admin"]]) } %>
       <%= bulk_edit_row("Status") { bulk_edit_choices("member[status]", [["Active", "active"], ["Family & Friends", "registered"], ["Inactive", "inactive"]]) } %>
       <%= bulk_edit_row("Add tags") do %>
-        <%= text_field_tag :add_tags, nil, id: "bulk_add_tags", autocomplete: "off",
-                           class: "text-sm rounded border border-paper-400 w-full px-3 py-1.5",
-                           aria: { label: "Add tags" } %>
+        <% picker = { taggable: UnitMembership.new, tags: current_unit.unit_tags.alphabetical.to_a, picker: "_2" } %>
+        <%= render "tags/tags_popup", picker %>
+        <div class="rail-group"><%= render "tags/tag_field", picker %></div>
       <% end %>
       <div data-member-bulk-edit-target="removeRow">
         <%= bulk_edit_row("Remove tags") do %>

@@ -18,7 +18,7 @@ RSpec.describe MemberBulkEdit do
 
       result = edit([grace.id, tobi.id, outsider.id]).update(
         attributes: {"status" => "registered", "member_type" => "", "role" => "event_organizer"},
-        add_tags: "Eagle Patrol; Den Chief", remove_tags: ["Committee"],
+        add_tags: ["", "Eagle Patrol", "Den Chief"], remove_tags: ["Committee"],
         communication: {"via_email" => "false", "via_sms" => ""}
       )
 

@@ -20,11 +20,11 @@ class MemberBulkEdit
   end
 
   # Values left blank mean "no change"
-  def update(attributes: {}, add_tags: "", remove_tags: [], communication: {})
+  def update(attributes: {}, add_tags: [], remove_tags: [], communication: {})
     attributes = attributes.to_h.stringify_keys.select { |key, value| ATTRIBUTES[key]&.include?(value) }
     communication = communication.to_h.stringify_keys.slice("via_email", "via_sms")
       .select { |_, value| value.in?(%w[true false]) }
-    add = add_tags.to_s.split(/[,;]/).map(&:strip).compact_blank.uniq(&:downcase)
+    add = Array(add_tags).compact_blank
     remove = Array(remove_tags).compact_blank
     notes = []
 
