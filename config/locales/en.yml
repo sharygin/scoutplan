@@ -871,7 +871,13 @@ en:
         notify_members_directly: "Email notification"
         groups:                  "Send to"
         subject:                 "Subject"
+        attachments:             "Attachments"
       
+      attachments:
+        uploading: "Uploading"
+        failed:    "Couldn’t be attached"
+        remove:    "Remove"
+
       placeholders:
         subject:    "Message subject"
         recipients: "Type member names"

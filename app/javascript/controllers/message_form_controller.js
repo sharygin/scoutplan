@@ -5,10 +5,10 @@ import "traversal"
 import { computePosition, size } from "https://cdn.jsdelivr.net/npm/@floating-ui/dom@1.6.10/+esm"
 
 export default class extends Controller {
-  static targets = [ "attachmentsList", "attachmentsWrapper", "attachmentForm", "audienceList", "audienceName",
+  static targets = [ "attachmentsList", "attachmentsWrapper", "pendingAttachment", "audienceList", "audienceName",
                      "ffCheckWrapper", "fileInput", "form", "testMode",
                      "addressBook", "memberTypeCheckBox", "memberStatusCheckBox", "subjectTextBox", "bodyTextArea",
-                     "authorSelect", "cohortName", "attachmentSubmitButton",
+                     "authorSelect", "cohortName",
                      "sendMessageButton", "sendLaterButton", "tempFileInput",
                      "queryInput", "addressBook", "recipientList" ];
   static values = { unitId: Number };
@@ -17,6 +17,8 @@ export default class extends Controller {
   dirty = false;
   // browsingAddressBook = false;
   shouldSkipLeaveConfirmation = false;
+  uploading = Promise.resolve();
+  uploadCount = 0;
 
   connect() {
     this.establishRecipientObserver();
@@ -159,6 +161,7 @@ export default class extends Controller {
   establishAttachmentsObserver() {
     this.attachmentObserver = new MutationObserver((mutations) => {
       this.attachmentsWrapperTarget.classList.toggle("hidden", this.attachmentsListTarget.children.length == 0);
+      this.validate();
     });
     this.attachmentObserver.observe(this.attachmentsListTarget, { childList: true });
   }
@@ -286,7 +289,11 @@ export default class extends Controller {
 
   validate() {
     const recipientCount = this.recipientListTarget.querySelectorAll(".recipient").length
-    const valid = recipientCount > 0;
+    // a message sent before its files are uploaded would go without them
+    const waiting = this.attachmentsListTarget.querySelector(".pending-upload") !== null;
+    const valid = recipientCount > 0 && !waiting;
+
+    this.formTarget.querySelectorAll("button[name='commit']").forEach((button) => { button.disabled = waiting; });
 
     this.sendMessageButtonTarget.disabled = !valid;
     if (this.hasSendLaterButtonTarget) {
@@ -314,14 +321,45 @@ export default class extends Controller {
     event.preventDefault();
   }
 
-  addAttachments(event) {
-    this.shouldSkipLeaveConfirmation = true;
-    this.attachmentFormTarget.requestSubmit();
-    this.shouldSkipLeaveConfirmation = false;
-  }  
+  // Uploads the chosen files one after another, each with a spinner until it's ready
+  addAttachments() {
+    const uploads = Array.from(this.fileInputTarget.files, (file) => [file, this.addPendingAttachment(file)]);
+    this.fileInputTarget.value = ""; // so the same file can be chosen again
+
+    uploads.forEach(([file, element]) => {
+      this.uploading = this.uploading.then(() => this.uploadAttachment(file, element));
+    });
+  }
+
+  addPendingAttachment(file) {
+    const element = this.pendingAttachmentTarget.content.firstElementChild.cloneNode(true);
+    element.id = `pending_upload_${++this.uploadCount}`;
+    element.querySelector("[data-filename]").textContent = file.name;
+    this.attachmentsListTarget.append(element);
+    return element;
+  }
+
+  // The response puts the finished attachment in the element's place
+  async uploadAttachment(file, element) {
+    if (!element.isConnected) { return; } // the form was closed
+
+    const body = new FormData();
+    body.append("files[]", file);
+    body.append("token", element.id.replace("pending_upload_", ""));
+
+    try {
+      const response = await post(this.fileInputTarget.dataset.url, { body: body, responseKind: "turbo-stream" });
+      if (!response.ok || !response.isTurboStream) { throw new Error(`Upload failed: ${response.statusCode}`); }
+    } catch {
+      element.classList.replace("bg-stone-200", "bg-red-100");
+      element.classList.add("text-red-600");
+      element.querySelector("[data-uploading]").remove();
+      element.querySelectorAll("[data-failed]").forEach((part) => { part.classList.remove("hidden"); });
+    }
+  }
 
   removeAttachmentCandidate(event) {
-    var elem = event.target.closest(".attachment-candidate");
+    var elem = event.target.closest(".attachment-candidate, .pending-upload");
     elem.remove();
   }
 

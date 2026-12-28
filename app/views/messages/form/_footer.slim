@@ -59,7 +59,7 @@ footer.py-4.px-6.sticky.bottom-0
                       value: t("messages.captions.send_preview"),
                       name: "commit",
                       id: "send_preview_button",
-                      class: "block w-full px-3 py-2 text-left cursor-pointer disabled:cursor-not-allowed hover:bg-stone-100",
+                      class: "block w-full px-3 py-2 text-left cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed hover:bg-stone-100",
                       data: { message_form_target: "sendPreviewButton", action: "message-form#skipLeaveConfirmation check-dropdown#close" } do
                 i.fa-regular.fa-fw.mr-2.fa-paper-plane.text-stone-400
                 = "Send Preview"
@@ -70,7 +70,7 @@ footer.py-4.px-6.sticky.bottom-0
                       value: t("messages.captions.save_draft"),
                       name: "commit",
                       title: "Save as a draft",
-                      class: "block w-full px-3 py-2 text-left cursor-pointer hover:bg-stone-100",
+                      class: "block w-full px-3 py-2 text-left cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed hover:bg-stone-100",
                       data: { action: "message-form#skipLeaveConfirmation" } do
                 i.fa-regular.fa-fw.mr-2.fa-floppy-disk.text-stone-400
                 = "Save Draft"
