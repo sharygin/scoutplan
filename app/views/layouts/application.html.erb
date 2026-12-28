@@ -63,6 +63,12 @@
       html:has(section[role="dialog"][data-open="true"]) {
         overflow: hidden;
       }
+
+      /* The page stays put behind an open RSVP panel. The event page's stays in its <details> when closed */
+      html:has([data-rsvp-panel]:not(details:not([open]) *)),
+      html:has([data-rsvp-panel]:not(details:not([open]) *)) main {
+        overflow: hidden;
+      }
     </style>
   </head>
 
