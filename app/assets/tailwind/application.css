@@ -92,7 +92,7 @@
 
 /* Side padding for the Schedule's header, filters and cards: on wide windows it holds them to the
    width of the Members page (80rem, less that page's own padding), centered. Padding rather than
-   a max width, so the header's background and lines still run right across. */
+   a max width, so the header's background still runs right across. */
 @utility schedule-gutter {
   padding-inline: max(1.5rem, calc((100% - 79rem) / 2));
 }
