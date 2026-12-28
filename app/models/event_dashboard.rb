@@ -71,9 +71,9 @@ class EventDashboard
   end
 
   # Those the app doesn't ask (#40): first the ones it should but can't reach, whom somebody has to
-  # ask in person, then family and friends and anyone outside the event's groups
+  # ask in person, then family and friends and anyone outside the event's groups, then anyone leaving
   def not_asked_members
-    @not_asked_members ||= unanswered.first + @event.non_invitees.to_a
+    @not_asked_members ||= unanswered.first + @event.non_invitees.to_a + leaving_members
   end
 
   def reachability
@@ -122,6 +122,14 @@ class EventDashboard
   private
 
   SAFE_ADULTS = 2
+
+  # An inactive member is on the dashboard only for their RSVP. While taking it away isn't saved yet,
+  # they stay, to be seen and put back.
+  def leaving_members
+    return [] unless changes
+
+    @event.unit.unit_memberships.status_inactive.where(id: changes.cleared_ids).includes(:user).order(ORDER_CLAUSE).references(:user).to_a
+  end
 
   # [those who can't be reached, those who can]
   def unanswered
