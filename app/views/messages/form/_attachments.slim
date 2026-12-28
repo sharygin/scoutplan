@@ -3,3 +3,14 @@ div#attachments_section.flex.flex-row.gap-6.py-2.items-start(data-message-form-t
   #attachments_list.flex.flex-row.flex-wrap.gap-1.(data-message-form-target="attachmentsList")
     - @message.attachments.each do |attachment|
       = render partial: "messages/form/attachment", locals: { attachment: attachment, message: @message, unit: current_unit }
+
+/ stands in for a file while it uploads, and stays, in red, if it can't be
+template data-message-form-target="pendingAttachment"
+  .pending-upload.pl-2.py-1.rounded.bg-stone-200.flex.flex-row.items-center.gap-1
+    div
+      .truncate(style="max-width: 12rem;" data-filename="")
+      .hidden.text-xs(data-failed="") = t("messages.form.attachments.failed")
+    .py-1.px-3.ml-1.text-stone-500(data-uploading="" title="#{t("messages.form.attachments.uploading")}")
+      i.fa-solid.fa-spinner.fa-pulse
+    button.hidden.py-1.px-3.ml-1.cursor-pointer(type="button" title="#{t("messages.form.attachments.remove")}" aria-label="#{t("messages.form.attachments.remove")}" data-failed="" data-action="message-form#removeAttachmentCandidate")
+      i.fa-solid.fa-times-circle

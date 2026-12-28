@@ -1,14 +1,2 @@
-= form_with url:    unit_message_attachments_path(current_unit),
-            id:     "file_attachment_form",
-            method: "post",
-            format: "turbo_stream",
-            class:  "hidden",
-            data:   { message_form_target: "attachmentForm" } do |f|
-  = f.file_field :files,
-                  multiple: true,
-                  data: { message_form_target: "fileInput", action: "message-form#addAttachments" }
-
-  = f.button "Add Attachments",
-             type:  "submit",
-             id:    "attachment_submit_button",
-             data:  { message_form_target: "attachmentSubmitButton" }
+/ outside the message's own form, which gets the files' ids once they're uploaded
+= file_field_tag :files, multiple: true, class: "hidden", data: { message_form_target: "fileInput", action: "message-form#addAttachments", url: unit_message_attachments_path(current_unit) }

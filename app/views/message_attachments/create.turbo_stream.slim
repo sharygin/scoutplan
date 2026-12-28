@@ -1,3 +1,4 @@
-= turbo_stream.append "attachments_list" do
+/ takes the place of the file's spinner in the message form
+= turbo_stream.replace "pending_upload_#{params[:token]}" do
   - @uploads.each do |upload|
     = render partial: "attachment_candidate", locals: { filename: upload[:filename], blob_id: upload[:blob_id] }
