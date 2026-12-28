@@ -1,0 +1,38 @@
+<%# A family's RSVP to one event, over the page. The people scroll when they don't all fit; the
+    title and buttons stay put. locals: frame, the turbo frame it opens in %>
+<%= turbo_frame_tag frame do %>
+  <div class="fixed z-50 inset-0 flex flex-col items-center p-1 bg-black/10 backdrop-blur" data-rsvp-panel>
+    <%# holds the panel a quarter of the way down, giving way when the panel needs the room %>
+    <div class="hidden md:block basis-1/4 shrink-[999]"></div>
+
+    <div class="w-full max-w-lg min-h-0 flex flex-col bg-white dark:bg-stone-700 rounded-lg drop-shadow-overhead modal-dialog relative"
+         data-controller="modal">
+      <%= render partial: "components/close_button" %>
+
+      <div class="shrink-0 px-6 py-2">
+        <%= render partial: "family_rsvps/header", locals: { unit_membership: @family_rsvp.unit_membership, event: @event } %>
+      </div>
+
+      <%= form_with url: unit_event_family_rsvps_path(@event.unit, @event, unit_membership_id: @family_rsvp.unit_membership.id),
+                    method: :post, format: :turbo_stream,
+                    class: "min-h-0 flex flex-col",
+                    data: { controller: "dirt-detector" } do |f| %>
+
+        <section class="min-h-0 overflow-y-auto overscroll-contain py-4 px-6">
+          <%= render partial: "events/edit_rsvp_fields", locals: { event: @event, f: f, presenter: @presenter, unit_membership: @member } %>
+        </section>
+
+        <footer class="shrink-0 px-6 py-2 flex flex-col md:flex-row gap-2 justify-end text-sm border-t border-stone-200">
+          <%= button_tag "Cancel",
+                         type: "button",
+                         class: "bg-stone-300 hover:bg-stone-400 font-medium rounded px-5 py-2 cursor-pointer",
+                         data: { action: "click->modal#close" } %>
+
+          <%= f.submit @family_rsvp.new_record? ? "Send Your RSVP" : "Update Your RSVP",
+                       class: "text-white bg-brand-500 hover:bg-brand-600 font-medium rounded px-5 py-2 cursor-pointer",
+                       id: "accept" %>
+        </footer>
+      <% end %>
+    </div>
+  </div>
+<% end %>
