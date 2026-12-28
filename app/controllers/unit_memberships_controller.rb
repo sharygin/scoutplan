@@ -112,7 +112,7 @@ class UnitMembershipsController < UnitContextController
     authorize UnitMembership, :bulk_update?
     result = MemberBulkEdit.new(current_unit, current_member, params[:members]).update(
       attributes: params.fetch(:member, {}).permit(:status, :member_type, :role),
-      add_tags: params[:add_tags],
+      add_tags: params.dig(:unit_membership, :tag_list),
       remove_tags: params[:remove_tags],
       communication: params.fetch(:communication, {}).permit(:via_email, :via_sms)
     )
