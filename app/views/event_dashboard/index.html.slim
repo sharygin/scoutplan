@@ -7,7 +7,7 @@
                 data: { open: "true", controller: "modal", modal_return_url_value: @return_url } do
     #event_dashboard.w-full.max-w-5xl.max-h-full.bg-white.rounded-lg.drop-shadow-overhead.flex.flex-col.overflow-hidden(
       data-controller="dashboard-drop dashboard-changes"
-      data-action="dragover->dashboard-drop#dragover dragleave->dashboard-drop#dragleave drop->dashboard-drop#drop dashboard-drop:move->dashboard-changes#move modal:close@document->dashboard-changes#confirmClose turbo:before-visit@window->dashboard-changes#confirmLeave beforeunload@window->dashboard-changes#warnUnload turbo:submit-end@document->dashboard-changes#redraw"
+      data-action="dragover->dashboard-drop#dragover dragleave->dashboard-drop#dragleave drop->dashboard-drop#drop dashboard-drop:move->dashboard-changes#move modal:close@document->dashboard-changes#confirmClose turbo:before-visit@window->dashboard-changes#confirmLeave beforeunload@window->dashboard-changes#warnUnload turbo:submit-end@document->dashboard-changes#redraw turbo:before-morph-attribute->dashboard-changes#keepAssignOpen"
       data-dashboard-changes-url-value="#{preview_dashboard_changes_unit_event_path(current_unit, @event)}"
       data-dashboard-changes-leave-value=t("event_dashboard.changes.leave"))
 

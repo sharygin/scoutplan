@@ -41,9 +41,11 @@ en:
       remove: "Take %{name} off this job"
       assign: "Assign"
       assign_to: "Assign someone to %{job}"
-      assign_prompt: "Pick someone"
       assign_going: "Going"
       assign_unanswered: "No answer yet (marks them going)"
+      volunteered: "volunteered"
+      already_on: "already on %{jobs}"
+      awaiting_approval: "waiting for a parent's approval"
   event_job_mailer:
     confirmation_email:
       subject: "[%{unit}] You're on as %{job} for %{event}"
