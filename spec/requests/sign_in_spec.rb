@@ -1,0 +1,68 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+RSpec.describe "Signing in", type: :request do
+  include Warden::Test::Helpers
+
+  after { Warden.test_reset! }
+
+  let(:user) { create(:unit_membership).user }
+
+  before { user.update!(email: "jo@example.com", password: "right-password", password_confirmation: "right-password") }
+
+  def submit(email, password = "")
+    post user_session_path, params: {user: {email: email, password: password}}
+  end
+
+  ["jo@example.com", "Jo@Example.com", " jo@example.com "].each do |email|
+    it "takes #{email.inspect} with the password" do
+      submit(email, "right-password")
+      expect(response).to redirect_to(root_path)
+    end
+
+    it "sends a link to #{email.inspect}" do
+      expect { submit(email) }.to change(MagicLink, :count).by(1)
+      expect(response.body).to include("Check your email")
+    end
+  end
+
+  it "sends someone already signed in on to the app, from the page and from a form left open" do
+    login_as(user, scope: :user)
+    get new_user_session_path
+    expect(response).to redirect_to(root_path)
+    submit("jo@example.com", "right-password")
+    expect(response).to redirect_to(root_path)
+  end
+
+  it "doesn't mind that the unit last opened in this browser is gone" do
+    cookies[:current_unit_id] = "0"
+    submit("jo@example.com", "right-password")
+    expect(response).to redirect_to(root_path)
+  end
+
+  describe "with Google" do
+    around do |example|
+      OmniAuth.config.test_mode = true
+      example.run
+      OmniAuth.config.mock_auth.delete(:google_oauth2)
+      OmniAuth.config.test_mode = false
+    end
+
+    def google_as(email)
+      OmniAuth.config.mock_auth[:google_oauth2] = OmniAuth::AuthHash.new(provider: "google_oauth2", uid: "1", info: {email: email})
+      get user_google_oauth2_omniauth_callback_path
+    end
+
+    it "finds the member however Google writes the address" do
+      google_as("Jo@Example.com")
+      expect(response).to redirect_to(root_path)
+    end
+
+    it "turns away an address nobody has" do
+      google_as("someone@example.com")
+      expect(response).to redirect_to(new_user_session_path)
+      expect(flash[:alert]).to include("someone@example.com")
+    end
+  end
+end

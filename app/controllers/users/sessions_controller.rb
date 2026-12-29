@@ -2,12 +2,9 @@
 
 module Users
   class SessionsController < Devise::SessionsController
+    # Also where someone who is already signed in goes from the sign-in page
     def after_sign_in_path_for(resource)
-      if @user.present?
-        stored_location_for(resource) || root_path
-      else
-        new_user_session_path
-      end
+      stored_location_for(resource) || root_path
     end
 
     def create
@@ -27,9 +24,9 @@ module Users
     def setup
       @email = params.dig(:user, :email)
       @password = params.dig(:user, :password)
-      @user = User.find_by(email: @email)
+      @user = User.with_email(@email)
       unit_id = cookies[:current_unit_id]
-      @unit = unit_id.present? ? Unit.find(unit_id) : @user&.units&.first
+      @unit = Unit.find_by(id: unit_id) || @user&.units&.first
     end
 
     def send_session_email
