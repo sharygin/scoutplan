@@ -1,12 +1,10 @@
-/ Jobs still short of confirmed people (#4), for everyone who can see the event. Organizers
-/ also see how many have volunteered for each.
+/ Jobs still short of confirmed people (#4), for everyone who can see the event. How many have
+/ volunteered for each is on the dashboard.
 - jobs = event.unfilled_jobs
 - unless jobs.empty? || event.past?
-  - organizer = policy(event).organize?
-  - list = jobs.map { |job| job.remaining_phrase(note: (t("event_jobs.show.volunteered_count", count: job.volunteered_count) if organizer)) }
   .mb-3.p-3.rounded.border.border-amber-200.bg-amber-50.text-amber-900.text-sm
     i.fa-solid.fa-hand.mr-2
-    = t("event_jobs.show.still_needed", jobs: list.to_sentence)
+    = t("event_jobs.show.still_needed", jobs: jobs.map(&:remaining_phrase).to_sentence)
     - if event.rsvp_open? && policy(event).rsvp?
       = " "
       = t("event_jobs.show.volunteer_hint")

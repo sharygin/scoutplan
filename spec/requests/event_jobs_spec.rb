@@ -288,12 +288,12 @@ describe "event jobs", type: :request do
       expect(section.text.squish).to include("Driver", "Cashier · volunteered")
     end
 
-    it "adds how many have volunteered for organizers" do
+    it "leaves how many have volunteered to the dashboard, for organizers too" do
       as(admin)
       get unit_event_path(unit, event)
 
       expect(Nokogiri::HTML(response.body).at_css("#rsvp_section").text.squish)
-        .to include("1 driver (0 volunteered) and 1 cashier (1 volunteered)")
+        .to include("Still needed: 1 driver and 1 cashier.")
     end
   end
 end
