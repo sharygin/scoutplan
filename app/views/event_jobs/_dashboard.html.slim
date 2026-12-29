@@ -1,39 +1,47 @@
 / The Jobs section of the event dashboard (#4): who has volunteered and who is confirmed for
-/ each job, with Confirm and Assign. A confirmed name un-confirms when tapped. Nothing is saved
-/ until Save changes. locals: event, event_dashboard
+/ each job, with Confirm and Assign, under the time slot it is for (#101). A confirmed name
+/ un-confirms when tapped. Nothing is saved until Save changes. locals: event, event_dashboard
 - going = event.rsvps.accepted_intent.includes(unit_membership: :user).to_a
-- jobs = event.event_jobs.includes(signups: { unit_membership: :user }).to_a
+- groups = event_dashboard.job_groups
+- in_shifts = groups.any?(&:first)
+- jobs = groups.flat_map(&:last)
 - unanswered = event.shifts? ? [] : event.non_respondents # going to time slots means picking some
 - unsaved = ->(job, signup) { "ring-2 ring-brand-500" if event_dashboard.job_changed?(job, signup.unit_membership) }
 - change = ->(job, signup, state) { { action: "dashboard-changes#job", dashboard_changes_job_param: job.id, dashboard_changes_member_param: signup.unit_membership_id, dashboard_changes_state_param: state } }
 section#event_jobs_dashboard.shrink-0.px-4.pt-0.pb-3.border-b.border-stone-200.text-sm
   h3.sr-only = t("event_jobs.dashboard.heading")
 
-  / One job per row: its name, how many it has, then everyone on it
-  - jobs.each do |job|
-    .pt-2.flex.flex-wrap.items-center.gap-x-2.gap-y-1(id=dom_id(job))
-      h4.font-medium = job.name
-      p.text-xs
-        span(class=(job.filled? ? "text-lime-700 font-medium" : "text-amber-700 font-medium"))
-          - if job.filled?
-            i.fa-solid.fa-circle-check.mr-1
-          = t("event_jobs.dashboard.confirmed_count", count: job.confirmed_count, needed: job.needed)
-        - if job.volunteered_count.positive? || !job.filled?
-          span.text-stone-500 = " · #{t("event_jobs.dashboard.volunteered_count", count: job.volunteered_count)}"
+  - groups.each do |shift, shift_jobs|
+    - if in_shifts
+      h4.pt-3.text-xs.font-semibold.uppercase.tracking-wider.text-stone-600 = shift ? shift.name : t("event_jobs.dashboard.whole_event")
 
-      - job.confirmed_signups.each do |signup|
-        = button_tag type: "button",
-                     class: ["inline-flex items-center gap-1 h-6 px-1.5 py-0 rounded border border-fuchsia-300 bg-fuchsia-50 text-fuchsia-800 font-medium hover:line-through cursor-pointer", unsaved.call(job, signup)],
-                     title: t("event_jobs.dashboard.unconfirm", name: signup.unit_membership.display_name),
-                     data: change.call(job, signup, "volunteered") do
-          i.fa-solid.fa-check.fa-xs
-          = signup.unit_membership.display_name
+    / One job per row: its name, how many it has, then everyone on it. Under time slots the names line up
+    / in a column of their own, as the same ones come back.
+    - shift_jobs.each do |job|
+      .flex.gap-x-2.gap-y-1(id=dom_id(job) class=(in_shifts ? "pt-1.5" : "pt-2 flex-wrap items-center"))
+        = content_tag(in_shifts ? :h5 : :h4, job.name, class: ["font-medium", ("w-22 shrink-0 leading-6 wrap-anywhere" if in_shifts)])
+        div(class=(in_shifts ? "grow min-w-0 flex flex-wrap items-center gap-x-2 gap-y-1" : "contents"))
+          p.text-xs(class=("leading-6" if in_shifts))
+            span(class=(job.filled? ? "text-lime-700 font-medium" : "text-amber-700 font-medium"))
+              - if job.filled?
+                i.fa-solid.fa-circle-check.mr-1
+              = t("event_jobs.dashboard.confirmed_count", count: job.confirmed_count, needed: job.needed)
+            - if job.volunteered_count.positive? || !job.filled?
+              span.text-stone-500 = " · #{t("event_jobs.dashboard.volunteered_count", count: job.volunteered_count)}"
 
-      - job.volunteered_signups.each do |signup|
-        span.inline-flex.items-center.gap-1.5.h-6.px-1.5.rounded.border.border-dashed.border-stone-400.text-stone-700(class=unsaved.call(job, signup))
-          = signup.unit_membership.display_name
-          = button_tag t("event_jobs.dashboard.confirm"), type: "button",
-                       class: "text-brand-600 font-medium underline hover:text-brand-800 cursor-pointer",
-                       data: change.call(job, signup, "confirmed")
+          - job.confirmed_signups.each do |signup|
+            = button_tag type: "button",
+                         class: ["inline-flex items-center gap-1 h-6 px-1.5 py-0 rounded border border-fuchsia-300 bg-fuchsia-50 text-fuchsia-800 font-medium hover:line-through cursor-pointer", unsaved.call(job, signup)],
+                         title: t("event_jobs.dashboard.unconfirm", name: signup.unit_membership.display_name),
+                         data: change.call(job, signup, "volunteered") do
+              i.fa-solid.fa-check.fa-xs
+              = signup.unit_membership.display_name
 
-      = render "event_jobs/assign", event: event, job: job, jobs: jobs, going: going, unanswered: unanswered
+          - job.volunteered_signups.each do |signup|
+            span.inline-flex.items-center.gap-1.5.h-6.px-1.5.rounded.border.border-dashed.border-stone-400.text-stone-700(class=unsaved.call(job, signup))
+              = signup.unit_membership.display_name
+              = button_tag t("event_jobs.dashboard.confirm"), type: "button",
+                           class: "text-brand-600 font-medium underline hover:text-brand-800 cursor-pointer",
+                           data: change.call(job, signup, "confirmed")
+
+          = render "event_jobs/assign", event: event, job: job, jobs: jobs, going: going.select { |rsvp| job.during?(rsvp) }, unanswered: unanswered

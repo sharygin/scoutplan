@@ -1,7 +1,7 @@
 / The foot of a My RSVPs card (#75): each family member's answer and confirmed jobs, and the button to
 / give or change them. Solid while nobody has answered; outlined once somebody has.
 - family_rsvp = FamilyRsvp.new(current_member, event)
-- jobs = event.event_jobs.includes(:signups).to_a
+- jobs = event.event_jobs.includes(:signups, :event_shift).to_a
 
 div(class="flex items-start gap-3 -mx-2 -mb-2 mt-1 p-2 border-t border-stone-200 bg-paper-50 rounded-b")
   ul(class="grow min-w-0 space-y-0.5")
@@ -12,7 +12,7 @@ div(class="flex items-start gap-3 -mx-2 -mb-2 mt-1 p-2 border-t border-stone-200
         span.font-medium.text-stone-900 = member.display_first_name
         span(class=(member.rsvp ? color : "text-stone-500")) = " · #{t("events.my_rsvps.responses.#{member.response}")}"
         - jobs.select { |job| job.signup_for(member)&.confirmed? }.each do |job|
-          span(class="inline-block ml-1.5 px-1.5 py-0.5 text-xs font-medium uppercase tracking-wider bg-fuchsia-50 text-fuchsia-800 rounded border border-fuchsia-300") = job.name
+          span(class="inline-block ml-1.5 px-1.5 py-0.5 text-xs font-medium uppercase tracking-wider bg-fuchsia-50 text-fuchsia-800 rounded border border-fuchsia-300") = job.label
 
   div(class="shrink-0 text-right")
     - if !event.rsvp_open?

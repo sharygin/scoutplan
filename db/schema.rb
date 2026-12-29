@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_28_100000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_29_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -258,7 +258,9 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_28_100000) do
     t.integer "position", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "event_shift_id"
     t.index ["event_id"], name: "index_event_jobs_on_event_id"
+    t.index ["event_shift_id"], name: "index_event_jobs_on_event_shift_id"
   end
 
   create_table "event_locations", force: :cascade do |t|

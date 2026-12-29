@@ -10,6 +10,7 @@ class Event < ApplicationRecord
   include MedicalForms
   include Notifiable
   include Invitees
+  include ShiftsAndJobs
   extend DateTimeAttributes
 
   date_time_attrs_for :starts_at, :ends_at
@@ -30,8 +31,6 @@ class Event < ApplicationRecord
   has_many :event_locations, inverse_of: :event, dependent: :destroy
   has_many :event_organizers, dependent: :destroy
   has_many :event_rsvps, dependent: :destroy
-  has_many :event_jobs, dependent: :destroy
-  has_many :event_shifts, dependent: :destroy
   has_many :locations, as: :locatable, dependent: :destroy
   has_many :locations, through: :event_locations
   has_many :noticed_events, as: :record, dependent: :destroy, class_name: "Noticed::Event"
@@ -59,8 +58,6 @@ class Event < ApplicationRecord
   # roles arrive as blanks; without this they would create empty rows
   accepts_nested_attributes_for :event_locations, allow_destroy: true,
     reject_if: ->(attrs) { attrs[:location_id].blank? && attrs[:id].blank? }
-  accepts_nested_attributes_for :event_shifts, allow_destroy: true
-  accepts_nested_attributes_for :event_jobs, allow_destroy: true
   # accepts_nested_attributes_for :event_organizers, allow_destroy: true
 
   accepts_through_attributes_for :event_organizers, joining: :unit_membership, key: :id
@@ -69,8 +66,6 @@ class Event < ApplicationRecord
   alias_method :category, :event_category
   alias_method :activities, :event_activities
   alias_method :organizers, :event_organizers
-  alias_method :shifts, :event_shifts
-  alias_method :jobs, :event_jobs
   # alias_method :attendees, :unit_memberships
 
   validates_presence_of :title, :starts_at, :ends_at
@@ -258,31 +253,6 @@ class Event < ApplicationRecord
 
   def rsvps?
     rsvps.accepted.count.positive?
-  end
-
-  def shifts?
-    event_shifts.count.positive?
-  end
-
-  def jobs?
-    event_jobs.any?
-  end
-
-  # Jobs still short of confirmed people, with their signups loaded (#4).
-  def unfilled_jobs
-    event_jobs.includes(:signups).reject(&:filled?)
-  end
-
-  # For the "Jobs not filled" line in the digest and reminders (#66): "2 drivers (1 volunteered)
-  # and 1 cashier (0 volunteered)", or nil when there are no jobs or every one is filled.
-  def unfilled_jobs_summary
-    jobs = unfilled_jobs
-    return if jobs.empty?
-
-    jobs.map do |job|
-      volunteers = " (#{I18n.t("event_jobs.show.volunteered_count", count: job.volunteered_count)})" if job.volunteered_count.positive?
-      "#{job.remaining_phrase}#{volunteers}"
-    end.to_sentence
   end
 
   ### temporal state

@@ -1,0 +1,4 @@
+- @wording.paragraphs.each do |paragraph|
+  p(style=mail_p_style) = paragraph
+
+= render "mailer_components/event_card", card: @card, family: true, actions: @wording.answer_needed?

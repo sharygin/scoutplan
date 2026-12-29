@@ -1,4 +1,5 @@
-/ Someone who has answered. locals: event, event_dashboard; prefix, as someone in two time slots is listed twice
+/ Someone who has answered. locals: event, event_dashboard; prefix, as someone in two time slots is listed
+/ twice; shift, the one they are listed under here, if any
 - member = rsvp.unit_membership
 - unreachable = event_dashboard.reachability.reason(member)
 - responded = t("event_dashboard.rsvp.tooltip", duration: distance_of_time_in_words_to_now(rsvp.updated_at))
@@ -17,9 +18,9 @@ li.member-item.flex.items-center.justify-between(id=[prefix, dom_id(rsvp)].compa
     - if rsvp.note.present?
       i.fa-solid.fa-comment.text-stone-400.ml-2(title="“#{rsvp.note}”")
 
-    - event_dashboard.job_signups_for(member).each do |signup|
+    - event_dashboard.job_signups_for(member, shift: local_assigns[:shift]).each do |signup|
       - state = signup.confirmed? ? "confirmed" : "volunteered"
-      i.fa-solid.ml-2.text-fuchsia-700(class=(signup.confirmed? ? "fa-check" : "fa-hand") title=t("event_dashboard.rsvp.job_#{state}", job: signup.event_job.name))
+      i.fa-solid.ml-2.text-fuchsia-700(class=(signup.confirmed? ? "fa-check" : "fa-hand") title=t("event_dashboard.rsvp.job_#{state}", job: signup.event_job.label))
 
   - if rsvp.accepted? && event.requires_payment?
     - paid = FamilyRsvp.new(member, event).payment_status == :in_full

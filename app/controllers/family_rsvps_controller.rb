@@ -15,6 +15,7 @@ class FamilyRsvpsController < EventContextController
     return reject_missing_medical_forms_acknowledgement if medical_forms_acknowledgement_missing?
 
     @rsvps = []
+    before = family_jobs
 
     params[:unit_memberships]&.each do |unit_membership_id, rsvp_attributes|
       process_params(unit_membership_id.to_i, rsvp_attributes)
@@ -22,6 +23,7 @@ class FamilyRsvpsController < EventContextController
 
     @event_dashboard = EventDashboard.new(@event)
     process_event_jobs
+    tell_of_lost_jobs(before)
   end
 
   def show
@@ -56,9 +58,9 @@ class FamilyRsvpsController < EventContextController
   end
 
   # Jobs each person offers to help with (#4), sent as event_jobs[member id][] = job ids. Runs
-  # after the RSVPs are saved: only someone now going can be on a job (Regrets has already taken
-  # them off), a job confirmed by an organizer stays as it is, and a job already filled takes
-  # no new volunteers.
+  # after the RSVPs are saved: only someone now going can be on a job, in a time slot they picked if
+  # it has one (Regrets, or leaving the time slot, has already taken them off), a job confirmed by an
+  # organizer stays as it is, and a job already filled takes no new volunteers.
   def process_event_jobs
     return unless params[:event_jobs].respond_to?(:each_pair)
 
@@ -68,10 +70,10 @@ class FamilyRsvpsController < EventContextController
     params[:event_jobs].each_pair do |member_id, job_ids|
       member_id = member_id.to_i
       next unless family_ids.include?(member_id)
-      next unless @event.rsvps.find_by(unit_membership_id: member_id)&.going?
+      next unless (rsvp = @event.rsvps.find_by(unit_membership_id: member_id))&.going?
 
       wanted = Array(job_ids).map(&:to_i)
-      jobs.each do |job|
+      jobs.select { |job| job.during?(rsvp) }.each do |job|
         signup = job.signup_for(member_id)
         if wanted.include?(job.id)
           job.signups.create(unit_membership_id: member_id) if signup.nil? && !job.filled?
@@ -79,6 +81,26 @@ class FamilyRsvpsController < EventContextController
           signup.destroy
         end
       end
+    end
+  end
+
+  # {member id => the jobs they are confirmed for}, for the family being answered for
+  def family_jobs
+    ids = @member.family(include_self: true).map(&:id)
+    ids.index_with { |id| EventPlan.new(@event, id).confirmed_jobs }
+  end
+
+  # When an organizer answers for another family, and that takes someone off a job (#101). A family
+  # changing its own answer knows.
+  def tell_of_lost_jobs(before)
+    return if @event.started? || before.key?(current_member.id)
+
+    now = family_jobs
+    @member.family(include_self: true).each do |member|
+      lost = before[member.id] - now[member.id]
+      next if lost.empty? || !EventJobNotice.for?(member, by: current_member)
+
+      EventJobNotice.deliver(@event, member, by: current_member, released: lost.map { |job| EventJobNotice.released(job) })
     end
   end
 

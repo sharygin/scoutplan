@@ -1,0 +1,1 @@
+Hi, <%= @recipient.display_first_name %>. <%= @wording.headline %>. <%= @wording.summary %> <%= magic_url_for(@recipient, unit_event_url(@event.unit, @event, **(@wording.answer_needed? ? {variation: "rsvp"} : {}))) %>

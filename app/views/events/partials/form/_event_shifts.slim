@@ -2,7 +2,7 @@
 / the setting, so with any here Going! asks for at least one, and removing the last turns it off.
 / (The switch this replaces only hid the section; time slots it hid still applied.)
 section.pt-4.border-t.mt-4
-  div(data-controller="event-shift")
+  div(data-controller="event-shift" data-event-shift-picks-value=shift_picks(@event).to_json data-event-shift-closed-value=(!@event.rsvp_open?).to_s data-event-shift-labels-value=t("event_shifts.cancel").to_json)
     header.flex.flex-row.items-baseline.justify-between.gap-2
       h4.font-medium(data-event-shift-target="heading") = @event.shift_name
 
@@ -39,3 +39,20 @@ section.pt-4.border-t.mt-4
           = button_tag "Cancel", type: "button", class: "px-4 py-2 rounded text-sm font-medium text-stone-700 hover:bg-stone-100", data: { action: "event-shift#cancel" }
           = button_tag "Save", type: "button", class: "px-4 py-2 rounded text-sm font-medium bg-brand-500 hover:bg-brand-600 text-white", data: { action: "event-shift#save" }
 
+    / Asks before removing a time slot people have picked, when others are left (#101). Its choices are
+    / sent with the event.
+    dialog.m-auto.p-0.rounded-lg.shadow-xl.backdrop:bg-black/30(hidden class="w-[calc(100%-2rem)] max-w-md" data-event-shift-target="cancelDialog" data-action="cancel->event-shift#keepShift" aria-labelledby="event_shift_cancel_title")
+      .p-5.space-y-4.text-sm
+        h4#event_shift_cancel_title.font-semibold.text-base(data-event-shift-target="cancelTitle")
+        p = t("event_shifts.cancel.about")
+        ul.list-disc.pl-5.space-y-1.5(data-event-shift-target="cancelEffects")
+        = hidden_field_tag "shift_cancellation[notify]", "0", id: nil
+        label.flex.items-center.gap-2.font-medium.cursor-pointer
+          = check_box_tag "shift_cancellation[notify]", "1", true, id: "shift_cancellation_notify", class: "rounded border-stone-400 text-brand-500", data: { event_shift_target: "cancelNotify", action: "keydown.enter->event-shift#ignore:prevent" }
+          = t("event_shifts.cancel.notify")
+        = text_area_tag "shift_cancellation[note]", nil, id: "shift_cancellation_note", class: "block w-full h-20 rounded border border-stone-300 text-sm", placeholder: t("event_shifts.cancel.note"), "aria-label": t("event_shifts.cancel.note"), data: { event_shift_target: "cancelNote" }
+        .flex.justify-end.gap-2.pt-1
+          = button_tag type: "button", class: "px-4 py-2 rounded font-medium text-stone-700 hover:bg-stone-100", data: { action: "event-shift#keepShift", event_shift_target: "cancelKeep" } do
+            = t("global.cancel", default: "Cancel")
+          = button_tag type: "button", class: "px-4 py-2 rounded font-medium bg-brand-500 hover:bg-brand-600 text-white", data: { action: "event-shift#cancelShift", event_shift_target: "cancelConfirm" } do
+            = t("global.cancel", default: "Cancel")

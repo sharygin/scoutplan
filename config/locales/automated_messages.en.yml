@@ -45,11 +45,16 @@ en:
           what: "An event is cancelled."
           who: "whoever the organizer picks"
           control_html: "Chosen when cancelling"
+        shift_cancelled:
+          name: "Time slot cancelled"
+          what: "An organizer removes one from an event, and others are left."
+          who: "those who picked it, and the parents of any youth"
+          control_html: "Chosen when cancelling"
         job:
           name: "Job confirmed, or no longer needed"
           what: "An organizer changes who has a job."
           who: "that member"
-          control_html: "Chosen when saving the dashboard"
+          control_html: "Chosen when saving the dashboard. Always sent when a job is removed from an event."
         organizer:
           name: "Organizer assigned"
           what: "Someone is made an organizer of an event."
