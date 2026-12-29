@@ -1,0 +1,11 @@
+/ What the event form sends for a job in one time slot, or for the whole event. `index` is the
+/ nested-attributes index; the <template> uses NEW_JOB, which the controller swaps for a unique number.
+- base = "event[event_jobs_attributes][#{index}]"
+span.event-job-row(hidden data-told=told_of_removal(job).to_json data-label=(job.label if job.persisted?))
+  = hidden_field_tag "#{base}[id]", job.id, id: nil, class: "event-job-id" if job.persisted?
+  = hidden_field_tag "#{base}[shift_key]", job.event_shift_id, id: nil, class: "event-job-shift"
+  = hidden_field_tag "#{base}[name]", job.name, id: nil, class: "event-job-name"
+  = hidden_field_tag "#{base}[needed]", job.needed, id: nil, class: "event-job-needed"
+  = hidden_field_tag "#{base}[audience]", job.audience, id: nil, class: "event-job-audience"
+  = hidden_field_tag "#{base}[position]", job.position, id: nil, class: "event-job-position"
+  = hidden_field_tag "#{base}[_destroy]", false, id: nil, class: "event-job-destroy"

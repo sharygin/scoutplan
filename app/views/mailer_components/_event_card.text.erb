@@ -15,7 +15,12 @@
 <%= note %>
 <% end -%>
 <% if family -%>
-<%= card.family_rsvp.shown_members.map { |member| "#{mail_response(member).first} #{member.display_first_name}" }.join("   ") %>
+<% plans = card.plans
+   people = card.family_rsvp.shown_members.map { |member|
+     plan = plans[member.id] || (t("event_plan.no_answer") if plans.any? && !member.rsvp)
+     ["#{mail_response(member).first} #{member.display_first_name}", plan].compact.join(": ")
+   } -%>
+<%= people.join(plans.any? ? "\n" : "   ") %>
 <% end -%>
 <% if action -%>
 <%= rsvp_closes_label(event) %>

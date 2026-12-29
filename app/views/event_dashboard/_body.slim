@@ -33,7 +33,7 @@
               - if rsvps.empty?
                 i.fa-solid.fa-triangle-exclamation.mr-1
               = rsvps.size
-          ol = render partial: "event_dashboard/rsvp", collection: rsvps, locals: { event: event, event_dashboard: event_dashboard, prefix: "shift_#{shift&.id || 0}" }
+          ol = render partial: "event_dashboard/rsvp", collection: rsvps, locals: { event: event, event_dashboard: event_dashboard, prefix: "shift_#{shift&.id || 0}", shift: shift }
       - else
         ol#rsvps_accepted = render partial: "event_dashboard/rsvp", collection: event_dashboard.acceptances, locals: { event: event, event_dashboard: event_dashboard, prefix: nil }
 

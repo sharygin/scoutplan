@@ -1,54 +1,97 @@
 # frozen_string_literal: true
 
 require "rails_helper"
+require "support/event_plan_helpers"
 
 describe EventJobMailer do
-  it "tells someone they're confirmed for a job, and by whom" do
-    event = FactoryBot.create(:event, :published, title: "Wreath Sale")
-    member = FactoryBot.create(:member, unit: event.unit)
-    organizer = FactoryBot.create(:member, :admin, unit: event.unit)
-    event.rsvps.create!(unit_membership: member, respondent: member, response: "accepted")
-    signup = event.event_jobs.create!(name: "Driver").signups.create!(unit_membership: member,
-      confirmed_at: Time.current, confirmed_by: organizer)
+  include EventPlanHelpers
 
-    mail = described_class.with(event_job_signup: signup, recipient: member).confirmation_email
-
-    expect(mail.to).to eq([member.email])
-    expect(mail.subject).to eq("[#{event.unit.name}] You're on as Driver for Wreath Sale")
-    expect(mail.html_part.body.to_s).to include("has confirmed you as <b>Driver</b> for this event")
-    expect(mail.text_part.body.to_s).to include("has confirmed you as Driver for this event")
+  def confirmation(names, released: [], by: jo)
+    described_class.with(event: event, recipient: pat, job_names: names, released: released, confirmed_by: by).confirmation_email
   end
 
-  it "tells a member they are no longer needed" do
-    event = FactoryBot.create(:event, :published, title: "Wreath Sale", starts_at: 5.days.from_now, ends_at: 5.days.from_now + 2.hours)
-    member = FactoryBot.create(:member, unit: event.unit)
+  def release(*jobs, to: pat)
+    described_class.with(event: event, recipient: to, released: jobs.map { |job| EventJobNotice.released(job) }).release_email
+  end
 
-    mail = described_class.with(event: event, job_names: %w[Driver Cashier], recipient: member).release_email
+  # What it says above the event, in both versions
+  def text(mail)
+    plain, html = mail.text_part.body.decoded, mail.html_part.body.decoded
+    first = plain.split("\n\n").first
+    expect(Nokogiri::HTML(html).at_css("p").text.squish).to eq(first)
+    first
+  end
 
-    expect(mail.to).to eq([member.email])
-    expect(mail.subject).to eq("[#{event.unit.name}] You're no longer needed as Driver and Cashier for Wreath Sale")
-    expect(mail.html_part.body.to_s).to include("no longer needed as <b>Driver and Cashier</b> for this event")
-    expect(mail.text_part.body.to_s).to include("no longer needed as Driver and Cashier for this event", "Wreath Sale")
+  it "confirms a job, and by whom" do
+    going(pat)
+    job("Driver", confirmed: pat)
+    mail = confirmation(["Driver"])
+
+    expect(mail.to).to eq([pat.email])
+    expect(mail.subject).to eq("[Troop 1234] You're on as Driver for Wreath Sale")
+    expect(text(mail)).to eq("Hi, Pat, Jo S. has confirmed you as Driver for this event. If you can no longer do it, please tell an organizer.")
+    expect(mail.html_part.body.decoded).to include("<b>Driver</b>")
+    expect(mail.text_part.body.decoded).to include("✓ Pat: Driver")
+  end
+
+  it "confirms several jobs in time slots at once" do
+    going(pat, morning, afternoon)
+    job("Cashier", morning, confirmed: pat)
+    job("Greeter", afternoon, confirmed: pat)
+    mail = confirmation(["Cashier (Morning)", "Greeter (Afternoon)"], by: nil)
+
+    expect(mail.subject).to eq("[Troop 1234] You're on as Cashier (Morning) and Greeter (Afternoon) for Wreath Sale")
+    expect(text(mail)).to eq("Hi, Pat, you're confirmed as Cashier (Morning) and Greeter (Afternoon) for this event. If you can no longer do them, please tell an organizer.")
+    expect(mail.text_part.body.decoded).to include("✓ Pat: Morning (Cashier), Afternoon (Greeter)")
+  end
+
+  it "says someone still going is off a job, and what stays the same" do
+    going(pat)
+    expect(text(release(job("Driver")))).to eq("Hi, Pat, you're no longer needed as Driver. Only that job has changed: you're still going to the event. If that's a surprise, please ask an organizer.")
+
+    expect(text(release(job("Cook"), job("Setup")))).to include("Only those jobs have changed")
+  end
+
+  it "says someone has moved from one job to another" do
+    going(pat, morning, afternoon)
+    job("Greeter", afternoon, confirmed: pat)
+    mail = confirmation(["Greeter (Afternoon)"], released: [EventJobNotice.released(job("Cashier", morning))])
+
+    expect(mail.subject).to eq("[Troop 1234] Your job for Wreath Sale has changed")
+    expect(text(mail)).to eq("Hi, Pat, you're now on as Greeter (Afternoon), and no longer needed as Cashier (Morning). You're still going to Morning and Afternoon. If that's a surprise, please ask an organizer.")
+  end
+
+  it "says why when an organizer took them out of the time slot, marked them not going, or cleared their RSVP" do
+    cashier = job("Cashier", morning)
+    rsvp = going(pat, afternoon)
+    expect(text(release(cashier))).to eq("Hi, Pat, an organizer has taken you off Morning, so you're no longer on as Cashier (Morning). You're still going to Afternoon. If that's a surprise, please ask an organizer.")
+
+    rsvp.update!(response: "declined")
+    mail = release(cashier)
+    expect(mail.subject).to eq("[Troop 1234] You're no longer going to Wreath Sale")
+    expect(text(mail)).to eq("Hi, Pat, an organizer has marked you as not going to this event, so you're no longer on as Cashier (Morning). If that's a surprise, please ask an organizer.")
+    expect(mail.html_part.body.decoded).to include("Change</a>")
+
+    rsvp.destroy!
+    expect(release(cashier).subject).to eq("[Troop 1234] Your RSVP for Wreath Sale was cleared")
   end
 
   it "gives organizers the same row of counts as other emails with event cards, and nobody else" do
-    event = FactoryBot.create(:event, :published, :requires_rsvp, starts_at: 5.days.from_now, ends_at: 5.days.from_now + 2.hours)
-    member, organizer = Array.new(2) { FactoryBot.create(:member, unit: event.unit) }
+    organizer = person("Olly")
     event.event_organizers.create!(unit_membership: organizer, assigned_by: organizer)
-    job = event.event_jobs.create!(name: "Driver", needed: 2)
-    mails = ->(recipient) {
-      event.rsvps.create!(unit_membership: recipient, respondent: recipient, response: "accepted")
-      signup = job.signups.create!(unit_membership: recipient)
-      [described_class.with(event_job_signup: signup, recipient: recipient).confirmation_email,
-        described_class.with(event: Event.find(event.id), job_names: ["Driver"], recipient: recipient).release_email]
-    }
+    driver = job("Driver", needed: 2)
+    [organizer, pat].each { |member| going(member) }
 
-    mails.call(organizer).each do |mail|
-      expect(mail.html_part.body.to_s).to include("still needed: 2 drivers", "Dashboard")
-      expect(mail.text_part.body.to_s).to match(/Organizer: 1 going · 0 declined · \d+ pending · still needed: 2 drivers/)
-    end
-    mails.call(member).each do |mail|
-      expect(mail.html_part.body.to_s + mail.text_part.body.to_s).not_to match(/still needed|Dashboard/)
-    end
+    mail = release(driver, to: organizer)
+    expect(mail.html_part.body.to_s).to include("still needed: 2 drivers", "Dashboard")
+    expect(mail.text_part.body.to_s).to match(/Organizer: 2 going · 0 declined · \d+ pending · still needed: 2 drivers/)
+
+    mail = release(driver)
+    expect(mail.html_part.body.to_s + mail.text_part.body.to_s).not_to match(/still needed|Dashboard/)
+  end
+
+  it "escapes names" do
+    going(pat)
+    expect(release(job("<i>Cook</i> & clean")).html_part.body.decoded).to include("<b>&lt;i&gt;Cook&lt;/i&gt; &amp; clean</b>")
   end
 end

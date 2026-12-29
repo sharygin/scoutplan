@@ -18,6 +18,7 @@ class EventRsvp < ApplicationRecord
   before_save :enforce_approval_policy
   after_commit :record_rsvp_activity
   after_save :leave_event_jobs, unless: :going?
+  after_save :leave_jobs_in_other_shifts, if: -> { going? && saved_change_to_event_shift_ids? }
   after_destroy :leave_event_jobs
 
   has_many :documents, as: :documentable, dependent: :destroy
@@ -157,8 +158,15 @@ class EventRsvp < ApplicationRecord
 
   # Only someone going can be on one of the event's jobs (#4).
   def leave_event_jobs
-    EventJobSignup.joins(:event_job)
-      .where(unit_membership_id: unit_membership_id, event_jobs: {event_id: event_id})
-      .destroy_all
+    event_job_signups.destroy_all
+  end
+
+  # Nor can anyone do a job in a time slot they aren't there for (#101).
+  def leave_jobs_in_other_shifts
+    event_job_signups.where.not(event_jobs: {event_shift_id: nil}).where.not(event_jobs: {event_shift_id: event_shift_ids}).destroy_all
+  end
+
+  def event_job_signups
+    EventJobSignup.joins(:event_job).where(unit_membership_id: unit_membership_id, event_jobs: {event_id: event_id})
   end
 end

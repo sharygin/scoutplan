@@ -1,0 +1,93 @@
+en:
+  # What each person is down for at an event, and what they're told when an organizer changes it (#101)
+  event_shifts:
+    noun: "time slot"
+    cancel:
+      title: "Cancel %{shift}?"
+      about: "The rest of the event stays on. When you save the event:"
+      keep_one: "who also picked %{others} keeps it."
+      keep_other: "who also picked %{others} keep it."
+      keep_several_one: "who also picked another keeps it."
+      keep_several_other: "who also picked another keep it."
+      pending_one: "who picked only %{shift} goes back to Pending, to answer again."
+      pending_other: "who picked only %{shift} go back to Pending, to answer again."
+      pending_closed_one: "who picked only %{shift} goes back to Pending. RSVPs are closed, so the email says to contact an organizer."
+      pending_closed_other: "who picked only %{shift} go back to Pending. RSVPs are closed, so the email says to contact an organizer."
+      people_one: "1 person"
+      people_other: "%{count} people"
+      jobs: "%{shift}'s jobs are cancelled too: %{jobs}."
+      notify: "Tell them what has changed, and the parents of any youth"
+      note: "Add a note (optional)"
+      keep: "Keep %{shift}"
+      cancel: "Cancel %{shift}"
+  event_plan:
+    the_event: "the event"
+    volunteered: "%{job}, volunteered"
+    no_answer: "no answer yet"
+    still_going: "still going to %{place}"
+    still_going_with_jobs: "still going to %{place}, and still on as %{jobs}"
+  event_job_mailer:
+    wording:
+      greeting: "Hi, %{name},"
+      question: "If that's a surprise, please ask an organizer."
+      confirmed:
+        subject: "[%{unit}] You're on as %{jobs} for %{event}"
+        body: "%{by} has confirmed you as %{confirmed} for this event."
+        body_alone: "you're confirmed as %{confirmed} for this event."
+        change:
+          one: "If you can no longer do it, please tell an organizer."
+          other: "If you can no longer do them, please tell an organizer."
+      changed:
+        subject:
+          one: "[%{unit}] Your job for %{event} has changed"
+          other: "[%{unit}] Your jobs for %{event} have changed"
+        body: "you're now on as %{confirmed}, and no longer needed as %{released}. You're %{still}."
+      released:
+        subject: "[%{unit}] You're no longer needed as %{jobs} for %{event}"
+        body:
+          one: "you're no longer needed as %{released}. Only that job has changed: you're %{still}."
+          other: "you're no longer needed as %{released}. Only those jobs have changed: you're %{still}."
+      left_shift:
+        subject: "[%{unit}] You're no longer on as %{jobs} for %{event}"
+        body: "an organizer has taken you off %{shifts}, so you're no longer on as %{released}. You're %{still}."
+      not_going:
+        subject: "[%{unit}] You're no longer going to %{event}"
+        body: "an organizer has marked you as <b>not going</b> to this event, so you're no longer on as %{released}."
+      cleared:
+        subject: "[%{unit}] Your RSVP for %{event} was cleared"
+        body: "an organizer has cleared your RSVP for this event, so you're no longer on as %{released}."
+  event_shift_mailer:
+    wording:
+      headline:
+        one: "%{event}: %{shifts} is cancelled, the rest is still on"
+        other: "%{event}: %{shifts} are cancelled, the rest is still on"
+      opening:
+        one: "Hi, %{name}, the %{shifts} %{noun} of this event is cancelled. The rest of the event is still on."
+        other: "Hi, %{name}, the %{shifts} %{noun} of this event are cancelled. The rest of the event is still on."
+      own:
+        still: "You're %{still}."
+        nothing_to_do: "There's nothing you need to do."
+        cancelled_jobs:
+          one: "Your job as %{jobs} is cancelled with it."
+          other: "Your jobs as %{jobs} are cancelled too."
+        other_jobs: "You're no longer on as %{jobs}."
+        only_ones:
+          one: "It was the only one you'd picked,"
+          other: "They were the only ones you'd picked,"
+        nothing_left: " so you're not down for anything now."
+        jobs_with_it:
+          one: " and your job as %{jobs} is cancelled too."
+          other: " and your jobs as %{jobs} are cancelled too."
+        jobs_lost: " so you're no longer on as %{jobs}."
+        answer_again: "Please answer again: pick another %{noun}, or send regrets."
+        ask_a_parent: "Please ask a parent to answer again for you."
+        closed: "RSVPs are closed, so please tell an organizer if you can come to another %{noun}."
+      family:
+        still: "<b>%{name}</b> is %{still}."
+        still_without_jobs: "<b>%{name}</b> is %{still}, but no longer on as %{jobs}."
+        had: "<b>%{name}</b> had picked only %{shifts}."
+        had_with_jobs: "<b>%{name}</b> had picked only %{shifts}, and was on as %{jobs}."
+        answer_again: "Please answer again for %{name}."
+        closed: "RSVPs are closed, so please tell an organizer if %{name} can come to another %{noun}."
+      note: "“%{note}”"
+      note_by: "“%{note}” – %{by}"

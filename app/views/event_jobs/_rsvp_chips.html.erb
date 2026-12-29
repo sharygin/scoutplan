@@ -1,32 +1,50 @@
 <%# Jobs on the RSVP sheet (#4): chips under someone marked going, like the time slots. Shown by
     the CSS below whenever an "accepted" input in this person's row is checked: the Going! button,
-    or on an event with time slots in the switch style, any slot switched on. %>
-<% jobs = event.event_jobs.includes(:signups).select { |job| job.open_to?(member) } %>
+    or on an event with time slots in the switch style, any slot switched on. Jobs for one time slot
+    show while it is picked (#101); rsvp-shifts keeps up with the picks. %>
+<% jobs = event.event_jobs.includes(:signups, :event_shift).select { |job| job.open_to?(member) } %>
+<% groups = jobs.group_by(&:event_shift).sort_by { |shift, _| shift&.id.to_i } %>
+<% picked = event.rsvps.find_by(unit_membership_id: member.id)&.event_shift_ids || [] %>
 <% if jobs.any? %>
-  <div class="rsvp-job-chips order-last ml-6 pb-2">
+  <div class="rsvp-job-chips order-last ml-6 pb-2" data-rsvp-jobs <%= "hidden" if groups.all? { |shift, _| shift && picked.exclude?(shift.id) } %>>
     <p class="text-xs font-semibold uppercase tracking-wider text-paper-500 mb-1"><%= t("event_jobs.rsvp.heading") %></p>
     <%= hidden_field_tag "event_jobs[#{member.id}][]", "", id: nil %>
-    <div class="flex flex-wrap gap-1.5 text-sm">
-      <% jobs.each do |job| %>
-        <% signup = job.signup_for(member) %>
-        <% if signup&.confirmed? %>
-          <span class="px-2 py-1 rounded border border-fuchsia-300 bg-fuchsia-50 text-fuchsia-800 font-medium">
-            <i class="fa-solid fa-check fa-fw text-xs"></i>
-            <%= t("event_jobs.rsvp.confirmed", name: job.name) %>
-          </span>
-        <% elsif signup.nil? && job.filled? %>
-          <span class="px-2 py-1 rounded border border-dashed border-paper-300 text-paper-400">
-            <%= t("event_jobs.rsvp.filled", name: job.name) %>
-          </span>
-        <% else %>
-          <%= label_tag "rsvp_job_#{member.id}_#{job.id}",
-                        class: "rsvp-job-chip cursor-pointer px-2 py-1 rounded border border-paper-300 text-paper-700 has-[input:checked]:border-lime-600 has-[input:checked]:bg-lime-50 has-[input:checked]:text-lime-800 has-[input:checked]:font-medium has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-brand-500" do %>
-            <%= check_box_tag "event_jobs[#{member.id}][]", job.id, signup.present?,
-                              id: "rsvp_job_#{member.id}_#{job.id}", class: "sr-only",
-                              disabled: !policy.create? %>
-            <i class="rsvp-job-check fa-solid fa-check fa-fw text-xs"></i>
-            <%= job.filled? ? t("event_jobs.rsvp.filled", name: job.name) : t("event_jobs.rsvp.needed", name: job.name, count: job.remaining) %>
+    <div class="space-y-1.5 text-sm">
+      <% groups.each do |shift, shift_jobs| %>
+        <div data-rsvp-jobs-shift="<%= shift&.id %>" <%= "hidden" if shift && picked.exclude?(shift.id) %>>
+          <% if groups.any?(&:first) %>
+            <p class="mb-1 text-paper-700"><%= shift ? shift.name : t("event_jobs.rsvp.whole_event") %></p>
           <% end %>
+          <div class="flex flex-wrap gap-1.5">
+            <% shift_jobs.each do |job| %>
+              <% signup = job.signup_for(member) %>
+              <% if signup&.confirmed? %>
+                <span class="px-2 py-1 rounded border border-fuchsia-300 bg-fuchsia-50 text-fuchsia-800 font-medium">
+                  <i class="fa-solid fa-check fa-fw text-xs"></i>
+                  <%= t("event_jobs.rsvp.confirmed", name: job.name) %>
+                </span>
+              <% elsif signup.nil? && job.filled? %>
+                <span class="px-2 py-1 rounded border border-dashed border-paper-300 text-paper-400">
+                  <%= t("event_jobs.rsvp.filled", name: job.name) %>
+                </span>
+              <% else %>
+                <%= label_tag "rsvp_job_#{member.id}_#{job.id}",
+                              class: "rsvp-job-chip cursor-pointer px-2 py-1 rounded border border-paper-300 text-paper-700 has-[input:checked]:border-lime-600 has-[input:checked]:bg-lime-50 has-[input:checked]:text-lime-800 has-[input:checked]:font-medium has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-brand-500" do %>
+                  <%= check_box_tag "event_jobs[#{member.id}][]", job.id, signup.present?,
+                                    id: "rsvp_job_#{member.id}_#{job.id}", class: "sr-only",
+                                    disabled: !policy.create? %>
+                  <i class="rsvp-job-check fa-solid fa-check fa-fw text-xs"></i>
+                  <%= job.filled? ? t("event_jobs.rsvp.filled", name: job.name) : t("event_jobs.rsvp.needed", name: job.name, count: job.remaining) %>
+                <% end %>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+        <% confirmed = shift ? shift_jobs.select { |job| job.signup_for(member)&.confirmed? }.map(&:name) : [] %>
+        <% if confirmed.any? %>
+          <p class="text-xs text-amber-700" data-rsvp-leaving-shift="<%= shift.id %>" hidden>
+            <i class="fa-solid fa-triangle-exclamation mr-1"></i><%= t("event_jobs.rsvp.leaving", name: member.display_first_name, jobs: confirmed.to_sentence, shift: shift.name, count: confirmed.size) %>
+          </p>
         <% end %>
       <% end %>
     </div>

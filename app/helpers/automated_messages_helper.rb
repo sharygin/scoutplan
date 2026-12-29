@@ -8,6 +8,7 @@ module AutomatedMessagesHelper
     event_reminders: "fa-hand-point-ribbon",
     rsvp_approval: "fa-user-check",
     event_cancelled: "fa-calendar-xmark",
+    shift_cancelled: "fa-clock",
     job: "fa-hand",
     organizer: "fa-clipboard-user",
     message: "fa-envelope",

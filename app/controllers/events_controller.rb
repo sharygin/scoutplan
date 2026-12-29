@@ -218,8 +218,10 @@ class EventsController < UnitContextController
   def update
     authorize @event
     @event.current_member = current_member
-    series_update = EventSeriesUpdate.new(@event, other_events_to_update) if %w[later all].include?(params[:series_scope])
+    series_update = EventSeriesUpdate.new(@event, other_events_to_update, plan: plan_options) if %w[later all].include?(params[:series_scope])
+    plan_update = EventPlanUpdate.new(@event, **plan_options)
     @event.update!(event_params)
+    plan_update.apply!
     @event.cover_photo.purge if params[:remove_cover_photo] == "1"
     series_update&.apply!
     added = add_weeks_to_series
@@ -236,6 +238,12 @@ class EventsController < UnitContextController
   def other_events_to_update
     others = (params[:series_scope] == "all") ? @event.others_in_series : @event.later_in_series
     others.select { |event| EventPolicy.new(current_member, event).edit? }
+  end
+
+  # What the organizer chose on cancelling a time slot (#101)
+  def plan_options
+    chosen = params.fetch(:shift_cancellation, {}).permit(:notify, :note)
+    {by: current_member, notify: chosen[:notify] != "0", note: chosen[:note]}
   end
 
   def add_weeks_to_series
@@ -440,8 +448,8 @@ class EventsController < UnitContextController
                                       event_organizer_unit_membership_ids: [],
                                       event_locations_attributes: [:id, :location_type, :location_id, :event_id, :url, :_destroy],
                                       event_organizers_attributes: [:unit_membership_id],
-                                      event_shifts_attributes: [:id, :name, :_destroy],
-                                      event_jobs_attributes: [:id, :name, :needed, :audience, :position, :_destroy])
+                                      event_shifts_attributes: [:id, :key, :name, :_destroy],
+                                      event_jobs_attributes: [:id, :shift_key, :name, :needed, :audience, :position, :_destroy])
 
     p[:packing_list_ids] = p[:packing_list_ids].reject(&:blank?) if p[:packing_list_ids].present?
     p[:starts_at] = Date.parse(p[:starts_at_date]).in_time_zone(current_unit.time_zone) if p[:all_day] == "true"

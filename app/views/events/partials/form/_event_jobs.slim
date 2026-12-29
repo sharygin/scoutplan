@@ -1,8 +1,9 @@
 / Jobs the event needs filled (#4). Each is a chip; adding or editing one opens the dialog
 / below, and the chips carry the nested attributes the event form sends.
 - labels = { label: t("event_jobs.form.label"), new: t("event_jobs.form.new"), edit: t("event_jobs.form.edit"),
-            adults: t("event_jobs.audience_note.adults"), youth: t("event_jobs.audience_note.youth") }
-section.pt-4.border-t.mt-4(data-controller="event-jobs" data-event-jobs-labels-value=labels.to_json)
+            adults: t("event_jobs.audience_note.adults"), youth: t("event_jobs.audience_note.youth"),
+            told: t("event_jobs.form.told") }
+section.pt-4.border-t.mt-4(data-controller="event-jobs" data-event-jobs-labels-value=labels.to_json data-action="event-shift:changed@window->event-jobs#followShifts")
   h4.font-medium = t("event_jobs.form.heading")
   p.mt-1.text-xs.text-stone-600
     = t("event_jobs.form.hint")
@@ -10,11 +11,18 @@ section.pt-4.border-t.mt-4(data-controller="event-jobs" data-event-jobs-labels-v
     span.text-red-600 = t("event_jobs.form.approval")
 
   ul.text-sm.mt-3(data-event-jobs-target="list")
-    - event.event_jobs.each_with_index do |job, index|
-      = render partial: "event_jobs/form_item", locals: { event_job: job, index: index }
+    - index = 0
+    - event_job_chips(event.event_jobs.includes(:event_shift, signups: :unit_membership)).each do |jobs|
+      = render partial: "event_jobs/form_item", locals: { jobs: jobs, index: index }
+      - index += jobs.size
+
+  / Who will be told that they are off a job, once one is removed (#101)
+  .mt-2.text-xs.text-amber-700.space-y-1(data-event-jobs-target="told")
 
   template(data-event-jobs-target="template")
-    = render partial: "event_jobs/form_item", locals: { event_job: EventJob.new(name: "", needed: 1), index: "NEW_JOB" }
+    = render partial: "event_jobs/form_item", locals: { jobs: [], index: 0 }
+  template(data-event-jobs-target="rowTemplate")
+    = render partial: "event_jobs/form_row", locals: { job: EventJob.new(name: "", needed: 1), index: "NEW_JOB" }
 
   = button_tag class: "group mt-2", type: "button", data: { action: "event-jobs#add" } do
     i.fa-layers.fa-fw.mr-1
@@ -44,6 +52,16 @@ section.pt-4.border-t.mt-4(data-controller="event-jobs" data-event-jobs-labels-v
           select#event_job_dialog_audience.block.w-full.rounded.border.border-stone-300.text-sm(data-event-jobs-target="audienceInput")
             - EventJob::AUDIENCES.each do |audience|
               option(value=audience) = t("event_jobs.audience.#{audience}")
+
+      / Only on an event with time slots; the controller lists those on the form now
+      fieldset(hidden data-event-jobs-target="shifts")
+        legend.mb-1(data-event-jobs-target="shiftsName")
+        .space-y-1.5(data-event-jobs-target="shiftList")
+        p.mt-1.5.text-xs.text-stone-600 = t("event_jobs.form.shifts_hint")
+      template(data-event-jobs-target="shiftTemplate")
+        label.flex.items-center.gap-2.w-fit.cursor-pointer
+          input.rounded.border-stone-400.text-brand-500(type="checkbox" data-action="keydown.enter->event-jobs#save:prevent")
+          span
 
       .flex.justify-end.gap-2.pt-1
         = button_tag t("global.cancel", default: "Cancel"), type: "button", class: "px-4 py-2 rounded font-medium text-stone-700 hover:bg-stone-100", data: { action: "event-jobs#cancel" }

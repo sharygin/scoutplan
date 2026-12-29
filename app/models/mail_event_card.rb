@@ -5,10 +5,12 @@ class MailEventCard
 
   # +tally+: whether to show the row of RSVP counts. Left out, organizers of the event and members
   # with "Show RSVP counts for all events in messages" on see it.
-  def initialize(event, member, tally: nil)
+  # +released+: labels of jobs the email says the member is no longer needed for
+  def initialize(event, member, tally: nil, released: [])
     @event = event
     @member = member
     @tally = tally
+    @released = released
   end
 
   # Always in the unit's time zone, whichever zone the event was loaded in
@@ -50,6 +52,14 @@ class MailEventCard
 
   def family_rsvp
     @family_rsvp ||= FamilyRsvp.new(member, event)
+  end
+
+  # {member id => their time slots and jobs, or nil}, for the family's row; empty when nobody has any
+  def plans
+    return {} unless event.shifts? || event.jobs?
+
+    plans = family_rsvp.shown_members.to_h { |person| [person.id, EventPlan.new(event, person.id).summary(released: (person.id == member.id) ? @released : [])] }
+    plans.values.any? ? plans : {}
   end
 
   # :respond, :complete or :change, or nil when this member can't answer now

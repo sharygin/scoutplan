@@ -1,7 +1,7 @@
 class EventShiftsController < ApplicationController
   def create
-    @event_shift = EventShift.new(event_shift_params)
     @event_shift_counter = params[:event_shift_counter].to_i
+    @event_shift = EventShift.new(event_shift_params.merge(key: "new#{@event_shift_counter}"))
   end
 
   private

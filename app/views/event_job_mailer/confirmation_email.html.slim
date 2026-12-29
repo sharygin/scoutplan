@@ -1,8 +1,0 @@
-p(style=mail_p_style)
-  - if (by = @signup.confirmed_by).present?
-    = t(".body_by_html", name: @user.display_first_name, by: by.short_display_name, job: @job.name)
-  - else
-    = t(".body_html", name: @user.display_first_name, job: @job.name)
-  = " #{t(".change")}"
-
-= render "mailer_components/event_card", card: @card, actions: false

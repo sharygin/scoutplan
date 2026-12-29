@@ -53,7 +53,7 @@ class EventDashboard::Changes
     jobs.select! { |(job_id, member_id), state| apply_job(job_id, member_id, state, notify) }
     after = answers
     @moved_ids = (before.keys | after.keys).reject { |id| before[id] == after[id] }
-    release(confirmed_before - confirmed_jobs, notify)
+    tell_of_jobs(confirmed_before, confirmed_jobs, notify)
   end
 
   def count
@@ -104,23 +104,23 @@ class EventDashboard::Changes
     EventJobSignup.confirmed.joins(:event_job).where(event_jobs: {event_id: event.id}).pluck(:event_job_id, :unit_membership_id)
   end
 
-  # Tell those who were confirmed for a job and no longer are, whether they were un-confirmed or
+  # Tell those now confirmed for a job, and those who no longer are, whether they were un-confirmed or
   # moved out of Going: one email each, once the changes are kept. After the event has started, this
-  # is a record of who came, and there is nothing to tell.
-  def release(lost, notify)
-    return if event.started?
+  # is a record of who came, and nobody needs to hear that they were taken off.
+  def tell_of_jobs(before, after, notify)
+    gained, lost = (after - before).group_by(&:last), (before - after).group_by(&:last)
+    lost = {} if event.started?
+    jobs = event.event_jobs.includes(:event_shift).index_by(&:id)
 
-    lost.group_by(&:last).each do |member_id, pairs|
+    (gained.keys | lost.keys).each do |member_id|
       member = member(member_id)
-      next if member.user == by.user || !member.contactable_via?(:email)
+      next unless EventJobNotice.for?(member, by: by)
 
       @told << member
       next unless notify
 
-      names = event.event_jobs.where(id: pairs.map(&:first)).map(&:name)
-      ActiveRecord.after_all_transactions_commit do
-        EventJobReleaseNotifier.with(event: event, job_names: names).deliver_later(member)
-      end
+      confirmed, released = [gained, lost].map { |pairs| pairs.fetch(member_id, []).map { |job_id, _| jobs.fetch(job_id) }.sort_by(&:position) }
+      EventJobNotice.deliver(event, member, by: by, confirmed: confirmed, released: released.map { |job| EventJobNotice.released(job) })
     end
   end
 
@@ -162,19 +162,17 @@ class EventDashboard::Changes
       signup.unconfirm!
       return true
     end
-    return false if signup.confirmed? || !job.open_to?(member) || !going_or_marked_going?(member, notify)
+    return false if signup.confirmed? || !job.open_to?(member) || !there_or_marked_going?(job, member, notify)
 
-    signup.confirmation_declined = !notify
     signup.confirm!(by)
-    @told << member if signup.tells_member? && member.contactable_via?(:email)
     true
   end
 
   # Someone who hasn't answered is marked going. Someone who said Regrets has to be moved first, and
   # going to an event with time slots means picking some, so there an answer has to come first too.
-  def going_or_marked_going?(member, notify)
+  def there_or_marked_going?(job, member, notify)
     rsvp = event.rsvps.find_by(unit_membership: member)
-    return rsvp.going? if rsvp
+    return job.during?(rsvp) if rsvp
     return false if event.shifts? || !member.status_active?
 
     save_answer(event.rsvps.new(unit_membership: member), "accepted", notify)

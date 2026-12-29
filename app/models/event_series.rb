@@ -46,8 +46,11 @@ class EventSeries
         token: Event.generate_unique_secure_token, uuid: SecureRandom.uuid, rsvps_updated_at: nil,
         description: event.description.body, tag_list: event.tag_list
       )
-      event.event_shifts.each { |shift| copy.event_shifts.build(name: shift.name) }
-      event.event_jobs.each { |job| copy.event_jobs.build(job.slice(:name, :needed, :audience, :position)) }
+      shifts = event.event_shifts.map { |shift| [shift, copy.event_shifts.build(name: shift.name)] }
+      event.event_jobs.each do |job|
+        _, shift = shifts.find { |original, _| original == job.event_shift }
+        copy.event_jobs.build(**job.slice(:name, :needed, :audience, :position).symbolize_keys, event_shift: shift)
+      end
       copy.cover_photo = event.cover_photo.blob if event.cover_photo.attached? && event.cover_photo.blob.persisted?
       copy.save!
       copy_organizers(event, copy)

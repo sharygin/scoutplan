@@ -1,30 +1,26 @@
 class EventJobMailer < ScoutplanMailer
   layout "basic_mailer"
 
+  # To someone confirmed for one or more jobs, who may be off others
   def confirmation_email
-    @signup = params[:event_job_signup]
-    @job = @signup.event_job
-    @event = @job.event
-    @unit = @event.unit
-    @recipient = params[:recipient]
-    @member = @signup.unit_membership
-    @user = @member.user
-    @card = MailEventCard.new(@event, @member)
-
-    mail(to: @user.email, from: unit_from_address_with_name, reply_to: @event.email,
-      subject: t(".subject", unit: @unit.name, job: @job.name, event: @event.title))
+    job_mail(confirmed: params[:job_names], released: params[:released] || [], by: params[:confirmed_by])
   end
 
   # To someone who was confirmed for a job and no longer is (#29)
   def release_email
+    job_mail(released: params[:released])
+  end
+
+  private
+
+  def job_mail(released:, **changes)
     @event = params[:event]
     @unit = @event.unit
     @recipient = @member = params[:recipient]
-    @user = @member.user
-    @jobs = params[:job_names].to_sentence
-    @card = MailEventCard.new(@event, @member)
+    @wording = EventJobWording.new(@event, @member, released: released, **changes)
+    @card = MailEventCard.new(@event, @member, released: released.map { |job| job.with_indifferent_access[:label] })
 
-    mail(to: @user.email, from: unit_from_address_with_name, reply_to: @event.email,
-      subject: t(".subject", unit: @unit.name, job: @jobs, event: @event.title))
+    mail(to: @member.email, from: unit_from_address_with_name, reply_to: @event.email,
+      subject: @wording.subject, template_name: "job_mail")
   end
 end

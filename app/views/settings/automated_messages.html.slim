@@ -4,7 +4,7 @@
 - on = {digest: communication.digest == "true", rsvp_nag: communication.rsvp_nag == "true",
         rsvp_last_call: current_unit.rsvp_last_calls?, rsvp_confirmation: current_unit.rsvp_confirmations?,
         event_reminders: communication.event_reminders == "true"}
-- also_sent = %i[rsvp_approval event_cancelled job organizer message sign_in]
+- also_sent = %i[rsvp_approval event_cancelled shift_cancelled job organizer message sign_in]
 - also_sent.delete(:message) unless Flipper.enabled?(:messages, current_member)
 - policies = link_to(t("settings.titles.policies"), unit_setting_path(current_unit, category: "policies"), class: "underline text-brand-600 dark:text-brand-400", data: {turbo_action: "advance"})
 

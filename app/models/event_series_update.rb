@@ -16,9 +16,11 @@ class EventSeriesUpdate
   # The events that were updated, and those that kept something of their own
   attr_reader :updated, :kept
 
-  def initialize(event, other_events)
+  # plan: what to pass to EventPlanUpdate for the people going to the other events
+  def initialize(event, other_events, plan: {by: nil})
     @event = event
     @other_events = other_events.to_a
+    @plan = plan
     @before = snapshot(event)
     @updated = []
     @kept = []
@@ -36,7 +38,7 @@ class EventSeriesUpdate
     {details: details(event), photo: event.cover_photo.blob&.checksum, schedule: schedule(event), locations: locations(event),
      organizers: event.event_organizers.reload.map(&:unit_membership_id),
      shifts: event.event_shifts.reload.to_h { |shift| [shift.id, shift.slice(:name)] },
-     jobs: event.event_jobs.reload.to_h { |job| [job.id, job.slice(:name, :needed, :audience)] }}
+     jobs: event.event_jobs.reload.to_h { |job| [job.id, job.slice(:name, :needed, :audience, :event_shift_id)] }}
   end
 
   def details(event)
@@ -71,6 +73,7 @@ class EventSeriesUpdate
   def carry_over(other)
     @own_details = false
     @touched = false
+    plan_update = EventPlanUpdate.new(other, **@plan)
     Event.transaction do
       changes = changed_details(other).merge(moved_dates(other))
       @touched = changes.any?
@@ -78,9 +81,9 @@ class EventSeriesUpdate
       carry_over_cover_photo(other)
       carry_over_locations(other)
       carry_over_organizers(other)
-      carry_over_items(:shifts, other.event_shifts)
-      carry_over_items(:jobs, other.event_jobs)
+      carry_over_shifts_and_jobs(other)
     end
+    plan_update.apply!
     @updated << other if @touched
     @kept << other if @own_details
   rescue ActiveRecord::RecordInvalid # its own dates don't fit with the new ones
@@ -164,24 +167,55 @@ class EventSeriesUpdate
     @touched ||= gone.any? || added.any?
   end
 
-  # Time slots and jobs: each one added, changed or removed is matched to the other event's by what
-  # it was before the edit
-  def carry_over_items(kind, own)
-    before, after = @before[kind], @after[kind]
-    (before.keys | after.keys).each do |id|
-      next if before[id] == after[id]
+  # Each time slot and job added, changed or removed is matched to the other event's by what it was
+  # before the edit. Removed ones go last, as a time slot takes the jobs it still has with it.
+  def carry_over_shifts_and_jobs(other)
+    @own_shifts = @before[:shifts].transform_values { |shift| other.event_shifts.find_by(shift) }
+    own_jobs = @before[:jobs].transform_values { |job| find_job(other, job) }
 
-      match = before[id] && own.find_by(before[id])
-      if before[id].nil?
-        next if own.exists?(name: after[id][:name])
-
-        own.create!(after[id])
-      elsif match.nil?
-        next @own_details = true
-      else
-        after[id] ? match.update!(after[id]) : match.destroy!
-      end
-      @touched = true
+    removed = carry_over_items(:shifts, @own_shifts) do |id, shift|
+      @own_shifts[id] = other.event_shifts.find_by(shift) || add(other.event_shifts, shift)
     end
+    removed += carry_over_items(:jobs, own_jobs) do |_id, job|
+      next @own_details = true unless shift_known?(job)
+
+      add(other.event_jobs, in_own_shift(job)) unless other.event_jobs.exists?(in_own_shift(job).slice(:name, :event_shift_id))
+    end
+    removed.each(&:destroy!)
+  end
+
+  # Changes the matches, yields what was added, and returns those to remove
+  def carry_over_items(kind, matches)
+    before, after = @before[kind], @after[kind]
+    (before.keys | after.keys).filter_map do |id|
+      next if before[id] == after[id]
+      next yield(id, after[id]) && nil if before[id].nil?
+
+      match = matches[id]
+      next (@own_details = true) && nil if match.nil? || (after[id] && !shift_known?(after[id]))
+
+      @touched = true
+      next match if after[id].nil?
+
+      match.update!(in_own_shift(after[id])) && nil
+    end
+  end
+
+  def add(own, details)
+    @touched = true
+    own.create!(details)
+  end
+
+  def find_job(other, job)
+    other.event_jobs.find_by(in_own_shift(job)) if shift_known?(job)
+  end
+
+  # Whether the other event has the time slot a job is for
+  def shift_known?(details)
+    details[:event_shift_id].nil? || @own_shifts[details[:event_shift_id]].present?
+  end
+
+  def in_own_shift(details)
+    details[:event_shift_id] ? details.merge(event_shift_id: @own_shifts[details[:event_shift_id]].id) : details
   end
 end

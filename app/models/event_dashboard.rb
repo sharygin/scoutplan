@@ -93,10 +93,18 @@ class EventDashboard
     [jobs.sum { |job| [job.confirmed_count, job.needed].min }, jobs.sum(&:needed)]
   end
 
-  def job_signups_for(member)
-    @job_signups ||= EventJobSignup.joins(:event_job).includes(:event_job).where(event_jobs: {event_id: event.id})
+  # Under a time slot, without those for another one
+  def job_signups_for(member, shift: nil)
+    @job_signups ||= EventJobSignup.joins(:event_job).includes(event_job: :event_shift).where(event_jobs: {event_id: event.id})
       .order("event_jobs.id").group_by(&:unit_membership_id)
-    @job_signups.fetch(member.id, [])
+    signups = @job_signups.fetch(member.id, [])
+    shift ? signups.select { |signup| [nil, shift.id].include?(signup.event_job.event_shift_id) } : signups
+  end
+
+  # [time slot, its jobs] pairs, starting with those for the whole event, under nil
+  def job_groups
+    jobs = event.event_jobs.includes(:event_shift, signups: {unit_membership: :user}).group_by(&:event_shift_id)
+    [nil, *event.event_shifts].filter_map { |shift| [shift, jobs[shift&.id]] if jobs.key?(shift&.id) }
   end
 
   def moved?(member)

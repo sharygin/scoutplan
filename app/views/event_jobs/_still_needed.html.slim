@@ -3,7 +3,7 @@
 - jobs = event.unfilled_jobs
 - unless jobs.empty? || event.past?
   - organizer = policy(event).organize?
-  - list = jobs.map { |job| organizer ? "#{job.remaining_phrase} (#{t("event_jobs.show.volunteered_count", count: job.volunteered_count)})" : job.remaining_phrase }
+  - list = jobs.map { |job| job.remaining_phrase(note: (t("event_jobs.show.volunteered_count", count: job.volunteered_count) if organizer)) }
   .mb-3.p-3.rounded.border.border-amber-200.bg-amber-50.text-amber-900.text-sm
     i.fa-solid.fa-hand.mr-2
     = t("event_jobs.show.still_needed", jobs: list.to_sentence)

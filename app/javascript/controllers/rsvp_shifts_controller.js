@@ -27,7 +27,22 @@ export default class extends Controller {
 
       boxes[0]?.setCustomValidity(missing ? message.textContent.trim() : "")
       if (!missing) message.classList.add("hidden")
+
+      this.showJobs(item, boxes.filter((box) => box.checked).map((box) => box.value))
     })
+  }
+
+  // Jobs for a time slot show while it is picked, and a warning in their place when leaving it gives up
+  // a job an organizer has confirmed (#101)
+  showJobs(item, picked) {
+    const jobs = item.querySelector("[data-rsvp-jobs]")
+    if (!jobs) return
+
+    const rows = [...jobs.querySelectorAll("[data-rsvp-jobs-shift]")]
+    const warnings = [...jobs.querySelectorAll("[data-rsvp-leaving-shift]")]
+    rows.forEach((row) => { row.hidden = row.dataset.rsvpJobsShift !== "" && !picked.includes(row.dataset.rsvpJobsShift) })
+    warnings.forEach((warning) => { warning.hidden = picked.includes(warning.dataset.rsvpLeavingShift) })
+    jobs.hidden = [...rows, ...warnings].every((element) => element.hidden)
   }
 
   showMessage = (event) => {
