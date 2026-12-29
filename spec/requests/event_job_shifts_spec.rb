@@ -191,10 +191,18 @@ describe "jobs for time slots", type: :request do
       get unit_event_path(unit, event)
       expect(html.text.squish).to include("1 cashier (Morning)").or include("Cashier (Morning)")
 
-      event.rsvps.find_by(unit_membership: dana).update_columns(event_shift_ids: [0, afternoon.id])
-      as(dana)
-      get unit_event_path(unit, event)
-      expect(response).to have_http_status(:ok)
+      # as events edited before #101 have it, or with nothing saved at all
+      [[0, afternoon.id], [0], nil].each do |picks|
+        event.rsvps.find_by(unit_membership: dana).update_columns(event_shift_ids: picks)
+        {dana => [unit_event_path(unit, event), new_unit_event_family_rsvp_path(unit, event)],
+         jo => [dashboard_unit_event_path(unit, event), edit_unit_event_path(unit, event)]}.each do |member, paths|
+          paths.each do |path|
+            as(member)
+            get path
+            expect(response).to have_http_status(:ok)
+          end
+        end
+      end
     end
   end
 end

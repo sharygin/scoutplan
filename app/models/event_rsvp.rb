@@ -90,6 +90,11 @@ class EventRsvp < ApplicationRecord
     !done?
   end
 
+  # The column allows null, which means the same as none
+  def event_shift_ids
+    super || []
+  end
+
   ### payment methods
   def cost
     return 0 unless accepted? || accepted_pending?
