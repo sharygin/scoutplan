@@ -36,7 +36,12 @@ class User < ApplicationRecord
   end
 
   def self.from_omniauth(auth)
-    where(email: auth.info.email).first
+    with_email(auth.info.email)
+  end
+
+  # Addresses are stored in lower case without spaces, so look them up like that, as Devise does
+  def self.with_email(email)
+    find_for_database_authentication(email: email)
   end
 
   def family

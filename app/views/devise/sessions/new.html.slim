@@ -27,7 +27,7 @@
 
       .mb-0
         = f.label :email, "Your email address", class: "block font-bold mb-1"
-        = f.email_field :email, autofocus: true, autocomplete: "email",
+        = f.email_field :email, autofocus: true, autocomplete: "username",
                         class: "w-full bg-white border border-paper-400 rounded px-3 py-2 placeholder-stone-400",
                         placeholder: "name@email.com"
 
@@ -71,6 +71,9 @@ javascript:
       document.querySelector("#user_password").value = "";
     }
   }
+
+  // Back here after a wrong password, to try it again
+  document.body.classList.toggle("showing-password", #{params.dig(:user, :password).present?});
 
   document.querySelector("#user_password").form.addEventListener("submit", clearUnusedPassword);
 

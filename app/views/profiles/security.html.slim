@@ -20,14 +20,17 @@
                 builder: ApplicationFormBuilder do |f|
 
       .flex.flex-col.gap-3
+        / Tells the browser which account to save the new password for
+        = text_field_tag nil, @member.display_email, id: nil, autocomplete: "username", readonly: true, hidden: true if @member.display_email.present?
+
         = f.fields_for :user, @member.user do |uf|
           div
             = uf.label :password, class: "block font-bold mb-1"
-            = uf.password_field :password, autofocus: true, class: "block w-full rounded border-paper-400 dark:bg-stone-800 dark:border-stone-500"
+            = uf.password_field :password, autofocus: true, autocomplete: "new-password", class: "block w-full rounded border-paper-400 dark:bg-stone-800 dark:border-stone-500"
 
           div
             = uf.label :password_confirmation, class: "block font-bold mb-1"
-            = uf.password_field :password_confirmation, class: "block w-full rounded border-paper-400 dark:bg-stone-800 dark:border-stone-500"
+            = uf.password_field :password_confirmation, autocomplete: "new-password", class: "block w-full rounded border-paper-400 dark:bg-stone-800 dark:border-stone-500"
 
         footer.py-2
           - if @member.errors.any?
