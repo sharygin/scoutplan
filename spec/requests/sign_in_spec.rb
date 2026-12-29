@@ -66,6 +66,22 @@ RSpec.describe "Signing in", type: :request do
       expect(response).to redirect_to(root_path)
     end
 
+    # Safari before 16.4 doesn't say where a request comes from (Sec-Fetch-Site), so the token in the
+    # form is checked instead. The tests otherwise run without this check.
+    it "goes to Google from old browsers too, but not from another site's form" do
+      OmniAuth.config.test_mode = false
+      ActionController::Base.config.allow_forgery_protection = true
+      get new_user_session_path
+      token = Nokogiri::HTML(response.body).at_css("form[action*=google] input[name=authenticity_token]")["value"]
+
+      post user_google_oauth2_omniauth_authorize_path, params: {authenticity_token: token}
+      expect(response.location).to start_with("https://accounts.google.com/")
+      post user_google_oauth2_omniauth_authorize_path, params: {authenticity_token: "forged"}
+      expect(response).to have_http_status(422)
+    ensure
+      ActionController::Base.config.allow_forgery_protection = false
+    end
+
     it "turns away an address nobody has" do
       google_as("someone@example.com")
       expect(response).to redirect_to(new_user_session_path)
