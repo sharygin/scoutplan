@@ -41,6 +41,13 @@ RSpec.describe "Signing in", type: :request do
     expect(response).to redirect_to(root_path)
   end
 
+  it "has the browser save a new password for the address it goes with" do
+    login_as(user, scope: :user)
+    member = user.unit_memberships.first
+    get security_unit_member_path(member.unit, member)
+    expect(Nokogiri::HTML(response.body).at_css("form input[autocomplete=username]")["value"]).to eq("jo@example.com")
+  end
+
   describe "with Google" do
     around do |example|
       OmniAuth.config.test_mode = true
