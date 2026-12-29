@@ -163,8 +163,23 @@ describe "event jobs", type: :request do
 
       driver_row = section.at_css("##{ActionView::RecordIdentifier.dom_id(driver)}")
       expect(driver_row.text.squish).to include("0 of 2 confirmed · 1 volunteered", volunteer.display_name, "Confirm")
-      expect(driver_row.css("select option").map(&:text)).to include(parent.display_name)
-      expect(driver_row.css("select option").map(&:text)).not_to include(volunteer.display_name)
+      choices = driver_row.css("label").to_h { |label| [label.at_css("span").text, label.text.squish] }
+      expect(choices[parent.display_name]).to eq(parent.display_name)
+      expect(choices[volunteer.display_name]).to end_with("volunteered")
+    end
+
+    it "says who has another job, and whose own RSVP waits for a parent" do
+      youth = FactoryBot.create(:member, unit: unit, member_type: "youth", allow_youth_rsvps: true)
+      unit.update!(allow_youth_rsvps: true)
+      event.update!(allow_youth_rsvps: true)
+      FactoryBot.create(:member_relationship, parent_unit_membership: parent, child_unit_membership: youth)
+      going(youth)
+      driver.signups.create!(unit_membership: youth, confirmed_at: Time.current)
+      as(admin)
+      get dashboard_unit_event_path(unit, event)
+
+      choice = Nokogiri::HTML(response.body).css("#event_job_#{cashier.id} label").find { |label| label.text.include?(youth.display_name) }
+      expect(choice.css("span").map { |span| span.text.squish }).to eq([youth.display_name, "already on Driver", "waiting for a parent's approval"])
     end
 
     it "confirms a volunteer and tells them" do
@@ -201,7 +216,10 @@ describe "event jobs", type: :request do
       as(admin)
       get dashboard_unit_event_path(unit, event)
       html = Nokogiri::HTML(response.body)
-      names = ->(job) { html.css("##{ActionView::RecordIdentifier.dom_id(job)} optgroup[label^='No answer yet'] option").map(&:text) }
+      names = ->(job) do
+        group = html.css("##{ActionView::RecordIdentifier.dom_id(job)} fieldset").find { |fieldset| fieldset.at_css("legend").text.start_with?("No answer yet") }
+        group.css("label > span:first-of-type").map(&:text)
+      end
 
       expect(names.call(driver)).to include(parent.display_name, youth.display_name)
       expect(names.call(cashier)).to include(parent.display_name)

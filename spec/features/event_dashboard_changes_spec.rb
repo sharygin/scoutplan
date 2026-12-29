@@ -63,17 +63,24 @@ describe "moving names on the event dashboard", type: :feature, js: true do
     expect(page).to have_current_path(unit_event_path(unit, event))
   end
 
-  it "assigns a job once saved" do
+  it "assigns the people checked once saved, in a list that stays open" do
     find("label[for=dashboard_jobs]").click unless page.has_css?("#event_jobs_dashboard", wait: 0)
-    find("#event_jobs_dashboard label", text: "Assign").click
-    find("#event_jobs_dashboard select").select("Eli Alvarez")
-    click_button "Assign"
+    expect(page).to have_no_field("Eli Alvarez")
+    find("button[aria-label='Assign someone to Driver']").click
+    check "Eli Alvarez"
+    check "Jo Alvarez"
+    expect(page).to have_text("2 unsaved changes")
+    uncheck "Jo Alvarez"
     expect(page).to have_text("1 unsaved change")
+    expect(page).to have_checked_field("Eli Alvarez")
+    expect(page).to have_unchecked_field("Jo Alvarez")
     expect(EventJobSignup.count).to eq(0)
 
     click_button "Save changes"
     expect(page).to have_no_text("unsaved change")
     expect(EventJobSignup.confirmed.map(&:unit_membership)).to eq([eli])
+    find("button[aria-label='Assign someone to Driver']").click
+    expect(page).to have_no_field("Eli Alvarez")
   end
 
   it "keeps them when a family's RSVPs are saved on top" do

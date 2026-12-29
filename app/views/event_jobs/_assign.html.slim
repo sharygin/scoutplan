@@ -1,21 +1,40 @@
-/ Assign, under a job on the dashboard: anyone who fits the job, volunteered or not. Someone who
-/ hasn't answered is marked going too. locals: event, job, going, unanswered
-- groups = [["going", going], ["unanswered", unanswered]].filter_map do |key, members|
-  - fits = members.select { |member| job.open_to?(member) && job.signup_for(member).nil? }.sort_by(&:display_name)
-  - [t("event_jobs.dashboard.assign_#{key}"), fits.map { |member| [member.display_name, member.id] }] if fits.any?
+/ Assign, beside a job's people on the dashboard: opens a list of everyone who fits the job, with a box
+/ to check for each person on it. Someone who hasn't answered is marked going too. dashboard-changes
+/ opens the list, and keeps it open as each check redraws the dashboard.
+/ locals: event, job, jobs (all of the event's), going (their RSVPs), unanswered (members)
+- groups = [["going", going.map(&:unit_membership)], ["unanswered", unanswered]].filter_map do |key, members|
+  - fits = members.select { |member| job.open_to?(member) }.sort_by(&:display_name)
+  - [key, fits] if fits.any?
+- awaiting_approval = going.select(&:pending_approval?).map(&:unit_membership_id)
 - if groups.any?
-  / The box swaps the link for the picker, on the same line and no taller than the names beside it
-  - toggle = "assign_#{dom_id(job)}"
-  .inline-flex.items-center.max-w-full
-    input.peer.sr-only(type="checkbox" id=toggle aria-label=t("event_jobs.dashboard.assign_to", job: job.name))
-    label.inline-flex.items-center.h-6.px-1.5.rounded.cursor-pointer.text-stone-600.hover:text-stone-900(for=toggle class="peer-checked:hidden peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500")
-      i.fa-regular.fa-plus.mr-1
-      = t("event_jobs.dashboard.assign")
-    .hidden.items-center.gap-1.min-w-0(class="peer-checked:flex")
-      form.flex.items-center.gap-1.min-w-0(data-action="submit->dashboard-changes#assign:prevent:stop" data-dashboard-changes-job-param=job.id)
-        = select_tag :unit_membership_id, grouped_options_for_select(groups),
-                     prompt: t("event_jobs.dashboard.assign_prompt"), required: true, id: nil,
-                     class: "h-6 w-44 min-w-0 py-0 pl-1.5 pr-7 text-sm rounded border border-stone-300", "aria-label": t("event_jobs.dashboard.assign_to", job: job.name)
-        = submit_tag t("event_jobs.dashboard.assign"), class: "h-6 px-2 py-0 text-sm rounded bg-brand-500 hover:bg-brand-600 text-white font-medium cursor-pointer"
-      label.inline-flex.items-center.h-6.px-1.5.cursor-pointer.text-stone-500.hover:text-stone-900(for=toggle title=t("global.cancel"))
-        i.fa-regular.fa-xmark
+  - list_id = "assign_#{dom_id(job)}"
+  = button_tag type: "button", id: "#{list_id}_button",
+               class: "inline-flex items-center h-6 px-1.5 py-0 rounded cursor-pointer text-stone-600 hover:text-stone-900",
+               "aria-label": t("event_jobs.dashboard.assign_to", job: job.name), "aria-expanded": "false", "aria-controls": list_id,
+               data: { action: "dashboard-changes#toggleAssign", assign: true } do
+    i.fa-regular.fa-plus.mr-1
+    = t("event_jobs.dashboard.assign")
+
+  / The full-width wrapper puts the list on a line of its own, below the names
+  .w-full(id=list_id hidden data-assign="true")
+    .max-w-md.max-h-64.overflow-y-auto.my-1.p-3.space-y-3.rounded.border.border-stone-300.bg-white.shadow-md
+      - groups.each do |key, members|
+        fieldset
+          legend.text-xs.text-stone-500 = t("event_jobs.dashboard.assign_#{key}")
+          - members.each do |member|
+            - signup = job.signup_for(member)
+            - others = (jobs - [job]).select { |other| other.signup_for(member)&.confirmed? }.map(&:name)
+            label.mt-1.5.w-fit.flex.flex-wrap.items-center.gap-x-2.cursor-pointer
+              = check_box_tag nil, "1", signup&.confirmed?, id: "#{list_id}_#{member.id}", class: "rounded border-stone-400 text-brand-500",
+                              data: { action: "dashboard-changes#check", dashboard_changes_job_param: job.id, dashboard_changes_member_param: member.id }
+              span = member.display_name
+              - if signup && !signup.confirmed?
+                span.text-xs.text-fuchsia-700
+                  i.fa-solid.fa-hand.mr-1
+                  = t("event_jobs.dashboard.volunteered")
+              - if others.any?
+                span.text-xs.text-amber-700 = t("event_jobs.dashboard.already_on", jobs: others.to_sentence)
+              - if awaiting_approval.include?(member.id)
+                span.text-xs.text-stone-500
+                  i.fa-regular.fa-hourglass-half.mr-1
+                  = t("event_jobs.dashboard.awaiting_approval")

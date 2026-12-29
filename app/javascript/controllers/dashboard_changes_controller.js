@@ -20,9 +20,24 @@ export default class extends Controller {
     this.add({ change: "job", job, member, state })
   }
 
-  assign(event) {
-    const member = event.target.querySelector("select").value
-    if (member) this.add({ change: "job", job: event.params.job, member, state: "confirmed" })
+  // The list of who could do a job; one open at a time
+  toggleAssign({ currentTarget: button }) {
+    const open = button.getAttribute("aria-expanded") === "true"
+    this.element.querySelectorAll("button[data-assign]").forEach((other) => this.showAssign(other, other === button && !open))
+  }
+
+  showAssign(button, open) {
+    button.setAttribute("aria-expanded", open)
+    document.getElementById(button.getAttribute("aria-controls")).hidden = !open
+  }
+
+  // The server draws every list closed, so what is open is left alone as the dashboard is redrawn
+  keepAssignOpen(event) {
+    if (event.target.dataset.assign && ["hidden", "aria-expanded"].includes(event.detail.attributeName)) event.preventDefault()
+  }
+
+  check({ target, params: { job, member } }) {
+    this.add({ change: "job", job, member, state: target.checked ? "confirmed" : "volunteered" })
   }
 
   undo({ params: { member } }) {
